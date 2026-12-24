@@ -6,6 +6,13 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.2.1] — 2026-12-24
+
+### Cambiado
+- Nuevo diseño de la racha en Inicio en lugar de la flama dibujada:
+  - Número grande y fuego pequeño en ámbar junto a "días de racha", con la línea de qué sigue hoy.
+  - Barra de avance hacia la mejor racha: "Faltan N para superarla" o "Es tu mejor racha".
+
 ## [1.2.0] — 2026-12-24
 
 Base de datos versión 3, con una migración que solo agrega tres columnas opcionales. Se probó con

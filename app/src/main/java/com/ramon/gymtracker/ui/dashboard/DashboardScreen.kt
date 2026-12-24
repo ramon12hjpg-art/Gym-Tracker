@@ -1,6 +1,5 @@
 package com.ramon.gymtracker.ui.dashboard
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.ui.graphics.Path
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.ui.unit.sp
 import com.ramon.gymtracker.ui.theme.Amber
 import androidx.compose.foundation.layout.Arrangement
@@ -148,69 +147,79 @@ private fun Header(state: DashboardUiState) {
     }
 }
 
-/** Fueguito con el número de la racha, días de racha, mejor racha y una línea de qué sigue. */
+/** Racha: número grande, fuego, qué sigue hoy y avance hacia la mejor racha. */
 @Composable
 private fun StreakRow(state: DashboardUiState) {
     val streak = state.streak
+    val best = state.bestStreak
+    val active = streak > 0
     val todayScheduled = state.week.firstOrNull { it.date == LocalDate.now() }?.scheduled == true
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        StreakFlame(streak, active = streak > 0)
-        Spacer(Modifier.width(16.dp))
-        Column {
+    val accent = if (active) Amber else MaterialTheme.colorScheme.onSurfaceVariant
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (streak == 0) "Sin racha" else countLabel(streak, "día de racha", "días de racha"),
-                style = MaterialTheme.typography.titleLarge,
+                "$streak",
+                fontSize = 64.sp,
+                lineHeight = 64.sp,
+                letterSpacing = (-2).sp,
                 fontWeight = FontWeight.Bold,
+                color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                when {
-                    state.trainedToday -> "Hoy ya sumaste a tu racha"
-                    state.activeWorkoutStartedAt != null -> "Termina tu entrenamiento para sumar"
-                    todayScheduled && streak == 0 -> "Entrena hoy para empezar una racha"
-                    todayScheduled -> "Entrena hoy para llegar a ${streak + 1}"
-                    else -> "Hoy descansas; tu racha sigue"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (state.trainedToday) Green else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (state.bestStreak > 0) {
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        when (streak) {
+                            0 -> "Sin racha activa"
+                            1 -> "día de racha"
+                            else -> "días de racha"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 Text(
-                    "Mejor racha: ${countLabel(state.bestStreak, "día", "días")}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    when {
+                        state.trainedToday -> "Hoy ya sumaste a tu racha"
+                        state.activeWorkoutStartedAt != null -> "Termina tu entrenamiento para sumar"
+                        todayScheduled && streak == 0 -> "Entrena hoy para empezar una racha"
+                        todayScheduled -> "Entrena hoy para llegar a ${streak + 1}"
+                        else -> "Hoy descansas; tu racha sigue"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (state.trainedToday) Green else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun StreakFlame(streak: Int, active: Boolean) {
-    val flameColor = if (active) Amber else MaterialTheme.colorScheme.surfaceContainerHighest
-    val numberColor = if (active) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant
-    Box(Modifier.size(width = 64.dp, height = 76.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val w = size.width
-            val h = size.height
-            val flame = Path().apply {
-                moveTo(0.52f * w, 0f)
-                cubicTo(0.64f * w, 0.2f * h, 0.97f * w, 0.36f * h, 0.97f * w, 0.64f * h)
-                cubicTo(0.97f * w, 0.86f * h, 0.76f * w, h, 0.5f * w, h)
-                cubicTo(0.24f * w, h, 0.03f * w, 0.86f * h, 0.03f * w, 0.64f * h)
-                cubicTo(0.03f * w, 0.47f * h, 0.13f * w, 0.37f * h, 0.24f * w, 0.29f * h)
-                cubicTo(0.25f * w, 0.41f * h, 0.31f * w, 0.49f * h, 0.38f * w, 0.52f * h)
-                cubicTo(0.35f * w, 0.31f * h, 0.42f * w, 0.13f * h, 0.52f * w, 0f)
-                close()
+        if (best > 0) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Mejor racha: ${countLabel(best, "día", "días")}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    if (streak >= best) "Es tu mejor racha" else "Faltan ${best - streak + 1} para superarla",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (streak >= best) FontWeight.Bold else FontWeight.Normal,
+                    color = if (streak >= best) Amber else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            drawPath(flame, flameColor)
+            Spacer(Modifier.height(6.dp))
+            Box(
+                Modifier.fillMaxWidth().height(6.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth((streak.toFloat() / best).coerceIn(0f, 1f)).height(6.dp)
+                        .background(Amber, CircleShape)
+                )
+            }
         }
-        Text(
-            "$streak",
-            color = numberColor,
-            fontSize = if (streak >= 100) 18.sp else 24.sp,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier.padding(top = 22.dp),
-        )
     }
 }
 

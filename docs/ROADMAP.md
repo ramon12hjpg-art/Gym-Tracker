@@ -74,6 +74,27 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - **Plantillas de calentamiento**: generar automáticamente las series de aproximación según el peso
   de trabajo.
 
+## Función social (propuesta del 2026-12-24, pendiente de decisión)
+
+El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso hacerlo en dos etapas.
+
+**Etapa 1, sin servidor ni cuentas** (la app sigue sin internet):
+- Tarjeta de imagen del entrenamiento, la racha o un récord, para compartir con el menú del sistema
+  (WhatsApp, Instagram).
+- Compartir la rutina como archivo o código QR, que un amigo importa con los ejercicios del catálogo.
+- Retos por código (p. ej. 4 entrenamientos por semana en un mes), cada quien con su avance.
+
+**Etapa 2, con servidor** (Firebase o Supabase, plan gratis):
+- Cuentas, amigos por usuario o QR, muro con reacciones y comentarios.
+- Tabla del grupo (racha, días del mes, volumen), retos con fecha límite y récords comparados.
+
+**Decisiones abiertas para la etapa 2:**
+- Privacidad: los datos se quedan en el teléfono y solo sube lo que se publique; fotos y medidas
+  nunca suben por defecto.
+- Permiso de internet, con la app funcionando igual sin señal.
+- Distribución: APK para pocos amigos o Google Play (cuenta de 25 USD).
+- Costo del servidor si crece.
+
 ## Ideas futuras (sin compromiso)
 
 - Comparar dos fotos de progreso lado a lado.

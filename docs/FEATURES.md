@@ -16,8 +16,10 @@ que se agregue o cambie una funcionalidad.
 ## Inicio
 - Fecha y saludo con el nombre (se pregunta una sola vez).
 - **Racha**:
-  - Fueguito con el número de días de racha; está gris cuando no hay racha.
-  - Mejor racha histórica y una línea de qué sigue ("Entrena hoy para llegar a N").
+  - Número grande de días de racha con un ícono de fuego (gris cuando no hay racha) y una línea de
+    qué sigue ("Entrena hoy para llegar a N").
+  - Barra de avance hacia la mejor racha histórica ("Faltan N para superarla" o "Es tu mejor
+    racha").
   - Los días de descanso no rompen la racha.
 - **Semana actual** (L a D): verde con palomita si entrenaste, aro si toca entrenar (verde hoy) y
   punto si es descanso.

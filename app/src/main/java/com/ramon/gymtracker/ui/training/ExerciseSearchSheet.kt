@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import com.ramon.gymtracker.data.db.ExerciseEntity
 import com.ramon.gymtracker.data.model.MuscleGroup
 import com.ramon.gymtracker.ui.components.ListRow
-import com.ramon.gymtracker.ui.components.MuscleTag
+import com.ramon.gymtracker.ui.components.ExerciseThumb
+import com.ramon.gymtracker.ui.appContainer
+import com.ramon.gymtracker.data.catalog.Equipment
 import java.text.Normalizer
 
 private fun String.normalized(): String =
@@ -43,9 +45,15 @@ fun ExerciseSearchSheet(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var groupFilter by rememberSaveable { mutableStateOf<MuscleGroup?>(null) }
-    val filtered = remember(exercises, query, groupFilter) {
+    var equipmentFilter by rememberSaveable { mutableStateOf<Equipment?>(null) }
+    val catalog = appContainer().catalog
+    val filtered = remember(exercises, query, groupFilter, equipmentFilter) {
         val q = query.normalized()
-        exercises.filter { (groupFilter == null || it.muscleGroup == groupFilter) && it.name.normalized().contains(q) }
+        exercises.filter {
+            (groupFilter == null || it.muscleGroup == groupFilter) &&
+                (equipmentFilter == null || it.equipment == equipmentFilter?.name) &&
+                it.name.normalized().contains(q)
+        }
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -71,11 +79,25 @@ fun ExerciseSearchSheet(
                 )
             }
         }
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(bottom = 8.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+        ) {
+            items(Equipment.entries) { equipment ->
+                FilterChip(
+                    selected = equipmentFilter == equipment,
+                    onClick = { equipmentFilter = if (equipmentFilter == equipment) null else equipment },
+                    label = { Text(equipment.label) },
+                )
+            }
+        }
         LazyColumn(Modifier.fillMaxHeight(0.85f)) {
             items(filtered, key = { it.id }) { exercise ->
                 ListRow(
                     title = exercise.name,
-                    trailing = { MuscleTag(exercise.muscleGroup) },
+                    subtitle = listOfNotNull(exercise.muscleGroup.displayName, Equipment.fromNameOrNull(exercise.equipment)?.label).joinToString(" · "),
+                    leading = { ExerciseThumb(catalog.get(exercise.catalogKey), exercise.muscleGroup, 44.dp) },
                     onClick = { onSelect(exercise); onDismiss() },
                 )
             }

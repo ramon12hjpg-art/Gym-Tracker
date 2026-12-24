@@ -2,14 +2,15 @@ package com.ramon.gymtracker.ui.training
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ramon.gymtracker.data.SettingsRepository
-import com.ramon.gymtracker.data.WorkoutRepository
-import com.ramon.gymtracker.data.db.ExerciseDao
+import com.ramon.gymtracker.AppContainer
+import com.ramon.gymtracker.data.RestState
+import com.ramon.gymtracker.data.catalog.CatalogExercise
 import com.ramon.gymtracker.data.db.ExerciseEntity
-import com.ramon.gymtracker.data.db.WorkoutDao
+import com.ramon.gymtracker.data.db.PersonalRecordEntity
+import com.ramon.gymtracker.data.db.SetType
+import com.ramon.gymtracker.data.db.WorkoutExerciseWithSets
 import com.ramon.gymtracker.data.db.WorkoutSetEntity
 import com.ramon.gymtracker.data.db.WorkoutWithExercises
-import com.ramon.gymtracker.domain.NewRecord
 import com.ramon.gymtracker.domain.WeightUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,75 +19,134 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 data class ActiveWorkoutUiState(
     val loaded: Boolean = false,
     val workout: WorkoutWithExercises? = null,
     val unit: WeightUnit = WeightUnit.KG,
+    val restSeconds: Int = 0,
     /** Series de la última vez por id de ejercicio. */
     val lastTime: Map<Long, List<WorkoutSetEntity>> = emptyMap(),
+    /** Ejercicios de la biblioteca por id (para catálogo, equipo e imágenes). */
+    val library: Map<Long, ExerciseEntity> = emptyMap(),
 ) {
+    val exercises: List<WorkoutExerciseWithSets> get() = workout?.sortedExercises.orEmpty()
     val completedSetCount: Int get() = workout?.exercises?.sumOf { e -> e.sets.count { it.isCompleted } } ?: 0
 }
 
 sealed interface FinishResult {
-    data class Saved(val workoutId: Long, val records: List<NewRecord>) : FinishResult
+    data class Saved(val workoutId: Long) : FinishResult
     data object Discarded : FinishResult
     /** Guardando: evita que la pantalla se cierre al desaparecer el entrenamiento en curso. */
     data object InProgress : FinishResult
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ActiveWorkoutViewModel(
-    workoutDao: WorkoutDao,
-    exerciseDao: ExerciseDao,
-    settingsRepository: SettingsRepository,
-    private val repository: WorkoutRepository,
-) : ViewModel() {
+class ActiveWorkoutViewModel(private val container: AppContainer) : ViewModel() {
+
+    private val workoutDao = container.database.workoutDao()
+    private val repository = container.workoutRepository
+    val catalog = container.catalog
 
     private val activeWorkout = workoutDao.observeActiveWorkout()
 
-    private val lastTime = activeWorkout
+    private val exerciseIds = activeWorkout
         .map { w -> w?.exercises?.map { it.exercise.exerciseId }?.toSet().orEmpty() }
         .distinctUntilChanged()
+
+    private val lastTime = exerciseIds
         .mapLatest { ids -> ids.associateWith { workoutDao.getLastCompletedSets(it) } }
         .onStart { emit(emptyMap()) }
 
+    private val library = exerciseIds
+        .flatMapLatest { ids -> container.database.exerciseDao().observeByIds(ids.toList()) }
+        .map { list -> list.associateBy { it.id } }
+        .onStart { emit(emptyMap()) }
+
     val uiState: StateFlow<ActiveWorkoutUiState> = combine(
-        activeWorkout, settingsRepository.settings, lastTime,
-    ) { workout, settings, last ->
-        ActiveWorkoutUiState(loaded = true, workout = workout, unit = settings.weightUnit, lastTime = last)
+        activeWorkout, container.settingsRepository.settings, lastTime, library,
+    ) { workout, settings, last, lib ->
+        ActiveWorkoutUiState(
+            loaded = true, workout = workout, unit = settings.weightUnit, restSeconds = settings.restSeconds,
+            lastTime = last, library = lib,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActiveWorkoutUiState())
 
-    val allExercises: StateFlow<List<ExerciseEntity>> = exerciseDao.observeActive()
+    val allExercises: StateFlow<List<ExerciseEntity>> = container.database.exerciseDao().observeActive()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val rest: StateFlow<RestState?> = container.restTimer.state
 
     private val _finishResult = MutableStateFlow<FinishResult?>(null)
     val finishResult: StateFlow<FinishResult?> = _finishResult.asStateFlow()
 
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+    fun messageShown() { _message.value = null }
+
+    fun catalogFor(item: WorkoutExerciseWithSets): CatalogExercise? =
+        catalog.get(uiState.value.library[item.exercise.exerciseId]?.catalogKey)
+
     fun updateWeight(setId: Long, kg: Double) = launch { repository.updateSetWeight(setId, kg) }
     fun updateReps(setId: Long, reps: Int) = launch { repository.updateSetReps(setId, reps) }
-    fun setCompleted(setId: Long, completed: Boolean) = launch { repository.updateSetCompleted(setId, completed) }
     fun deleteSet(setId: Long) = launch { repository.deleteSet(setId) }
     fun addSet(workoutExerciseId: Long, last: WorkoutSetEntity?) = launch { repository.addSet(workoutExerciseId, last) }
+    fun setType(setId: Long, type: SetType) = launch { repository.setSetType(setId, type) }
+    fun copyToSet(setId: Long, from: WorkoutSetEntity) = launch { repository.copyToSet(setId, from.weightKg, from.reps) }
+    fun addSegment(setId: Long) = launch { repository.addSegment(setId) }
+    fun updateSegmentWeight(id: Long, kg: Double) = launch { repository.updateSegmentWeight(id, kg) }
+    fun updateSegmentReps(id: Long, reps: Int) = launch { repository.updateSegmentReps(id, reps) }
+    fun deleteSegment(id: Long) = launch { repository.deleteSegment(id) }
     fun removeExercise(workoutExerciseId: Long) = launch { repository.removeExercise(workoutExerciseId) }
+    fun unlinkSuperset(workoutExerciseId: Long) = launch { repository.unlinkSuperset(workoutExerciseId) }
+
+    /** Marca o desmarca una serie. Al marcarla arranca el descanso configurado. */
+    fun setCompleted(setId: Long, completed: Boolean, startRest: Boolean = true) = launch {
+        repository.updateSetCompleted(setId, completed)
+        if (completed && startRest) container.restTimer.start(uiState.value.restSeconds)
+    }
+
+    fun adjustRest(delta: Int) = container.restTimer.adjust(delta)
+    fun stopRest() = container.restTimer.stop()
+
+    fun linkSuperset(workoutExerciseIds: List<Long>) {
+        val workoutId = uiState.value.workout?.workout?.id ?: return
+        launch { repository.linkSuperset(workoutId, workoutExerciseIds) }
+    }
 
     fun addExercise(exercise: ExerciseEntity) {
         val workoutId = uiState.value.workout?.workout?.id ?: return
         launch { repository.addExercise(workoutId, exercise) }
     }
 
+    /** Guarda la serie como récord personal (acción manual del usuario). */
+    fun saveAsRecord(item: WorkoutExerciseWithSets, set: WorkoutSetEntity) = launch {
+        container.database.personalRecordDao().insert(
+            PersonalRecordEntity(
+                exerciseId = item.exercise.exerciseId,
+                exerciseName = item.exercise.exerciseName,
+                weightKg = set.weightKg,
+                reps = set.reps,
+                date = LocalDate.now().toEpochDay(),
+            )
+        )
+        _message.value = "Guardado en Récords personales"
+    }
+
     fun finish() {
         val workoutId = uiState.value.workout?.workout?.id ?: return
         _finishResult.value = FinishResult.InProgress
         launch {
-            val records = repository.finishWorkout(workoutId)
-            _finishResult.value = if (records == null) FinishResult.Discarded else FinishResult.Saved(workoutId, records)
+            container.restTimer.stop()
+            val saved = repository.finishWorkout(workoutId)
+            _finishResult.value = if (saved == null) FinishResult.Discarded else FinishResult.Saved(saved)
         }
     }
 
@@ -94,6 +154,7 @@ class ActiveWorkoutViewModel(
         val workoutId = uiState.value.workout?.workout?.id ?: return
         _finishResult.value = FinishResult.InProgress
         launch {
+            container.restTimer.stop()
             repository.discardWorkout(workoutId)
             _finishResult.value = FinishResult.Discarded
         }

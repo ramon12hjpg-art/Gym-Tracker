@@ -5,23 +5,18 @@ Funciona **100% sin conexión**: no tiene login ni servidores y no necesita inte
 
 ## Funciones
 
-- **Inicio**: entrenamientos del año, días entrenados en la semana, racha, último y próximo entrenamiento, peso actual y gráfica semanal.
-- **Rutina semanal**: asigna grupos musculares y ejercicios a cada día. Los días sin grupos son de descanso.
-- **Biblioteca de ejercicios**: incluye ejercicios para 15 grupos musculares y permite crear ejercicios propios. Los ejercicios pueden ser por repeticiones (peso × reps) o por tiempo.
-- **Registro de entrenamientos**:
-  - Series con peso y repeticiones, que se marcan como hechas con ✓.
-  - Muestra "La última vez" y prellena las series con tu entrenamiento anterior.
-  - Puedes agregar ejercicios extra durante la sesión.
-  - El entrenamiento en curso se guarda solo y no se pierde si cierras la app.
-- **Historial**: detalle de cada entrenamiento terminado.
-- **Récords personales automáticos**: mayor peso, más repeticiones con un peso y 1RM estimado (fórmula de Epley). Al superar una marca anterior aparece el aviso "¡Nuevo récord personal!".
-- **Progreso**:
-  - Peso corporal con gráfica.
-  - Medidas opcionales: grasa, pecho, cintura, cadera, brazo y pierna.
-  - Objetivos con barra de progreso.
-  - Fotos de progreso agrupadas por mes.
-- **Ajustes**: tu nombre, unidad (kg / lb), rutina, ejercicios personalizados y respaldo.
-- **Respaldo**: exporta e importa un archivo ZIP con todos tus datos y fotos.
+- **Inicio**: qué toca hoy, botón para empezar y calendario anual de actividad estilo GitHub.
+- **Entrenamiento**: lista de ejercicios del día y una pantalla por ejercicio con:
+  - Animación de la técnica, mapa de músculos e instrucciones.
+  - La última vez y el registro de series.
+- **Series**: calentamiento, aproximación, drop sets con etapas, rest-pause, al fallo, PR y
+  superseries; temporizador de descanso con vibración.
+- **Catálogo** de 186 ejercicios con fotos (barra, mancuernas, máquinas, poleas y peso corporal) y
+  ejercicios personalizados.
+- **Historial** por mes con búsqueda, filtros y detalle completo.
+- **Récords personales** registrados a mano.
+- **Progreso**: peso, medidas, objetivos y fotos.
+- **Respaldo** en ZIP (exportar/importar) y respaldo automático de Android.
 
 ## Tecnología
 
@@ -33,6 +28,7 @@ Funciona **100% sin conexión**: no tiene login ni servidores y no necesita inte
 | Navegación | Navigation Compose con rutas tipadas |
 | Imágenes | Coil |
 | Gráficas | Canvas de Compose, sin librerías externas |
+| Catálogo | free-exercise-db (dominio público) y react-native-body-highlighter (MIT), incluidos en la app |
 | Fotos | Photo Picker del sistema, sin pedir permisos |
 
 **Requisitos:** Android 13 o superior (minSdk 33). Compila con targetSdk 37.

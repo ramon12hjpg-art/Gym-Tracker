@@ -18,6 +18,12 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
+import com.ramon.gymtracker.data.catalog.Equipment
+import com.ramon.gymtracker.ui.appContainer
+import com.ramon.gymtracker.ui.components.ExerciseThumb
+import com.ramon.gymtracker.ui.theme.color
+import com.ramon.gymtracker.ui.theme.Green
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,10 +51,7 @@ import com.ramon.gymtracker.data.observeWeekPlan
 import com.ramon.gymtracker.domain.dayName
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.EmptyState
-import com.ramon.gymtracker.ui.components.GymCard
 import com.ramon.gymtracker.ui.components.GymTopBar
-import com.ramon.gymtracker.ui.components.MuscleTag
-import com.ramon.gymtracker.ui.components.ScreenPadding
 import com.ramon.gymtracker.ui.navigation.DayDetailRoute
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -109,6 +112,7 @@ fun DayDetailScreen(
                         Button(
                             onClick = { viewModel.startWorkout(onWorkoutStarted) },
                             modifier = Modifier.fillMaxWidth().height(52.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = MaterialTheme.colorScheme.onSecondary),
                         ) {
                             Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
@@ -120,11 +124,8 @@ fun DayDetailScreen(
         },
     ) { padding ->
         val s = state ?: return@Scaffold
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        val catalog = appContainer().catalog
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (s.plan.isRestDay) {
                 item {
                     EmptyState(
@@ -138,37 +139,38 @@ fun DayDetailScreen(
             }
             items(s.plan.groups, key = { it.name }) { group ->
                 val exercises = s.plan.exercisesFor(group)
-                GymCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        MuscleTag(group)
-                        Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { onEditGroupExercises(viewModel.dayOfWeek, group) }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                            Text(if (exercises.isEmpty()) "Elegir ejercicios" else "Editar")
-                        }
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(group.displayName.uppercase(), style = MaterialTheme.typography.labelLarge, color = group.color(), modifier = Modifier.weight(1f))
+                    TextButton(onClick = { onEditGroupExercises(viewModel.dayOfWeek, group) }) {
+                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                        Text(if (exercises.isEmpty()) "Elegir ejercicios" else "Editar")
                     }
-                    if (exercises.isEmpty()) {
-                        Text(
-                            "Aún no eliges ejercicios para este grupo.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        exercises.forEachIndexed { index, exercise ->
-                            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(exercise.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                                if (exercise.type == ExerciseType.TIME) {
-                                    Icon(
-                                        Icons.Rounded.Timer,
-                                        contentDescription = "Por tiempo",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                }
+                if (exercises.isEmpty()) {
+                    Text(
+                        "Aún no eliges ejercicios para este grupo.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                } else {
+                    exercises.forEach { exercise ->
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ExerciseThumb(catalog.get(exercise.catalogKey), exercise.muscleGroup, 40.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(exercise.name, style = MaterialTheme.typography.bodyLarge)
+                                Equipment.fromNameOrNull(exercise.equipment)?.let {
+                                    Text(it.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                            }
+                            if (exercise.type == ExerciseType.TIME) {
+                                Icon(Icons.Rounded.Timer, contentDescription = "Por tiempo", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
                 }
+                HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }

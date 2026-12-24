@@ -31,7 +31,9 @@ com.ramon.gymtracker
 ├── MainActivity.kt       edge-to-edge, GymTrackerTheme { GymTrackerNavHost() }
 ├── data/                 Fuente de verdad: Room, DataStore y archivos
 │   ├── db/               Entities.kt, Daos.kt, GymDatabase.kt
-│   ├── model/            MuscleGroup (enum), ExerciseType, ExerciseLibrary (ejercicios iniciales)
+│   ├── model/            MuscleGroup (enum), ExerciseType, ExerciseLibrary (biblioteca de la v1, siembra inicial)
+│   ├── catalog/          ExerciseCatalog (catálogo JSON + sincronización), Equipment, Anatomy (mapa de músculos)
+│   ├── RestTimer.kt           Temporizador de descanso (vive en el AppContainer)
 │   ├── WorkoutRepository.kt   Operaciones de varios pasos sobre entrenamientos
 │   ├── SettingsRepository.kt  Nombre y unidad (DataStore)
 │   ├── PhotoStorage.kt        Copia/compresión de fotos en filesDir/photos
@@ -41,7 +43,7 @@ com.ramon.gymtracker
 │   ├── WeightUnit.kt          kg/lb, formato y parseo de números, duración
 │   ├── Dates.kt               Formato de fechas es-MX, nombres de días
 │   ├── TrainingStats.kt       Racha, inicio de semana, próximo día de rutina
-│   ├── PersonalRecords.kt     Cálculo y detección de récords (Epley)
+│   ├── ActivityCalendar.kt    Niveles del calendario anual, semanas del año, numeración de series
 │   └── GoalProgress.kt        Progreso de objetivos
 └── ui/
     ├── AppViewModelProvider.kt  helper appViewModel { container, handle -> VM }
@@ -74,14 +76,17 @@ Room / DataStore ──Flow──▶ ViewModel (combine + stateIn) ──StateFl
 ### Inyección de dependencias
 
 `AppContainer` (en `GymTrackerApp.kt`) crea una sola instancia de: `GymDatabase`,
-`SettingsRepository`, `WorkoutRepository`, `PhotoStorage` y `BackupManager`. Las pantallas obtienen su
+`SettingsRepository`, `WorkoutRepository`, `PhotoStorage`, `ExerciseCatalog`, `Anatomy`, `RestTimer` y
+`BackupManager`. Desde un composable se accede con `appContainer()` (solo para objetos de lectura como
+el catálogo). Las pantallas obtienen su
 ViewModel con:
 
 ```kotlin
 val vm = appViewModel { container, savedStateHandle -> DayDetailViewModel(container.database, ...) }
 ```
 
-Al arrancar, `GymTrackerApp` siembra la biblioteca de ejercicios si la tabla `exercises` está vacía.
+Al arrancar, `GymTrackerApp` siembra la biblioteca de la v1 si `exercises` está vacía y luego sincroniza
+el catálogo (`ExerciseCatalog.syncInto`).
 
 ## Navegación
 
@@ -91,7 +96,7 @@ aparece solo en las 5 secciones principales.
 | Sección (barra) | Ruta | Pantallas secundarias |
 |---|---|---|
 | Inicio | `DashboardRoute` | — |
-| Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute` |
+| Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute`, `ExerciseSessionRoute(workoutExerciseId)` |
 | Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `RecordsRoute` |
 | Progreso | `ProgressRoute` | `PhotoViewerRoute(id)` |
 | Ajustes | `SettingsRoute` | `CustomExercisesRoute` |
@@ -107,8 +112,9 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | `RoutineEditViewModel` | `ui/training/RoutineEditScreen.kt` |
 | `DayDetailViewModel` | `ui/training/DayDetailScreen.kt` |
 | `ExercisePickerViewModel` | `ui/training/ExercisePickerScreen.kt` |
-| `ActiveWorkoutViewModel` | `ui/training/ActiveWorkoutViewModel.kt` |
-| `HistoryViewModel`, `WorkoutDetailViewModel`, `RecordsViewModel` | `ui/history/HistoryScreens.kt` |
+| `ActiveWorkoutViewModel` (lista y pantalla por ejercicio) | `ui/training/ActiveWorkoutViewModel.kt` |
+| `HistoryViewModel`, `WorkoutDetailViewModel` | `ui/history/HistoryScreens.kt` |
+| `RecordsViewModel` | `ui/history/RecordsScreen.kt` |
 | `ProgressViewModel` | `ui/progress/ProgressViewModel.kt` |
 | `PhotoViewerViewModel` | `ui/progress/Photos.kt` |
 | `SettingsViewModel`, `CustomExercisesViewModel` | `ui/settings/SettingsScreens.kt` |
@@ -122,11 +128,22 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | Fotos | `filesDir/photos/<uuid>.jpg`, máx. 2048 px, JPEG calidad 88 |
 | Respaldo | ZIP elegido por el usuario mediante Storage Access Framework |
 
+## Catálogo de ejercicios (assets)
+
+- `assets/catalog/exercises.json`: 186 ejercicios (clave, nombre, grupo, tipo, equipo, músculos,
+  pasos, número de fotos, `legacyName`).
+- `assets/catalog/anatomy.json`: trazos del cuerpo por músculo (frente y espalda).
+- `assets/exercises/<clave>/0.jpg` y `1.jpg`: fotos de inicio y fin (480 px, unos 8 MB en total).
+- Se regeneran con `tools/catalog/build_catalog.py`, que lee `tools/catalog/catalogo_es.tsv`
+  (nombres e instrucciones en español) y descarga las fotos de free-exercise-db. Ver `CLAUDE.md`.
+
 ## Pruebas
 
-- `app/src/test/.../domain/DomainLogicTest.kt`: 18 pruebas de rachas, récords, objetivos y unidades.
-- `app/src/androidTest/.../data/DatabaseTest.kt`: 2 pruebas de Room con base en memoria (finalizar
-  entrenamiento, prellenado de series).
+- `app/src/test/.../domain/DomainLogicTest.kt`: 16 pruebas de rachas, calendario, numeración de series,
+  objetivos y unidades.
+- `app/src/androidTest/.../data/DatabaseTest.kt`: 3 pruebas de Room (finalizar, prellenado, drop set,
+  superserie y tipos de serie).
+- `app/src/androidTest/.../data/MigrationTest.kt`: migración 1 → 2 con datos.
 - `app/src/androidTest/.../data/BackupManagerTest.kt`: 2 pruebas del respaldo (exportar e importar
   conserva datos y fotos; un archivo inválido no borra nada).
 

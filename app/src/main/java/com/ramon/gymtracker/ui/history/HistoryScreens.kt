@@ -1,152 +1,410 @@
 package com.ramon.gymtracker.ui.history
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.ramon.gymtracker.data.SettingsRepository
-import com.ramon.gymtracker.data.WorkoutRepository
-import com.ramon.gymtracker.data.db.WorkoutDao
+import com.ramon.gymtracker.AppContainer
+import com.ramon.gymtracker.data.db.HistoryExerciseOption
+import com.ramon.gymtracker.data.db.SetType
 import com.ramon.gymtracker.data.db.WorkoutSummary
 import com.ramon.gymtracker.data.db.WorkoutWithExercises
 import com.ramon.gymtracker.data.model.ExerciseType
-import com.ramon.gymtracker.domain.ExerciseRecord
-import com.ramon.gymtracker.domain.PersonalRecords
+import com.ramon.gymtracker.data.model.MuscleGroup
+import com.ramon.gymtracker.domain.SpanishLocale
 import com.ramon.gymtracker.domain.WeightUnit
 import com.ramon.gymtracker.domain.countLabel
-import com.ramon.gymtracker.domain.dayName
 import com.ramon.gymtracker.domain.formatDuration
 import com.ramon.gymtracker.domain.formatLong
-import com.ramon.gymtracker.domain.formatSeconds
 import com.ramon.gymtracker.domain.formatShort
+import com.ramon.gymtracker.domain.setLabels
 import com.ramon.gymtracker.domain.toLocalDate
+import com.ramon.gymtracker.ui.appContainer
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.ConfirmDialog
 import com.ramon.gymtracker.ui.components.EmptyState
-import com.ramon.gymtracker.ui.components.GymCard
+import com.ramon.gymtracker.ui.components.ExerciseThumb
 import com.ramon.gymtracker.ui.components.GymTopBar
-import com.ramon.gymtracker.ui.components.MuscleTag
-import com.ramon.gymtracker.ui.components.MuscleTags
-import com.ramon.gymtracker.ui.components.ScreenPadding
-import com.ramon.gymtracker.ui.theme.Amber
+import com.ramon.gymtracker.ui.navigation.WorkoutDetailRoute
+import com.ramon.gymtracker.ui.theme.Purple
+import com.ramon.gymtracker.ui.training.color
+import com.ramon.gymtracker.ui.training.setSummaryWithUnit
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
-// ---------------- Lista del historial ----------------
+// ---------------- Lista ----------------
 
-class HistoryViewModel(workoutDao: WorkoutDao) : ViewModel() {
-    val workouts: StateFlow<List<WorkoutSummary>?> = workoutDao.observeFinishedSummaries()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+data class HistoryFilters(
+    val query: String = "",
+    val group: MuscleGroup? = null,
+    val exercise: HistoryExerciseOption? = null,
+    val from: LocalDate? = null,
+    val to: LocalDate? = null,
+) {
+    val isActive: Boolean get() = query.isNotBlank() || group != null || exercise != null || from != null
 }
 
+private const val PAGE_SIZE = 60
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HistoryViewModel(container: AppContainer) : ViewModel() {
+    private val dao = container.database.workoutDao()
+    val filters = MutableStateFlow(HistoryFilters())
+    private val limit = MutableStateFlow(PAGE_SIZE)
+
+    val workouts: StateFlow<List<WorkoutSummary>?> = combine(filters, limit) { f, l -> f to l }
+        .flatMapLatest { (f, l) ->
+            val zone = ZoneId.systemDefault()
+            dao.observeHistory(
+                fromMillis = f.from?.atStartOfDay(zone)?.toInstant()?.toEpochMilli() ?: 0L,
+                toMillis = f.to?.plusDays(1)?.atStartOfDay(zone)?.toInstant()?.toEpochMilli() ?: Long.MAX_VALUE,
+                group = f.group,
+                exerciseId = f.exercise?.exerciseId,
+                nameQuery = f.query.trim().ifEmpty { null },
+                limit = l,
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val exerciseOptions: StateFlow<List<HistoryExerciseOption>> = dao.observeHistoryExercises()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val canLoadMore: Boolean get() = (workouts.value?.size ?: 0) >= limit.value
+
+    fun update(transform: (HistoryFilters) -> HistoryFilters) {
+        filters.value = transform(filters.value)
+        limit.value = PAGE_SIZE
+    }
+
+    fun loadMore() {
+        if (canLoadMore) limit.value += PAGE_SIZE
+    }
+}
+
+private val monthHeaderFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", SpanishLocale)
+private val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", SpanishLocale)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(onOpenWorkout: (Long) -> Unit, onOpenRecords: () -> Unit) {
-    val viewModel = appViewModel { c, _ -> HistoryViewModel(c.database.workoutDao()) }
+    val viewModel = appViewModel { c, _ -> HistoryViewModel(c) }
     val workouts by viewModel.workouts.collectAsStateWithLifecycle()
+    val filters by viewModel.filters.collectAsStateWithLifecycle()
+    val exerciseOptions by viewModel.exerciseOptions.collectAsStateWithLifecycle()
+    var showExerciseSheet by rememberSaveable { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             GymTopBar("Historial", actions = {
-                IconButton(onClick = onOpenRecords) { Icon(Icons.Rounded.EmojiEvents, contentDescription = "Récords personales", tint = Amber) }
+                TextButton(onClick = onOpenRecords) {
+                    Icon(Icons.Rounded.EmojiEvents, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Récords")
+                }
             })
         },
     ) { padding ->
         val list = workouts ?: return@Scaffold
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        val listState = rememberLazyListState()
+        val nearEnd by remember {
+            derivedStateOf {
+                val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                last >= listState.layoutInfo.totalItemsCount - 5
+            }
+        }
+        LaunchedEffect(nearEnd, list.size) { if (nearEnd) viewModel.loadMore() }
+
+        val byMonth = remember(list) { list.groupBy { it.startedAt.toLocalDate().withDayOfMonth(1) } }
+        LazyColumn(Modifier.fillMaxSize().padding(padding), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
+            item {
+                OutlinedTextField(
+                    value = filters.query,
+                    onValueChange = { q -> viewModel.update { it.copy(query = q) } },
+                    placeholder = { Text("Buscar por ejercicio") },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (filters.query.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.update { it.copy(query = "") } }) { Icon(Icons.Rounded.Close, contentDescription = "Borrar búsqueda") }
+                        }
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                FilterRow(
+                    filters = filters,
+                    onGroup = { g -> viewModel.update { it.copy(group = g) } },
+                    onPickExercise = { showExerciseSheet = true },
+                    onClearExercise = { viewModel.update { it.copy(exercise = null) } },
+                    onPickDates = { showDatePicker = true },
+                    onClearDates = { viewModel.update { it.copy(from = null, to = null) } },
+                )
+            }
             if (list.isEmpty()) {
                 item {
                     EmptyState(
                         icon = Icons.Rounded.History,
-                        title = "Sin entrenamientos todavía",
-                        message = "Cuando finalices un entrenamiento aparecerá aquí, del más reciente al más antiguo.",
+                        title = if (filters.isActive) "Sin resultados" else "Sin entrenamientos todavía",
+                        message = if (filters.isActive) "Ningún entrenamiento coincide con los filtros." else "Cuando termines un entrenamiento aparecerá aquí.",
                     )
                 }
             }
-            items(list, key = { it.id }) { summary -> WorkoutSummaryCard(summary) { onOpenWorkout(summary.id) } }
+            byMonth.forEach { (month, items) ->
+                stickyHeader(key = "m$month") {
+                    Row(
+                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            month.format(monthHeaderFormatter).uppercase(SpanishLocale),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            countLabel(items.size, "entrenamiento", "entrenamientos"),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                items(items, key = { it.id }) { summary -> HistoryRow(summary) { onOpenWorkout(summary.id) } }
+            }
+        }
+    }
+
+    if (showExerciseSheet) {
+        ModalBottomSheet(onDismissRequest = { showExerciseSheet = false }) {
+            Text("Filtrar por ejercicio", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            LazyColumn(Modifier.heightIn(max = 480.dp)) {
+                items(exerciseOptions, key = { it.exerciseId }) { option ->
+                    Text(
+                        option.exerciseName,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.update { it.copy(exercise = option) }; showExerciseSheet = false }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                    )
+                }
+            }
+        }
+    }
+    if (showDatePicker) {
+        val pickerState = rememberDateRangePickerState(
+            initialSelectedStartDateMillis = filters.from?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+            initialSelectedEndDateMillis = filters.to?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    enabled = pickerState.selectedStartDateMillis != null,
+                    onClick = {
+                        val from = pickerState.selectedStartDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+                        val to = (pickerState.selectedEndDateMillis ?: pickerState.selectedStartDateMillis)
+                            ?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+                        viewModel.update { it.copy(from = from, to = to) }
+                        showDatePicker = false
+                    },
+                ) { Text("Aplicar") }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") } },
+        ) {
+            DateRangePicker(state = pickerState, modifier = Modifier.height(480.dp), title = null, showModeToggle = false)
         }
     }
 }
 
 @Composable
-private fun WorkoutSummaryCard(summary: WorkoutSummary, onClick: () -> Unit) {
-    val date = summary.startedAt.toLocalDate()
-    GymCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(dayName(date.dayOfWeek.value), style = MaterialTheme.typography.titleMedium)
-                Text(date.formatShort(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun FilterRow(
+    filters: HistoryFilters,
+    onGroup: (MuscleGroup?) -> Unit,
+    onPickExercise: () -> Unit,
+    onClearExercise: () -> Unit,
+    onPickDates: () -> Unit,
+    onClearDates: () -> Unit,
+) {
+    var groupMenu by remember { mutableStateOf(false) }
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            Box {
+                FilterChip(
+                    selected = filters.group != null,
+                    onClick = { groupMenu = true },
+                    label = { Text(filters.group?.displayName ?: "Grupo muscular") },
+                    trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null) },
+                    colors = chipColors,
+                )
+                DropdownMenu(expanded = groupMenu, onDismissRequest = { groupMenu = false }) {
+                    DropdownMenuItem(text = { Text("Todos") }, onClick = { groupMenu = false; onGroup(null) })
+                    MuscleGroup.entries.forEach { g ->
+                        DropdownMenuItem(text = { Text(g.displayName) }, onClick = { groupMenu = false; onGroup(g) })
+                    }
+                }
             }
+        }
+        item {
+            FilterChip(
+                selected = filters.exercise != null,
+                onClick = { if (filters.exercise != null) onClearExercise() else onPickExercise() },
+                label = { Text(filters.exercise?.exerciseName ?: "Ejercicio", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                trailingIcon = {
+                    Icon(if (filters.exercise != null) Icons.Rounded.Close else Icons.Rounded.ArrowDropDown, contentDescription = if (filters.exercise != null) "Quitar filtro" else null)
+                },
+                colors = chipColors,
+            )
+        }
+        item {
+            val label = when {
+                filters.from == null -> "Fechas"
+                filters.from == filters.to -> filters.from.formatShort()
+                else -> "${filters.from.formatShort()} – ${filters.to?.formatShort()}"
+            }
+            FilterChip(
+                selected = filters.from != null,
+                onClick = { if (filters.from != null) onClearDates() else onPickDates() },
+                label = { Text(label) },
+                trailingIcon = {
+                    Icon(if (filters.from != null) Icons.Rounded.Close else Icons.Rounded.ArrowDropDown, contentDescription = if (filters.from != null) "Quitar filtro" else null)
+                },
+                colors = chipColors,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(summary: WorkoutSummary, onClick: () -> Unit) {
+    val date = summary.startedAt.toLocalDate()
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${date.dayOfMonth}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
-                "${countLabel(summary.exerciseCount, "ejercicio", "ejercicios")}\n${formatDuration(summary.finishedAt - summary.startedAt)}",
+                date.format(weekdayFormatter).trimEnd('.').uppercase(SpanishLocale),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                summary.groups.joinToString(" · ") { it.displayName }.ifEmpty { "Entrenamiento" },
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                listOf(
+                    countLabel(summary.exerciseCount, "ejercicio", "ejercicios"),
+                    formatDuration(summary.finishedAt - summary.startedAt),
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.End,
             )
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(Modifier.height(10.dp))
-        MuscleTags(summary.groups)
     }
+    HorizontalDivider(Modifier.padding(start = 74.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 // ---------------- Detalle (solo lectura) ----------------
 
-data class WorkoutDetailUiState(val workout: WorkoutWithExercises?, val unit: WeightUnit, val loaded: Boolean = true)
+data class WorkoutDetailUiState(val workout: WorkoutWithExercises?, val unit: WeightUnit, val catalogKeys: Map<Long, String?>)
 
-class WorkoutDetailViewModel(
-    savedState: SavedStateHandle,
-    workoutDao: WorkoutDao,
-    settingsRepository: SettingsRepository,
-    private val repository: WorkoutRepository,
-) : ViewModel() {
-    private val workoutId = savedState.toRoute<com.ramon.gymtracker.ui.navigation.WorkoutDetailRoute>().workoutId
+class WorkoutDetailViewModel(savedState: SavedStateHandle, private val container: AppContainer) : ViewModel() {
+    private val workoutId = savedState.toRoute<WorkoutDetailRoute>().workoutId
 
-    val uiState: StateFlow<WorkoutDetailUiState?> =
-        combine(workoutDao.observeWorkout(workoutId), settingsRepository.settings) { w, s -> WorkoutDetailUiState(w, s.weightUnit) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<WorkoutDetailUiState?> = container.database.workoutDao().observeWorkout(workoutId)
+        .flatMapLatest { w ->
+            val ids = w?.exercises?.map { it.exercise.exerciseId }.orEmpty()
+            combine(container.database.exerciseDao().observeByIds(ids), container.settingsRepository.settings) { lib, s ->
+                WorkoutDetailUiState(w, s.weightUnit, lib.associate { it.id to it.catalogKey })
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun delete(onDeleted: () -> Unit) {
         viewModelScope.launch {
-            repository.deleteFinishedWorkout(workoutId)
+            container.workoutRepository.deleteFinishedWorkout(workoutId)
             onDeleted()
         }
     }
@@ -154,15 +412,14 @@ class WorkoutDetailViewModel(
 
 @Composable
 fun WorkoutDetailScreen(onBack: () -> Unit) {
-    val viewModel = appViewModel { c, saved ->
-        WorkoutDetailViewModel(saved, c.database.workoutDao(), c.settingsRepository, c.workoutRepository)
-    }
+    val viewModel = appViewModel { c, saved -> WorkoutDetailViewModel(saved, c) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val catalog = appContainer().catalog
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
-            GymTopBar("Detalle", onBack = onBack, actions = {
+            GymTopBar("Entrenamiento", onBack = onBack, actions = {
                 if (state?.workout != null) {
                     IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, contentDescription = "Eliminar entrenamiento") }
                 }
@@ -172,42 +429,73 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
         val s = state ?: return@Scaffold
         val detail = s.workout ?: return@Scaffold
         val w = detail.workout
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        val allSets = detail.exercises.flatMap { it.sets }
+        val workingSets = allSets.filter { it.type.isWorking }
+        val volumeKg = workingSets.sumOf { it.weightKg * it.reps.coerceAtLeast(0) } +
+            detail.exercises.flatMap { it.segments }.sumOf { it.weightKg * it.reps }
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
-                Text(w.startedAt.toLocalDate().formatLong(), style = MaterialTheme.typography.titleLarge)
-                val totalSets = detail.exercises.sumOf { it.sets.size }
-                val duration = w.finishedAt?.let { " · ${formatDuration(it - w.startedAt)}" }.orEmpty()
-                Text(
-                    "${countLabel(detail.exercises.size, "ejercicio", "ejercicios")} · ${countLabel(totalSets, "serie", "series")}$duration",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    Text(w.startedAt.toLocalDate().formatLong(), style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        w.finishedAt?.let { DetailStat("Duración", formatDuration(it - w.startedAt)) }
+                        DetailStat("Ejercicios", "${detail.exercises.size}")
+                        DetailStat("Series", "${workingSets.size}")
+                        if (volumeKg > 0) DetailStat("Volumen", s.unit.format(volumeKg))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
             items(detail.sortedExercises, key = { it.exercise.id }) { item ->
                 val isTime = item.exercise.exerciseType == ExerciseType.TIME
-                GymCard {
-                    Text(item.exercise.exerciseName, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    MuscleTag(item.exercise.muscleGroup)
-                    Spacer(Modifier.height(10.dp))
-                    Row(Modifier.fillMaxWidth()) {
-                        TableHeader("Serie", Modifier.weight(0.6f))
-                        TableHeader("Peso", Modifier.weight(1f))
-                        TableHeader(if (isTime) "Tiempo" else "Reps", Modifier.weight(1f))
+                val sets = item.sortedSets
+                val labels = setLabels(sets.map { it.type })
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ExerciseThumb(catalog.get(s.catalogKeys[item.exercise.exerciseId]), item.exercise.muscleGroup, 40.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(item.exercise.exerciseName, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                listOfNotNull(item.exercise.muscleGroup.displayName, item.exercise.supersetGroup?.let { "Superserie" }).joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (item.exercise.supersetGroup != null) Purple else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                    item.sortedSets.forEachIndexed { index, set ->
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                            Text("${index + 1}", modifier = Modifier.weight(0.6f))
-                            Text(if (set.weightKg > 0) s.unit.format(set.weightKg) else "Corporal", modifier = Modifier.weight(1f))
-                            Text(if (isTime) formatSeconds(set.reps) else "${set.reps}", modifier = Modifier.weight(1f))
+                    Spacer(Modifier.height(6.dp))
+                    sets.forEachIndexed { index, set ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.width(52.dp).padding(start = 4.dp)) {
+                                Text(
+                                    labels[index],
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = set.type.color() ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                setSummaryWithUnit(set.weightKg, set.reps, s.unit, isTime),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (set.type != SetType.NORMAL && set.type.isWorking) {
+                                Text(set.type.label, style = MaterialTheme.typography.labelMedium, color = set.type.color() ?: MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        item.segmentsFor(set.id).forEach { segment ->
+                            Text(
+                                "↳ " + setSummaryWithUnit(segment.weightKg, segment.reps, s.unit, isTime),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 56.dp, top = 2.dp, bottom = 2.dp),
+                            )
                         }
                     }
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }
@@ -215,7 +503,7 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
     if (confirmDelete) {
         ConfirmDialog(
             title = "Eliminar entrenamiento",
-            message = "Se borrará este entrenamiento del historial y dejará de contar en estadísticas y récords. No se puede deshacer.",
+            message = "Se borrará este entrenamiento del historial y dejará de contar en el calendario y las estadísticas. No se puede deshacer.",
             confirmText = "Eliminar",
             destructive = true,
             onConfirm = { viewModel.delete(onBack) },
@@ -225,80 +513,10 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun TableHeader(text: String, modifier: Modifier) {
-    Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
-}
-
-// ---------------- Récords personales ----------------
-
-data class RecordsUiState(val records: List<ExerciseRecord>, val unit: WeightUnit)
-
-class RecordsViewModel(workoutDao: WorkoutDao, settingsRepository: SettingsRepository) : ViewModel() {
-    val uiState: StateFlow<RecordsUiState?> =
-        combine(workoutDao.observeCompletedSets(), settingsRepository.settings) { rows, s ->
-            RecordsUiState(PersonalRecords.computeRecords(rows), s.weightUnit)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-}
-
-@Composable
-fun RecordsScreen(onBack: () -> Unit) {
-    val viewModel = appViewModel { c, _ -> RecordsViewModel(c.database.workoutDao(), c.settingsRepository) }
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    Scaffold(topBar = { GymTopBar("Récords personales", onBack = onBack) }) { padding ->
-        val s = state ?: return@Scaffold
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (s.records.isEmpty()) {
-                item {
-                    EmptyState(
-                        icon = Icons.Rounded.EmojiEvents,
-                        title = "Aún no hay récords",
-                        message = "Se calculan automáticamente con tus entrenamientos finalizados.",
-                    )
-                }
-            }
-            items(s.records, key = { it.exerciseId }) { record -> RecordCard(record, s.unit) }
-        }
-    }
-}
-
-@Composable
-private fun RecordCard(record: ExerciseRecord, unit: WeightUnit) {
-    GymCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = Amber)
-            Spacer(Modifier.width(10.dp))
-            Text(record.exerciseName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (record.type == ExerciseType.TIME) {
-                RecordValue("Mayor duración", formatSeconds(record.maxReps))
-                if (record.maxWeightKg > 0) RecordValue("Mayor peso", unit.format(record.maxWeightKg))
-            } else if (record.maxWeightKg > 0) {
-                RecordValue("Mayor peso", "${unit.format(record.maxWeightKg)} × ${record.repsAtMaxWeight}")
-                RecordValue("1RM estimado", unit.format(record.bestEstimatedOneRepMaxKg))
-            } else {
-                RecordValue("Más repeticiones", "${record.maxReps}")
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Última vez: ${record.lastPerformedAt.toLocalDate().formatShort()}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun RecordValue(label: String, value: String) {
+private fun DetailStat(label: String, value: String) {
     Column {
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleMedium)
     }
 }
+

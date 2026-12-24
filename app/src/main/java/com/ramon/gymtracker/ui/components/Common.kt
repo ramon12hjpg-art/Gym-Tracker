@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,25 +52,31 @@ val ScreenPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 fun GymTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
+    subtitle: String? = null,
     actions: @Composable () -> Unit = {},
 ) {
     val colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
-    if (onBack == null) {
-        TopAppBar(
-            title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
-            actions = { actions() },
-            colors = colors,
-        )
-    } else {
-        CenterAlignedTopAppBar(
-            title = { Text(title, style = MaterialTheme.typography.titleLarge) },
-            navigationIcon = {
+    TopAppBar(
+        title = {
+            Column {
+                Text(
+                    title,
+                    style = if (onBack == null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                )
+                if (subtitle != null) {
+                    Text(subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        },
+        navigationIcon = {
+            if (onBack != null) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver") }
-            },
-            actions = { actions() },
-            colors = colors,
-        )
-    }
+            }
+        },
+        actions = { actions() },
+        colors = colors,
+    )
 }
 
 @Composable
@@ -165,8 +170,8 @@ fun EmptyState(
         modifier = modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        IconBadge(icon, MaterialTheme.colorScheme.primary, size = 64)
-        Spacer(Modifier.height(16.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(40.dp))
+        Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
         Text(

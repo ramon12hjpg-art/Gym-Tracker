@@ -23,6 +23,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.ramon.gymtracker.ui.dashboard.DashboardScreen
 import com.ramon.gymtracker.ui.history.RecordsScreen
 import com.ramon.gymtracker.ui.history.HistoryScreen
@@ -34,6 +35,7 @@ import com.ramon.gymtracker.ui.settings.SettingsScreen
 import com.ramon.gymtracker.ui.training.ActiveWorkoutScreen
 import com.ramon.gymtracker.ui.training.DayDetailScreen
 import com.ramon.gymtracker.ui.training.ExercisePickerScreen
+import com.ramon.gymtracker.ui.training.ExerciseSessionScreen
 import com.ramon.gymtracker.ui.training.RoutineEditScreen
 import com.ramon.gymtracker.ui.training.TrainingScreen
 
@@ -78,7 +80,6 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                 composable<DashboardRoute> {
                     DashboardScreen(
                         onOpenActiveWorkout = { navController.navigate(ActiveWorkoutRoute) },
-                        onOpenDay = { navController.navigate(DayDetailRoute(it)) },
                         onOpenWorkout = { navController.navigate(WorkoutDetailRoute(it)) },
                         onEditRoutine = { navController.navigate(RoutineEditRoute) },
                     )
@@ -122,11 +123,18 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                 composable<ActiveWorkoutRoute> {
                     ActiveWorkoutScreen(
                         onBack = navController::popBackStack,
+                        onOpenExercise = { navController.navigate(ExerciseSessionRoute(it)) },
                         onFinished = { workoutId ->
                             navController.navigate(WorkoutDetailRoute(workoutId)) {
                                 popUpTo(ActiveWorkoutRoute) { inclusive = true }
                             }
                         },
+                    )
+                }
+                composable<ExerciseSessionRoute> { entry ->
+                    ExerciseSessionScreen(
+                        startId = entry.toRoute<ExerciseSessionRoute>().workoutExerciseId,
+                        onBack = navController::popBackStack,
                     )
                 }
                 composable<WorkoutDetailRoute> {

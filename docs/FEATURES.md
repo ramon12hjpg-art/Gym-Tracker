@@ -1,90 +1,132 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.0.1 (versionCode 2). Actualiza este archivo cada vez que se agregue o cambie una
-funcionalidad.
+Estado de la versión 1.1.0 (versionCode 3, base de datos versión 2). Actualiza este archivo cada vez
+que se agregue o cambie una funcionalidad.
 
 ## General
-- App **100% offline**: no tiene login ni servidores y no pide ningún permiso.
-- Tema oscuro propio: fondo #0B0B0D, tarjetas #17171B, acentos morado #A78BFA, verde #4ADE80 y azul
-  #60A5FA. Cada grupo muscular tiene su color.
+- App **100% offline**: sin login ni servidores. Solo usa el permiso de vibración (no se le pide al
+  usuario) para avisar el fin del descanso.
+- Diseño oscuro y plano:
+  - Negro de fondo, superficies gris oscuro y texto blanco.
+  - Verde para el progreso y las acciones principales; morado y azul como acentos.
+  - Listas con separadores en lugar de tarjetas, sin emojis ni frases genéricas.
 - Barra inferior con 5 secciones: Inicio, Entrenar, Historial, Progreso y Ajustes.
-- Ícono adaptativo (mancuerna morada y verde) con versión monocromática.
-- Estados vacíos con mensaje y acción en todas las listas.
+- Ícono adaptativo con versión monocromática.
 
-## Inicio (Dashboard)
-- Al primer inicio pregunta el nombre una sola vez ("Omitir" lo deja vacío). El saludo cambia según la
-  hora (Buenos días / Buenas tardes / Buenas noches).
-- Tarjetas con datos reales: entrenamientos del año, días entrenados esta semana, racha actual y peso
-  actual.
-- Semana actual con un punto por día (entrenado, descanso, hoy) y gráfica de series completadas por día.
-- Próximo entrenamiento según la rutina y último entrenamiento realizado (lleva a su detalle).
-- Acceso para continuar el entrenamiento en curso.
+## Inicio
+- Fecha y saludo con el nombre (se pregunta una sola vez).
+- **Hoy**: qué grupos tocan según la rutina y botón verde "Iniciar entrenamiento". Si hay uno en
+  curso, "Continuar entrenamiento" con el tiempo transcurrido. En descanso o sin rutina ofrece un
+  entrenamiento libre.
+- **Calendario anual de actividad** (estilo GitHub):
+  - Un cuadro por día, con meses arriba y lunes, miércoles y viernes a la izquierda.
+  - Color: gris oscuro si no entrenaste; 4 tonos de verde según las series efectivas del día
+    (cuartiles del año, así un entrenamiento muy largo no distorsiona el resto).
+  - Solo cuenta entrenamientos terminados.
+  - Total de días entrenados del año y flechas para ver años anteriores.
+  - Al tocar un día abre su entrenamiento (o la lista, si hubo varios).
+  - Hoy se marca con borde; los días futuros aparecen apagados.
+- Racha (los días de descanso no la rompen) y días entrenados esta semana.
+- Último entrenamiento, que lleva a su detalle.
 
-## Rutina semanal (Entrenar)
-- Vista de los 7 días con sus grupos musculares y número de ejercicios; los días sin grupos son de
-  descanso.
+## Rutina (pestaña Entrenar)
+- Semana en lista: día, grupos musculares y número de ejercicios; hoy resaltado en verde.
 - Edición de grupos musculares por día (15 grupos).
-- Detalle del día: ejercicios agrupados por grupo muscular.
-- Selector de ejercicios por grupo, con búsqueda y orden de selección.
-- Biblioteca inicial de ejercicios. Los ejercicios pueden ser por repeticiones o por tiempo.
-- Ejercicios personalizados creados desde el selector o desde Ajustes.
+- Detalle del día con foto y equipo de cada ejercicio.
+- Selector de ejercicios por grupo con búsqueda; los elegidos aparecen arriba.
+- Ejercicios personalizados.
 
-## Entrenamiento en curso
-- Iniciar el entrenamiento de cualquier día de la rutina, incluso en día de descanso ("Entrenar de
-  todos modos").
-- Cronómetro de duración.
-- Por cada ejercicio:
-  - Series con peso y repeticiones (o segundos en ejercicios por tiempo).
-  - Agregar y eliminar series.
-  - Marcar una serie como hecha (✓), solo si tiene repeticiones mayores a 0.
-- "La última vez": muestra las series anteriores del ejercicio y las usa para prellenar las nuevas.
-- Agregar ejercicios extra durante la sesión (búsqueda en toda la biblioteca) y quitarlos.
-- **Se guarda automáticamente** en la base de datos: sobrevive a salir de la pantalla o cerrar la app.
-  Un aviso permite continuarlo.
-- Finalizar entrenamiento: avisa cuántas series se guardarán; descarta las no marcadas y los ejercicios
-  vacíos. Si no quedó nada, el entrenamiento se descarta.
-- Descartar el entrenamiento con confirmación.
-- Unidad kg o lb según los ajustes.
+## Catálogo de ejercicios
+- **186 ejercicios** con barra, mancuernas, máquinas, poleas, Smith, barra Z y peso corporal.
+- Cada uno tiene:
+  - Nombre en español, grupo y equipo.
+  - Músculos principales y secundarios.
+  - Instrucciones breves.
+  - 2 fotos (inicio y fin del movimiento).
+- Fuente: free-exercise-db (dominio público). Funciona sin internet y pesa unos 8 MB.
+- Los ejercicios que el usuario ya tenía se enlazan al catálogo sin cambiar nombre ni id; los
+  personalizados no se tocan.
+- Búsqueda con filtros por grupo muscular y por equipo.
 
-## Récords personales
-- Se calculan automáticamente a partir de las series completadas:
-  - Ejercicios por repeticiones: mayor peso, más repeticiones con un peso dado y 1RM estimado (Epley).
-  - Ejercicios por tiempo: mayor duración.
-- Al finalizar aparece el diálogo "¡Nuevo récord personal!" si se superó una marca anterior. La primera
-  vez que se hace un ejercicio no cuenta como récord.
-- Pantalla "Récords personales" con el mejor registro de cada ejercicio.
+## Entrenamiento
+- **Iniciar** crea el entrenamiento con los ejercicios del día y muestra primero la **lista de
+  ejercicios**. Cada uno muestra:
+  - Foto, nombre, grupo y equipo.
+  - Último rendimiento ("Última: 80 × 8 · 80 × 7").
+  - Estado: pendiente (0/3), en progreso (2/3) o completado (✓ verde).
+- Al tocar un ejercicio se abre su **pantalla individual**:
+  - Animación de la técnica (alterna la foto de inicio y la de fin) y mapa anatómico de frente y
+    espalda, con los músculos principales en verde y los secundarios en morado.
+  - Nombre, grupo, equipo y lista de músculos.
+  - "Última vez" con todas las series anteriores.
+  - Tabla de series: SERIE, ANTERIOR, KG/LB, REPS y ✓.
+  - "Cómo hacerlo" con instrucciones numeradas.
+  - Navegación entre ejercicios deslizando o con flechas ("3 de 7").
+- **Series**:
+  - Agregar, editar y eliminar series.
+  - Las nuevas se prellenan con la última vez (incluido su tipo).
+  - Tocar "Anterior" copia la serie de la vez pasada; también existe la opción "Igual que la vez
+    pasada" en el menú de la serie.
+  - Solo cuentan las marcadas con ✓. Al finalizar se descartan las no marcadas.
+- **Tipos de serie** (se eligen tocando el número de la serie):
+  - Normal.
+  - Calentamiento (C) y Aproximación (A): no consumen número ni cuentan como series efectivas.
+  - Drop set (D): registra varias bajadas con su propio peso y repeticiones. Sugiere un 20 % menos
+    en cada bajada.
+  - Rest-pause (RP): registra mini series después de la principal.
+  - Al fallo (F).
+  - PR.
+- **Superseries**: desde el menú del entrenamiento se vinculan 2 o más ejercicios.
+  - Se muestran agrupados con una barra morada.
+  - Al marcar una serie pasa al siguiente ejercicio del grupo, y el descanso empieza solo al cerrar
+    la ronda.
+  - Se puede quitar un ejercicio de la superserie.
+- **Temporizador de descanso**:
+  - Arranca al marcar una serie.
+  - Botones −15 s, +15 s y Saltar.
+  - Vibra al terminar y sigue corriendo aunque cambies de pantalla.
+  - Duración configurable en Ajustes (apagado, o de 30 s a 5 min; 1:30 por defecto).
+- **"Guardar en récords"** desde el menú de una serie (acción manual).
+- **Guardado automático**: cada cambio se guarda en la base al instante. Si sales o se cierra la app,
+  el entrenamiento sigue en curso.
+- Finalizar (con resumen de cuántas series se guardan) o descartar con confirmación.
 
 ## Historial
-- Lista de entrenamientos terminados con fecha, duración, número de ejercicios y series, y grupos
-  musculares.
-- Detalle de solo lectura con todos los ejercicios y series.
-- Eliminar un entrenamiento con confirmación.
-- El historial no cambia si después se edita la rutina o se edita o archiva un ejercicio.
+- Agrupado por **mes y año** con encabezado fijo y conteo de entrenamientos.
+- Cada fila muestra fecha (día y día de la semana), grupos musculares, número de ejercicios y duración.
+- **Búsqueda** por nombre de ejercicio y **filtros** por grupo muscular, ejercicio y rango de fechas,
+  resueltos con consultas SQL.
+- **Carga progresiva**: 60 entrenamientos a la vez, más al acercarse al final.
+- **Detalle**:
+  - Duración, ejercicios, series efectivas y volumen total.
+  - Cada ejercicio con su foto y la etiqueta de superserie.
+  - Series con número o tipo, peso, repeticiones y etapas de drop o rest-pause.
+- Eliminar un entrenamiento con confirmación. Los registros antiguos nunca se borran solos.
+
+## Récords personales
+- Se registran **a mano**: ejercicio, peso, repeticiones, fecha y nota opcional.
+- Se pueden editar y eliminar.
+- Agrupados por ejercicio.
+- No se generan ni duplican automáticamente a partir del historial.
 
 ## Progreso
-- **Cuerpo**: registro de peso con fecha (selector de fecha), medidas opcionales (grasa corporal, pecho,
-  cintura, cadera, brazo y pierna), gráfica de evolución del peso, lista de registros y eliminación.
+- **Cuerpo**: peso con fecha, medidas opcionales (grasa, pecho, cintura, cadera, brazo y pierna),
+  gráfica de evolución y lista de registros.
 - **Objetivos**:
-  - De peso corporal y de ejercicio: el progreso se calcula solo.
-  - Personales: con unidad libre y progreso actualizado a mano.
-  - Barra de progreso (sirve tanto para subir como para bajar) y eliminación.
+  - De peso corporal y de ejercicio: progreso automático.
+  - Personales: progreso manual.
 - **Fotos**:
-  - Se agregan con el selector de fotos del sistema, sin permisos.
-  - Se guardan comprimidas en el almacenamiento interno de la app.
-  - Cuadrícula agrupada por mes.
-  - Visor con nota editable y opción de eliminar.
+  - Selector del sistema sin permisos.
+  - Se guardan comprimidas, en cuadrícula por mes, con visor, nota y opción de eliminar.
 
 ## Ajustes
-- Cambiar el nombre.
-- Unidad de peso: kilogramos o libras (los datos se guardan siempre en kg).
-- Acceso para editar la rutina semanal.
-- Ejercicios personalizados: crear, editar (nombre, grupo, tipo) y eliminar (en realidad se archivan).
-  Cambiar el grupo lo quita de la rutina.
+- Nombre y unidad de peso (kg o lb; todo se guarda en kg).
+- Descanso entre series.
+- Editar rutina y ejercicios personalizados (crear, editar y archivar).
 - **Respaldo**:
-  - Exportar a un archivo .zip con todos los datos y fotos.
-  - Importar un .zip, que reemplaza todos los datos actuales (pide confirmación). Si falla, las
-    fotos actuales se conservan.
-- **Respaldo automático de Android**:
-  - En la nube de Google se guardan la base de datos y los ajustes, sin fotos.
-  - Al pasar a un teléfono nuevo con la transferencia de Android se copia todo.
-- Acerca de Gym Tracker. Aclara que la app no ofrece recomendaciones médicas.
+  - Exportar a un archivo ZIP con datos, fotos y ajustes.
+  - Importar un respaldo: reemplaza todo y acepta respaldos de la versión 1.0. Si falla, las fotos
+    actuales se conservan.
+- Respaldo automático de Android: en la nube, la base de datos y los ajustes (sin fotos); en la
+  transferencia entre teléfonos, todo.
+- Acerca de, con créditos de las fuentes del catálogo y del mapa anatómico.

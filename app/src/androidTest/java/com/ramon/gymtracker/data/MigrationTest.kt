@@ -1,0 +1,73 @@
+package com.ramon.gymtracker.data
+
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.ramon.gymtracker.data.db.GymDatabase
+import com.ramon.gymtracker.data.db.SetType
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** La migración 1 → 2 debe conservar todos los datos de la versión 1. */
+@RunWith(AndroidJUnit4::class)
+class MigrationTest {
+    private val dbName = "migration-test.db"
+
+    @get:Rule
+    val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), GymDatabase::class.java)
+
+    @Test
+    fun migra1a2ConservandoDatos() {
+        helper.createDatabase(dbName, 1).apply {
+            execSQL("INSERT INTO exercises (id, name, muscleGroup, type, isCustom, isArchived) VALUES (1, 'Press de banca', 'PECHO', 'REPS', 0, 0)")
+            execSQL("INSERT INTO exercises (id, name, muscleGroup, type, isCustom, isArchived) VALUES (2, 'Mi ejercicio', 'ESPALDA', 'REPS', 1, 0)")
+            execSQL("INSERT INTO routine_day_muscles (dayOfWeek, muscleGroup) VALUES (1, 'PECHO')")
+            execSQL("INSERT INTO routine_exercises (dayOfWeek, exerciseId, position) VALUES (1, 1, 0)")
+            execSQL("INSERT INTO workouts (id, startedAt, finishedAt, routineDayOfWeek) VALUES (1, 1000, 5000, 1)")
+            execSQL("INSERT INTO workout_exercises (id, workoutId, exerciseId, exerciseName, muscleGroup, exerciseType, position) VALUES (1, 1, 1, 'Press de banca', 'PECHO', 'REPS', 0)")
+            execSQL("INSERT INTO workout_sets (id, workoutExerciseId, position, weightKg, reps, isCompleted) VALUES (1, 1, 0, 80.0, 8, 1)")
+            execSQL("INSERT INTO workout_sets (id, workoutExerciseId, position, weightKg, reps, isCompleted) VALUES (2, 1, 1, 80.0, 7, 1)")
+            execSQL("INSERT INTO body_entries (id, date, weightKg) VALUES (1, 20000, 80.5)")
+            execSQL("INSERT INTO goals (id, type, title, startValue, targetValue, createdAt) VALUES (1, 'BODY_WEIGHT', 'Meta', 85.0, 78.0, 1000)")
+            execSQL("INSERT INTO photos (id, fileName, date, note) VALUES (1, 'a.jpg', 1000, 'nota')")
+            close()
+        }
+
+        helper.runMigrationsAndValidate(dbName, 2, true).apply {
+            query("SELECT COUNT(*) FROM routine_exercises").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
+            query("SELECT COUNT(*) FROM exercises").use { it.moveToFirst(); assertEquals(2, it.getInt(0)) }
+            query("SELECT type FROM workout_sets ORDER BY id").use {
+                while (it.moveToNext()) assertEquals("NORMAL", it.getString(0))
+            }
+            close()
+        }
+
+        // Abrir con Room (como la app) y leer con los DAOs.
+        val db = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), GymDatabase::class.java, dbName).build()
+        try {
+            runBlocking {
+                val workout = db.workoutDao().getWorkout(1)!!
+                val exercise = workout.exercises.single()
+                assertNull(exercise.exercise.supersetGroup)
+                assertEquals(listOf(SetType.NORMAL, SetType.NORMAL), exercise.sortedSets.map { it.type })
+                assertEquals(listOf(8, 7), exercise.sortedSets.map { it.reps })
+                assertEquals(1, db.routineDao().getRoutineExercisesForDay(1).size)
+                assertEquals(80.5, db.bodyDao().getLatestWeight()!!.weightKg!!, 0.001)
+                assertEquals(1, db.backupDao().goals().size)
+                assertEquals(1, db.backupDao().photos().size)
+                assertEquals(0, db.backupDao().personalRecords().size)
+                val custom = db.exerciseDao().getById(2)!!
+                assertEquals(true, custom.isCustom)
+                assertNull(custom.catalogKey)
+            }
+        } finally {
+            db.close()
+        }
+    }
+}

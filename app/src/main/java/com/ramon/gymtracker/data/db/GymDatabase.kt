@@ -1,10 +1,18 @@
 package com.ramon.gymtracker.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
+/**
+ * Historial de versiones (ver docs/DATABASE.md):
+ * - 1: versión inicial.
+ * - 2: catálogo (exercises.catalogKey/equipment), tipos de serie (workout_sets.type), etapas de
+ *   drop set / rest-pause (set_segments), superseries (workout_exercises.supersetGroup) y récords
+ *   manuales (personal_records). Solo agrega columnas con valor por defecto y tablas nuevas.
+ */
 @Database(
     entities = [
         ExerciseEntity::class,
@@ -13,12 +21,15 @@ import androidx.room.RoomDatabase
         WorkoutEntity::class,
         WorkoutExerciseEntity::class,
         WorkoutSetEntity::class,
+        SetSegmentEntity::class,
         BodyEntryEntity::class,
         GoalEntity::class,
         PhotoEntity::class,
+        PersonalRecordEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class GymDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
@@ -27,10 +38,15 @@ abstract class GymDatabase : RoomDatabase() {
     abstract fun bodyDao(): BodyDao
     abstract fun goalDao(): GoalDao
     abstract fun photoDao(): PhotoDao
+    abstract fun personalRecordDao(): PersonalRecordDao
     abstract fun backupDao(): BackupDao
 
     companion object {
+        const val NAME = "gym_tracker.db"
+
+        // Nunca agregar fallbackToDestructiveMigration: un error de migración debe detener la app,
+        // no borrar los datos del usuario.
         fun create(context: Context): GymDatabase =
-            Room.databaseBuilder(context, GymDatabase::class.java, "gym_tracker.db").build()
+            Room.databaseBuilder(context, GymDatabase::class.java, NAME).build()
     }
 }

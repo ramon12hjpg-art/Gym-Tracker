@@ -11,6 +11,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ramon.gymtracker.AppContainer
 import com.ramon.gymtracker.GymTrackerApp
 
+/** Contenedor de dependencias desde un composable (para objetos de solo lectura como el catálogo). */
+@Composable
+fun appContainer(): AppContainer = (LocalContext.current.applicationContext as GymTrackerApp).container
+
 /** Crea un ViewModel con acceso al contenedor de dependencias y a los argumentos de navegación. */
 @Composable
 inline fun <reified VM : ViewModel> appViewModel(

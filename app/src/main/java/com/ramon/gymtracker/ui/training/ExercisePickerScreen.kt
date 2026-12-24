@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,7 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -44,6 +46,10 @@ import com.ramon.gymtracker.data.model.MuscleGroup
 import com.ramon.gymtracker.domain.dayName
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.GymTopBar
+import com.ramon.gymtracker.ui.components.ExerciseThumb
+import com.ramon.gymtracker.ui.appContainer
+import com.ramon.gymtracker.data.catalog.CatalogExercise
+import com.ramon.gymtracker.data.catalog.Equipment
 import com.ramon.gymtracker.ui.navigation.ExercisePickerRoute
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -104,6 +110,7 @@ fun ExercisePickerScreen(onBack: () -> Unit) {
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showCreateDialog by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
 
     Scaffold(
         topBar = { GymTopBar("${viewModel.group.displayName} · ${dayName(viewModel.dayOfWeek)}", onBack = onBack) },
@@ -116,36 +123,33 @@ fun ExercisePickerScreen(onBack: () -> Unit) {
         },
     ) { padding ->
         val s = state ?: return@Scaffold
+        val catalog = appContainer().catalog
+        val q = query.trim().lowercase()
+        val visible = s.exercises.filter { q.isEmpty() || it.name.lowercase().contains(q) }
+        val (chosen, others) = visible.partition { it.id in s.selectedIds }
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Buscar en ${viewModel.group.displayName.lowercase()}") },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                )
                 Text(
                     "Marca los ejercicios que harás este día. Quitar uno no borra su historial.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
-            items(s.exercises, key = { it.id }) { exercise ->
-                val selected = exercise.id in s.selectedIds
-                Row(
-                    modifier = Modifier
-                        .selectable(selected = selected, onClick = { viewModel.toggle(exercise.id) })
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = selected, onCheckedChange = { viewModel.toggle(exercise.id) })
-                    Column(Modifier.weight(1f)) {
-                        Text(exercise.name, style = MaterialTheme.typography.bodyLarge)
-                        if (exercise.isCustom) {
-                            Text("Personalizado", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                    if (exercise.type == ExerciseType.TIME) {
-                        Icon(Icons.Rounded.Timer, contentDescription = "Por tiempo", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.padding(end = 12.dp))
-                    }
-                }
+            if (chosen.isNotEmpty()) {
+                item { PickerSection("ELEGIDOS (${chosen.size})") }
+                items(chosen, key = { it.id }) { exercise -> PickerRow(exercise, true, catalog.get(exercise.catalogKey)) { viewModel.toggle(exercise.id) } }
             }
+            item { PickerSection("TODOS") }
+            items(others, key = { it.id }) { exercise -> PickerRow(exercise, false, catalog.get(exercise.catalogKey)) { viewModel.toggle(exercise.id) } }
             item { Spacer(Modifier.height(96.dp)) }
         }
     }
@@ -156,6 +160,42 @@ fun ExercisePickerScreen(onBack: () -> Unit) {
             onDismiss = { showCreateDialog = false },
             onConfirm = { name, type, _ -> viewModel.createCustomExercise(name, type) },
         )
+    }
+}
+
+@Composable
+private fun PickerSection(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun PickerRow(exercise: ExerciseEntity, selected: Boolean, catalog: CatalogExercise?, onToggle: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onToggle)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ExerciseThumb(catalog, exercise.muscleGroup, 44.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(exercise.name, style = MaterialTheme.typography.bodyLarge)
+            val detail = listOfNotNull(
+                Equipment.fromNameOrNull(exercise.equipment)?.label,
+                "Personalizado".takeIf { exercise.isCustom },
+                "Por tiempo".takeIf { exercise.type == ExerciseType.TIME },
+            ).joinToString(" · ")
+            if (detail.isNotEmpty()) {
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Checkbox(checked = selected, onCheckedChange = { onToggle() })
     }
 }
 

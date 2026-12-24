@@ -1,9 +1,11 @@
 package com.ramon.gymtracker.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
+import androidx.room.Junction
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.ramon.gymtracker.data.model.ExerciseType
@@ -12,7 +14,11 @@ import kotlinx.serialization.Serializable
 
 // Las entidades son @Serializable para reutilizarlas directamente en el respaldo JSON.
 
-/** Ejercicio de la biblioteca. Nunca se borra físicamente: se archiva. */
+/**
+ * Ejercicio de la biblioteca. Nunca se borra físicamente: se archiva.
+ * [catalogKey] lo vincula con el catálogo incluido en la app (fotos, músculos, instrucciones);
+ * es null en ejercicios personalizados. [equipment] es el nombre de [com.ramon.gymtracker.data.catalog.Equipment].
+ */
 @Serializable
 @Entity(tableName = "exercises")
 data class ExerciseEntity(
@@ -22,6 +28,8 @@ data class ExerciseEntity(
     val type: ExerciseType = ExerciseType.REPS,
     val isCustom: Boolean = false,
     val isArchived: Boolean = false,
+    val catalogKey: String? = null,
+    val equipment: String? = null,
 )
 
 /** Grupo muscular asignado a un día de la rutina. dayOfWeek: 1 = lunes … 7 = domingo. */
@@ -84,6 +92,8 @@ data class WorkoutExerciseEntity(
     val muscleGroup: MuscleGroup,
     val exerciseType: ExerciseType,
     val position: Int,
+    /** Ejercicios del mismo entrenamiento con el mismo valor forman una superserie. */
+    val supersetGroup: Int? = null,
 )
 
 /** Serie. Para ejercicios por tiempo, `reps` guarda segundos. */
@@ -105,6 +115,60 @@ data class WorkoutSetEntity(
     val weightKg: Double = 0.0,
     val reps: Int = 0,
     val isCompleted: Boolean = false,
+    @ColumnInfo(defaultValue = "NORMAL") val type: SetType = SetType.NORMAL,
+)
+
+/**
+ * Tipo de serie. Se guarda por nombre: nunca renombres ni quites valores.
+ * DROP y REST_PAUSE usan [SetSegmentEntity] para sus etapas adicionales.
+ */
+enum class SetType(val label: String, val short: String) {
+    NORMAL("Normal", ""),
+    WARMUP("Calentamiento", "C"),
+    APPROACH("Aproximación", "A"),
+    DROP("Drop set", "D"),
+    REST_PAUSE("Rest-pause", "RP"),
+    FAILURE("Al fallo", "F"),
+    PR("Récord (PR)", "PR");
+
+    /** Las series de calentamiento y aproximación no cuentan como series efectivas. */
+    val isWorking: Boolean get() = this != WARMUP && this != APPROACH
+}
+
+/**
+ * Etapa extra de una serie: cada bajada de peso de un drop set o cada mini serie de un rest-pause.
+ * La primera etapa es la propia serie (peso y reps de [WorkoutSetEntity]).
+ */
+@Serializable
+@Entity(
+    tableName = "set_segments",
+    foreignKeys = [ForeignKey(
+        entity = WorkoutSetEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["setId"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("setId")],
+)
+data class SetSegmentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val setId: Long,
+    val position: Int,
+    val weightKg: Double = 0.0,
+    val reps: Int = 0,
+)
+
+/** Récord personal registrado a mano. Guarda copia del nombre del ejercicio. date = epochDay. */
+@Serializable
+@Entity(tableName = "personal_records", indices = [Index("exerciseId"), Index("date")])
+data class PersonalRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val exerciseId: Long,
+    val exerciseName: String,
+    val weightKg: Double,
+    val reps: Int,
+    val date: Long,
+    val note: String = "",
 )
 
 /** Registro corporal. Todos los campos de medida son opcionales. date = LocalDate.toEpochDay(). */
@@ -158,8 +222,21 @@ data class WorkoutExerciseWithSets(
     @Embedded val exercise: WorkoutExerciseEntity,
     @Relation(parentColumn = "id", entityColumn = "workoutExerciseId")
     val sets: List<WorkoutSetEntity>,
+    /** Etapas de drop sets y rest-pause de todas las series de este ejercicio. */
+    @Relation(
+        entity = SetSegmentEntity::class,
+        parentColumn = "id",
+        entityColumn = "setId",
+        associateBy = Junction(WorkoutSetEntity::class, parentColumn = "workoutExerciseId", entityColumn = "id"),
+    )
+    val segments: List<SetSegmentEntity> = emptyList(),
 ) {
     val sortedSets: List<WorkoutSetEntity> get() = sets.sortedBy { it.position }
+
+    fun segmentsFor(setId: Long): List<SetSegmentEntity> = segments.filter { it.setId == setId }.sortedBy { it.position }
+
+    /** Hecho: tiene series y todas están marcadas. */
+    val isDone: Boolean get() = sets.isNotEmpty() && sets.all { it.isCompleted }
 }
 
 data class WorkoutWithExercises(
@@ -177,6 +254,8 @@ data class WorkoutSummary(
     val finishedAt: Long,
     val exerciseCount: Int,
     val setCount: Int,
+    /** Series efectivas: sin calentamiento ni aproximación. Se usa para la intensidad del calendario. */
+    val workingSetCount: Int,
     val muscleGroups: String?,
 ) {
     val groups: List<MuscleGroup>
@@ -193,6 +272,9 @@ data class CompletedSetRow(
     val workoutId: Long,
     val startedAt: Long,
 )
+
+/** Ejercicio que aparece en el historial, para el filtro por ejercicio. */
+data class HistoryExerciseOption(val exerciseId: Long, val exerciseName: String)
 
 /** Ejercicio de la rutina con sus datos, para mostrar los días. */
 data class RoutineExerciseDetail(

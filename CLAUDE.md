@@ -53,10 +53,18 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 **Cuidado:** `connectedDebugAndroidTest` desinstala la app al terminar, lo que **borra los datos de
 ese dispositivo**. Nunca lo ejecutes en el teléfono real del usuario (Redmi 10C); solo en el emulador.
 
-Instalar en el teléfono del usuario: MIUI bloquea la instalación por USB, así que se copia el APK con
-`adb push app/build/outputs/apk/debug/app-debug.apk /sdcard/Download/GymTracker.apk` y el usuario lo
-instala desde la app Archivos. Instalar encima de la versión anterior conserva los datos **siempre
-que esté firmada con la misma llave** (por ahora, siempre la llave debug).
+Instalar en el teléfono del usuario (Redmi 10C, serial `2b0cf461`):
+1. Respaldo previo de sus datos (la app debug lo permite sin tocarlos):
+   `adb -s 2b0cf461 exec-out run-as com.ramon.gymtracker tar -cf - databases files > respaldo.tar`
+   (guardar en `C:\Users\ramon\GymTracker-respaldos\<fecha>\`).
+2. `adb -s 2b0cf461 install -r app/build/outputs/apk/debug/app-debug.apk` (nunca desinstalar).
+3. Si MIUI responde `INSTALL_FAILED_USER_RESTRICTED`, copiar el APK con
+   `adb push ... /sdcard/Download/GymTracker.apk` para que el usuario lo instale desde Archivos.
+Instalar encima conserva los datos **siempre que esté firmada con la misma llave** (ver abajo).
+
+Probar una migración con datos reales: en el **emulador**, instalar la versión anterior, copiar ahí
+el respaldo del teléfono (`run-as ... cp` a `databases/`), instalar la nueva con `install -r` y
+revisar conteos con sqlite (con la app detenida).
 
 **Pruebas instrumentadas con el teléfono conectado:** `connectedDebugAndroidTest` corre en *todos*
 los dispositivos conectados. Si el teléfono está conectado, ejecútalas a mano solo en el emulador:
@@ -78,6 +86,18 @@ adb -s emulator-5554 shell am instrument -w com.ramon.gymtracker.test/androidx.t
   de llave, el usuario debe exportar un respaldo ZIP.
 - Sube `versionCode` y `versionName` cada vez que generes un APK para el teléfono.
 
+## Catálogo de ejercicios
+
+- Fuente de verdad: `tools/catalog/catalogo_es.tsv` (id de free-exercise-db, nombre en español,
+  grupo, tipo, nombre de la v1, pasos separados por `|`).
+- Regenerar: `python -I tools/catalog/build_catalog.py <carpeta_trabajo> app/src/main/assets` con
+  `JAVA_HOME` apuntando al JBR (las fotos se reducen con `ImageShrink.java`). La carpeta de trabajo
+  necesita `exercises.json` y `body/` de las fuentes; **no** se suben al repo.
+- Si cambias el catálogo, sube `CATALOG_VERSION` para que la app vuelva a sincronizar. Nunca
+  cambies ni reutilices una `key` existente.
+- Licencias: free-exercise-db (Unlicense, dominio público) y react-native-body-highlighter (MIT, con
+  crédito en "Acerca de").
+
 ## Convenciones
 
 - Paquete `com.ramon.gymtracker`. Capas: `data/` (Room, repositorios, archivos), `domain/` (lógica
@@ -95,5 +115,9 @@ adb -s emulator-5554 shell am instrument -w com.ramon.gymtracker.test/androidx.t
 - Los textos de la UI se escriben en español directamente en los composables (no en `strings.xml`);
   mantén esa consistencia.
 - Los ejercicios **se archivan, nunca se borran**. El historial guarda una copia de nombre, grupo y tipo.
+- Todo cambio durante un entrenamiento se guarda al instante en Room (por campo, no con `@Update` de la
+  entidad completa). No guardes estado del entrenamiento solo en memoria.
+- Diseño: listas con `HorizontalDivider`, etiquetas de sección en mayúsculas (`labelMedium`), verde para
+  la acción principal y el progreso. Sin emojis, degradados ni tarjetas decorativas.
 - Commits en español, uno por cambio, terminando con la línea `Co-Authored-By`. Remoto:
   `github.com/ramon12hjpg-art/Gym-Tracker`, rama `main`.

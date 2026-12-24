@@ -1,148 +1,171 @@
 package com.ramon.gymtracker.ui.training
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ramon.gymtracker.data.catalog.Equipment
 import com.ramon.gymtracker.data.db.WorkoutExerciseWithSets
-import com.ramon.gymtracker.data.db.WorkoutSetEntity
 import com.ramon.gymtracker.data.model.ExerciseType
-import com.ramon.gymtracker.domain.NewRecord
-import com.ramon.gymtracker.domain.WeightUnit
 import com.ramon.gymtracker.domain.countLabel
-import com.ramon.gymtracker.domain.formatSeconds
-import com.ramon.gymtracker.domain.parseDecimal
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.ConfirmDialog
-import com.ramon.gymtracker.ui.components.GymCard
+import com.ramon.gymtracker.ui.components.ExerciseThumb
 import com.ramon.gymtracker.ui.components.GymTopBar
-import com.ramon.gymtracker.ui.components.MuscleTag
-import com.ramon.gymtracker.ui.components.ScreenPadding
-import com.ramon.gymtracker.ui.theme.Amber
-import kotlinx.coroutines.delay
+import com.ramon.gymtracker.ui.theme.Green
+import com.ramon.gymtracker.ui.theme.Purple
 
-@Composable
-fun ActiveWorkoutScreen(onBack: () -> Unit, onFinished: (Long) -> Unit) {
-    val viewModel = appViewModel { c, _ ->
-        ActiveWorkoutViewModel(c.database.workoutDao(), c.database.exerciseDao(), c.settingsRepository, c.workoutRepository)
+/** Bloque de la lista: un ejercicio suelto o una superserie con sus miembros. */
+private data class WorkoutBlock(val supersetGroup: Int?, val items: List<WorkoutExerciseWithSets>)
+
+private fun blocksOf(exercises: List<WorkoutExerciseWithSets>): List<WorkoutBlock> {
+    val emitted = mutableSetOf<Int>()
+    return exercises.mapNotNull { item ->
+        val group = item.exercise.supersetGroup
+        when {
+            group == null -> WorkoutBlock(null, listOf(item))
+            group in emitted -> null
+            else -> {
+                emitted += group
+                WorkoutBlock(group, exercises.filter { it.exercise.supersetGroup == group })
+            }
+        }
     }
+}
+
+/**
+ * Pantalla principal del entrenamiento en curso: lista de ejercicios con estado y último
+ * rendimiento. Cada ejercicio abre su pantalla de registro.
+ */
+@Composable
+fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFinished: (Long) -> Unit) {
+    val viewModel = appViewModel { c, _ -> ActiveWorkoutViewModel(c) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val allExercises by viewModel.allExercises.collectAsStateWithLifecycle()
     val finishResult by viewModel.finishResult.collectAsStateWithLifecycle()
+    val rest by viewModel.rest.collectAsStateWithLifecycle()
 
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var showFinishDialog by rememberSaveable { mutableStateOf(false) }
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    var showSupersetDialog by rememberSaveable { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
 
-    // Si no hay entrenamiento en curso (p. ej. se descartó), volver.
     LaunchedEffect(state.loaded, state.workout, finishResult) {
         if (finishResult == FinishResult.Discarded || (state.loaded && state.workout == null && finishResult == null)) onBack()
     }
+    (finishResult as? FinishResult.Saved)?.let { saved -> LaunchedEffect(saved) { onFinished(saved.workoutId) } }
 
     val workout = state.workout
     Scaffold(
         topBar = {
             GymTopBar(
-                title = workout?.let { elapsedLabel(it.workout.startedAt) } ?: "Entrenamiento",
+                title = "Entrenamiento",
+                subtitle = workout?.let { elapsedLabel(it.workout.startedAt) },
                 onBack = onBack,
                 actions = {
+                    TextButton(onClick = { showFinishDialog = true }, enabled = workout != null) {
+                        Text("Finalizar", color = Green, fontWeight = FontWeight.Bold)
+                    }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Más opciones") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("Descartar entrenamiento") },
-                            leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null) },
+                            text = { Text("Crear superserie") },
+                            leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) },
+                            enabled = state.exercises.count { it.exercise.supersetGroup == null } >= 2,
+                            onClick = { menuOpen = false; showSupersetDialog = true },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Descartar entrenamiento", color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                             onClick = { menuOpen = false; showDiscardDialog = true },
                         )
                     }
                 },
             )
         },
-        bottomBar = {
-            if (workout != null) {
-                Column(Modifier.navigationBarsPadding().padding(16.dp)) {
-                    Button(onClick = { showFinishDialog = true }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Icon(Icons.Rounded.Check, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Finalizar entrenamiento")
-                    }
-                }
-            }
-        },
+        bottomBar = { WorkoutBottomArea(rest, viewModel::adjustRest, viewModel::stopRest) },
     ) { padding ->
         if (workout == null) return@Scaffold
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        val blocks = blocksOf(state.exercises)
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
             item {
+                val total = state.exercises.size
+                val done = state.exercises.count { it.isDone }
                 Text(
-                    "Marca ✓ cada serie al terminarla. Todo se guarda automáticamente.",
-                    style = MaterialTheme.typography.bodySmall,
+                    if (total == 0) "Agrega el primer ejercicio" else "$done de ${countLabel(total, "ejercicio", "ejercicios")} completados",
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
-            items(workout.sortedExercises, key = { it.exercise.id }) { item ->
-                ExerciseLogCard(
-                    item = item,
-                    unit = state.unit,
-                    lastTime = state.lastTime[item.exercise.exerciseId].orEmpty(),
-                    viewModel = viewModel,
-                )
+            blocks.forEach { block ->
+                if (block.supersetGroup != null) {
+                    item(key = "ss${block.supersetGroup}") {
+                        Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Link, contentDescription = null, tint = Purple, modifier = Modifier.padding(end = 6.dp))
+                            Text("SUPERSERIE", style = MaterialTheme.typography.labelMedium, color = Purple, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                items(block.items, key = { it.exercise.id }) { item ->
+                    WorkoutExerciseRow(
+                        item = item,
+                        inSuperset = block.supersetGroup != null,
+                        lastSummary = state.lastTime[item.exercise.exerciseId].orEmpty()
+                            .joinToString("  ·  ") { setSummary(it, state.unit, item.exercise.exerciseType == ExerciseType.TIME) },
+                        equipment = Equipment.fromNameOrNull(state.library[item.exercise.exerciseId]?.equipment)?.label,
+                        thumb = { ExerciseThumb(viewModel.catalogFor(item), item.exercise.muscleGroup, 52.dp) },
+                        onClick = { onOpenExercise(item.exercise.id) },
+                    )
+                }
             }
             item {
-                OutlinedButton(onClick = { showAddSheet = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                OutlinedButton(
+                    onClick = { showAddSheet = true },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp).height(48.dp),
+                ) {
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Agregar ejercicio")
@@ -153,6 +176,13 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onFinished: (Long) -> Unit) {
 
     if (showAddSheet) {
         ExerciseSearchSheet(exercises = allExercises, onSelect = viewModel::addExercise, onDismiss = { showAddSheet = false })
+    }
+    if (showSupersetDialog) {
+        SupersetDialog(
+            candidates = state.exercises.filter { it.exercise.supersetGroup == null },
+            onConfirm = { ids -> viewModel.linkSuperset(ids); showSupersetDialog = false },
+            onDismiss = { showSupersetDialog = false },
+        )
     }
     if (showFinishDialog) {
         val completed = state.completedSetCount
@@ -179,218 +209,83 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onFinished: (Long) -> Unit) {
             onDismiss = { showDiscardDialog = false },
         )
     }
-    (finishResult as? FinishResult.Saved)?.let { saved ->
-        if (saved.records.isEmpty()) {
-            LaunchedEffect(saved) { onFinished(saved.workoutId) }
-        } else {
-            NewRecordsDialog(records = saved.records, unit = state.unit, onDismiss = { onFinished(saved.workoutId) })
-        }
-    }
 }
 
 @Composable
-private fun elapsedLabel(startedAt: Long): String {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1_000)
-            now = System.currentTimeMillis()
-        }
-    }
-    val totalSeconds = ((now - startedAt) / 1000).coerceAtLeast(0)
-    val h = totalSeconds / 3600
-    val m = (totalSeconds % 3600) / 60
-    val s = totalSeconds % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
-}
-
-@Composable
-private fun ExerciseLogCard(
+private fun WorkoutExerciseRow(
     item: WorkoutExerciseWithSets,
-    unit: WeightUnit,
-    lastTime: List<WorkoutSetEntity>,
-    viewModel: ActiveWorkoutViewModel,
+    inSuperset: Boolean,
+    lastSummary: String,
+    equipment: String?,
+    thumb: @Composable () -> Unit,
+    onClick: () -> Unit,
 ) {
-    val exercise = item.exercise
-    val sets = item.sortedSets
-    val isTime = exercise.exerciseType == ExerciseType.TIME
-    var menuOpen by remember { mutableStateOf(false) }
-
-    GymCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(exercise.exerciseName, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                MuscleTag(exercise.muscleGroup)
-            }
-            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Opciones del ejercicio") }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text("Quitar del entrenamiento") },
-                    leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null) },
-                    onClick = { menuOpen = false; viewModel.removeExercise(exercise.id) },
-                )
-            }
-        }
-        if (lastTime.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.History, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "La última vez: " + lastTime.joinToString(" · ") { setSummary(it, unit, isTime) },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            HeaderText("Serie", Modifier.width(44.dp))
-            HeaderText("Peso (${unit.label})", Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            HeaderText(if (isTime) "Segundos" else "Reps", Modifier.weight(1f))
-            Spacer(Modifier.width(96.dp))
-        }
-        sets.forEachIndexed { index, set ->
-            SetRow(
-                number = index + 1,
-                set = set,
-                unit = unit,
-                onWeightChange = { viewModel.updateWeight(set.id, it) },
-                onRepsChange = { viewModel.updateReps(set.id, it) },
-                onCompletedChange = { viewModel.setCompleted(set.id, it) },
-                onDelete = { viewModel.deleteSet(set.id) },
-            )
-        }
-        TextButton(onClick = { viewModel.addSet(exercise.id, sets.lastOrNull()) }) {
-            Icon(Icons.Rounded.Add, contentDescription = null)
-            Spacer(Modifier.width(4.dp))
-            Text("Agregar serie")
-        }
-    }
-}
-
-@Composable
-private fun HeaderText(text: String, modifier: Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = modifier,
-    )
-}
-
-fun setSummary(set: WorkoutSetEntity, unit: WeightUnit, isTime: Boolean): String {
-    val amount = if (isTime) formatSeconds(set.reps) else "${set.reps}"
-    return if (set.weightKg > 0) "${unit.format(set.weightKg)} × $amount" else if (isTime) amount else "$amount reps"
-}
-
-@Composable
-private fun SetRow(
-    number: Int,
-    set: WorkoutSetEntity,
-    unit: WeightUnit,
-    onWeightChange: (Double) -> Unit,
-    onRepsChange: (Int) -> Unit,
-    onCompletedChange: (Boolean) -> Unit,
-    onDelete: () -> Unit,
-) {
-    // Texto local: la base guarda el valor, pero el campo conserva lo que el usuario escribe.
-    var weightText by remember(set.id, unit) {
-        mutableStateOf(if (set.weightKg > 0) unit.format(set.weightKg, withUnit = false) else "")
-    }
-    var repsText by remember(set.id) { mutableStateOf(if (set.reps > 0) set.reps.toString() else "") }
-    val rowColor by animateColorAsState(
-        if (set.isCompleted) MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceContainer,
-        label = "setRowColor",
-    )
-    val fieldColors = OutlinedTextFieldDefaults.colors(
-        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    )
-
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp)
-            .background(rowColor, RoundedCornerShape(12.dp))
-            .padding(vertical = 2.dp),
+            .clickable(onClick = onClick)
+            .padding(start = if (inSuperset) 0.dp else 16.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("$number", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.width(44.dp))
-        OutlinedTextField(
-            value = weightText,
-            onValueChange = { new ->
-                if (new.matches(Regex("^\\d{0,4}([.,]\\d{0,2})?$"))) {
-                    weightText = new
-                    onWeightChange(unit.toKg(parseDecimal(new) ?: 0.0))
-                }
-            },
-            placeholder = { Text("0", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            colors = fieldColors,
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(8.dp))
-        OutlinedTextField(
-            value = repsText,
-            onValueChange = { new ->
-                if (new.length <= 4 && new.all(Char::isDigit)) {
-                    repsText = new
-                    onRepsChange(new.toIntOrNull() ?: 0)
-                }
-            },
-            placeholder = { Text("0", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            colors = fieldColors,
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(8.dp))
-        FilledIconToggleButton(
-            checked = set.isCompleted,
-            onCheckedChange = onCompletedChange,
-            enabled = set.isCompleted || (repsText.toIntOrNull() ?: 0) > 0,
-            colors = IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                checkedContainerColor = MaterialTheme.colorScheme.secondary,
-                checkedContentColor = MaterialTheme.colorScheme.onSecondary,
-            ),
-        ) {
-            Icon(Icons.Rounded.Check, contentDescription = if (set.isCompleted) "Serie hecha" else "Marcar serie como hecha")
+        if (inSuperset) {
+            Box(Modifier.padding(start = 16.dp, end = 12.dp).width(3.dp).height(64.dp).background(Purple))
         }
-        IconButton(onClick = onDelete) {
-            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Eliminar serie", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.weight(1f).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            thumb()
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(item.exercise.exerciseName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    listOfNotNull(item.exercise.muscleGroup.displayName, equipment).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    if (lastSummary.isEmpty()) "Sin registro anterior" else "Última: $lastSummary",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (lastSummary.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.tertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            ExerciseStatus(done = item.sets.count { it.isCompleted }, total = item.sets.size)
         }
     }
+    HorizontalDivider(Modifier.padding(start = 80.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
-fun NewRecordsDialog(records: List<NewRecord>, unit: WeightUnit, onDismiss: () -> Unit) {
+private fun SupersetDialog(candidates: List<WorkoutExerciseWithSets>, onConfirm: (List<Long>) -> Unit, onDismiss: () -> Unit) {
+    val selected = remember { mutableStateListOf<Long>() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = Amber, modifier = Modifier.size(48.dp)) },
-        title = { Text(if (records.size == 1) "¡Nuevo récord personal!" else "¡${records.size} nuevos récords personales!") },
+        title = { Text("Crear superserie") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                records.forEach { record ->
-                    val detail = when (record) {
-                        is NewRecord.Weight -> "${unit.format(record.weightKg)} × ${record.reps}"
-                        is NewRecord.RepsAtWeight -> "${record.reps} reps con ${unit.format(record.weightKg)}"
-                        is NewRecord.Duration -> formatSeconds(record.seconds)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    "Elige 2 o más ejercicios para alternarlos sin descanso entre ellos.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                candidates.forEach { item ->
+                    val id = item.exercise.id
+                    Row(
+                        Modifier.fillMaxWidth().clickable { if (id in selected) selected.remove(id) else selected.add(id) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = id in selected, onCheckedChange = { if (it) selected.add(id) else selected.remove(id) })
+                        Text(item.exercise.exerciseName, style = MaterialTheme.typography.bodyLarge)
                     }
-                    Text("${record.exerciseName}: $detail", style = MaterialTheme.typography.bodyLarge)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("¡Genial!") } },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(candidates.map { it.exercise.id }.filter { it in selected }) }, enabled = selected.size >= 2) {
+                Text("Crear")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
     )
 }

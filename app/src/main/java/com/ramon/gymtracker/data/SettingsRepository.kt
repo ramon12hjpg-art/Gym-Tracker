@@ -2,6 +2,7 @@ package com.ramon.gymtracker.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.ramon.gymtracker.domain.WeightUnit
@@ -15,17 +16,27 @@ data class UserSettings(
     /** null = todavía no se ha preguntado el nombre. */
     val userName: String? = null,
     val weightUnit: WeightUnit = WeightUnit.KG,
+    /** Descanso entre series en segundos; 0 = temporizador apagado. */
+    val restSeconds: Int = DEFAULT_REST_SECONDS,
+    /** Última versión del catálogo de ejercicios ya sincronizada con la base. */
+    val catalogVersion: Int = 0,
 )
+
+const val DEFAULT_REST_SECONDS = 90
 
 class SettingsRepository(private val context: Context) {
 
     private val userNameKey = stringPreferencesKey("user_name")
     private val weightUnitKey = stringPreferencesKey("weight_unit")
+    private val restSecondsKey = intPreferencesKey("rest_seconds")
+    private val catalogVersionKey = intPreferencesKey("catalog_version")
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
             userName = prefs[userNameKey],
             weightUnit = prefs[weightUnitKey]?.let { runCatching { WeightUnit.valueOf(it) }.getOrNull() } ?: WeightUnit.KG,
+            restSeconds = prefs[restSecondsKey] ?: DEFAULT_REST_SECONDS,
+            catalogVersion = prefs[catalogVersionKey] ?: 0,
         )
     }
 
@@ -37,5 +48,13 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setWeightUnit(unit: WeightUnit) {
         context.dataStore.edit { it[weightUnitKey] = unit.name }
+    }
+
+    suspend fun setRestSeconds(seconds: Int) {
+        context.dataStore.edit { it[restSecondsKey] = seconds.coerceIn(0, 600) }
+    }
+
+    suspend fun setCatalogVersion(version: Int) {
+        context.dataStore.edit { it[catalogVersionKey] = version }
     }
 }

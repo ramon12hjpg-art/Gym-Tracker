@@ -51,20 +51,31 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
     DataStore, kotlinx-serialization y Coil. Actualizarlas de una en una o en grupos pequeños,
     compilando y probando cada vez. Kotlin y KSP deben subir juntos.
 
+13. **Catálogo**: los ejercicios del catálogo se enlazan por `catalogKey`. Si en el futuro cambia
+    `tools/catalog/catalogo_es.tsv`, se debe subir `CATALOG_VERSION` en `build_catalog.py` para que
+    la app vuelva a sincronizar. Nunca cambies una clave (`key`) existente.
+
 ## Funcionalidades pendientes
 
-Propuestas en el análisis inicial que se dejaron fuera a propósito:
+- [x] Temporizador de descanso (1.1.0). Vibra con la app abierta; no hay notificación en segundo
+  plano, lo que requeriría pedir el permiso de notificaciones.
+- [ ] Mantener la pantalla encendida durante el entrenamiento (se propuso y no se eligió).
+- [ ] Temporizador de descanso con notificación si la app está en segundo plano.
 
-- [ ] Temporizador de descanso entre series (necesitaría permiso de notificaciones si suena en
-  segundo plano).
-- [ ] Mantener la pantalla encendida durante el entrenamiento.
+## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)
+
+- **Gráfica de progreso por ejercicio** (peso máximo o volumen en el tiempo) dentro de la pantalla
+  del ejercicio.
+- **Reordenar ejercicios** del entrenamiento y de la rutina arrastrando.
+- **Editar un entrenamiento terminado** (hoy solo se puede ver o borrar).
+- **Superseries guardadas en la rutina**, para no tener que vincularlas en cada entrenamiento.
+- **Nota por entrenamiento o ejercicio** (sensaciones, ajustes de máquina).
+- **Fotos de un ejercicio personalizado** tomadas por el usuario.
+- **Plantillas de calentamiento**: generar automáticamente las series de aproximación según el peso
+  de trabajo.
 
 ## Ideas futuras (sin compromiso)
 
-- Gráfica de progreso por ejercicio (peso máximo o 1RM estimado en el tiempo).
-- Editar un entrenamiento ya finalizado (hoy solo se puede ver o borrar).
-- Reordenar ejercicios dentro de un día de la rutina o del entrenamiento.
-- Notas por entrenamiento o por ejercicio.
 - Comparar dos fotos de progreso lado a lado.
 - Exportar el historial a CSV.
 - Recordatorio del día de entrenamiento (requiere permiso de notificaciones).

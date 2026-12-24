@@ -1,6 +1,12 @@
 package com.ramon.gymtracker.ui.training
 
 import androidx.compose.foundation.layout.Arrangement
+import com.ramon.gymtracker.ui.theme.Green
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +21,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EventNote
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +42,7 @@ import com.ramon.gymtracker.data.observeWeekPlan
 import com.ramon.gymtracker.domain.dayName
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.EmptyState
-import com.ramon.gymtracker.ui.components.GymCard
 import com.ramon.gymtracker.ui.components.GymTopBar
-import com.ramon.gymtracker.ui.components.IconBadge
-import com.ramon.gymtracker.ui.components.MuscleTags
-import com.ramon.gymtracker.ui.components.ScreenPadding
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -75,7 +76,7 @@ fun TrainingScreen(
 
     Scaffold(
         topBar = {
-            GymTopBar("Entrenamiento", actions = {
+            GymTopBar("Rutina", actions = {
                 TextButton(onClick = onEditRoutine) {
                     Icon(Icons.Rounded.Edit, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
@@ -85,11 +86,7 @@ fun TrainingScreen(
         },
     ) { padding ->
         if (!state.loaded) return@Scaffold
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (state.hasActiveWorkout) {
                 item { ActiveWorkoutBanner(onOpenActiveWorkout) }
             }
@@ -104,7 +101,7 @@ fun TrainingScreen(
                 }
             }
             items(state.week, key = { it.dayOfWeek }) { plan ->
-                DayCard(plan = plan, isToday = plan.dayOfWeek == today, onClick = { onOpenDay(plan.dayOfWeek) })
+                DayRow(plan = plan, isToday = plan.dayOfWeek == today, onClick = { onOpenDay(plan.dayOfWeek) })
             }
         }
     }
@@ -112,54 +109,54 @@ fun TrainingScreen(
 
 @Composable
 fun ActiveWorkoutBanner(onClick: () -> Unit) {
-    GymCard(onClick = onClick, containerColor = MaterialTheme.colorScheme.primaryContainer) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Entrenamiento en curso", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text("Toca para continuar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .background(Green.copy(alpha = 0.12f))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Green)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Entrenamiento en curso", style = MaterialTheme.typography.titleMedium, color = Green)
+            Text("Toca para continuar", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Green)
     }
 }
 
 @Composable
-private fun DayCard(plan: DayPlan, isToday: Boolean, onClick: () -> Unit) {
-    GymCard(
-        onClick = onClick,
-        containerColor = if (isToday) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+private fun DayRow(plan: DayPlan, isToday: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(dayName(plan.dayOfWeek), style = MaterialTheme.typography.titleMedium)
-                    if (isToday) {
-                        Spacer(Modifier.width(8.dp))
-                        Text("HOY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                if (plan.isRestDay) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(Icons.Rounded.SelfImprovement, MaterialTheme.colorScheme.onSurfaceVariant, size = 24)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Descanso", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                } else {
-                    MuscleTags(plan.groups)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        exerciseCountLabel(plan.exercises.size),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.width(56.dp)) {
+            Text(
+                dayName(plan.dayOfWeek).take(3).uppercase(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (isToday) Green else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (isToday) Text("HOY", style = MaterialTheme.typography.labelSmall, color = Green)
         }
+        Column(Modifier.weight(1f)) {
+            if (plan.isRestDay) {
+                Text("Descanso", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text(plan.groups.joinToString(" · ") { it.displayName }, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    exerciseCountLabel(plan.exercises.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    HorizontalDivider(Modifier.padding(start = 72.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 fun exerciseCountLabel(count: Int): String = when (count) {

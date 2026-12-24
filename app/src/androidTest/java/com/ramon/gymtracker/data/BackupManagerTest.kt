@@ -32,7 +32,7 @@ class BackupManagerTest {
         db = Room.inMemoryDatabaseBuilder(context, GymDatabase::class.java).build()
         photos = PhotoStorage(context)
         photos.photosDir.deleteRecursively()
-        backup = BackupManager(context, db, SettingsRepository(context), photos)
+        backup = BackupManager(context, db, SettingsRepository(context), photos, com.ramon.gymtracker.data.catalog.ExerciseCatalog(context))
     }
 
     @After

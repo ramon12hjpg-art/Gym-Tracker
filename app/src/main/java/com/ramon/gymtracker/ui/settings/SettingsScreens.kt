@@ -5,6 +5,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,7 +69,6 @@ import com.ramon.gymtracker.ui.components.ConfirmDialog
 import com.ramon.gymtracker.ui.components.EmptyState
 import com.ramon.gymtracker.ui.components.GymCard
 import com.ramon.gymtracker.ui.components.GymTopBar
-import com.ramon.gymtracker.ui.components.IconBadge
 import com.ramon.gymtracker.ui.components.ListRow
 import com.ramon.gymtracker.ui.components.MuscleTag
 import com.ramon.gymtracker.ui.components.ScreenPadding
@@ -99,6 +103,7 @@ class SettingsViewModel(
 
     fun setUnit(unit: WeightUnit) = viewModelScope.launch { settingsRepository.setWeightUnit(unit) }
     fun setName(name: String) = viewModelScope.launch { settingsRepository.setUserName(name) }
+    fun setRestSeconds(seconds: Int) = viewModelScope.launch { settingsRepository.setRestSeconds(seconds) }
 
     fun export(uri: Uri) = runBackupTask("Respaldo exportado correctamente") { backupManager.export(uri) }
     fun import(uri: Uri) = runBackupTask("Datos restaurados correctamente") { backupManager.import(uri) }
@@ -124,6 +129,7 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
     val snackbarHostState = remember { SnackbarHostState() }
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showRestDialog by rememberSaveable { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
@@ -173,6 +179,8 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
             item { SectionTitle("Entrenamiento") }
             item {
                 GymCard {
+                    ListRowCompact(Icons.Rounded.Timer, Green, "Descanso entre series", restLabel(s.restSeconds)) { showRestDialog = true }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ListRowCompact(Icons.Rounded.EditCalendar, Green, "Editar rutina semanal", "Grupos musculares por día", onClick = onEditRoutine)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ListRowCompact(Icons.Rounded.FitnessCenter, Green, "Ejercicios personalizados", "Crear, editar o eliminar", onClick = onManageCustomExercises)
@@ -203,6 +211,34 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
         }
     }
 
+    if (showRestDialog) {
+        AlertDialog(
+            onDismissRequest = { showRestDialog = false },
+            title = { Text("Descanso entre series") },
+            text = {
+                Column {
+                    Text(
+                        "Al marcar una serie como hecha empieza la cuenta regresiva y el teléfono vibra al terminar.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    listOf(0, 30, 60, 90, 120, 150, 180, 240, 300).forEach { seconds ->
+                        Row(
+                            Modifier.fillMaxWidth().selectable(selected = settings?.restSeconds == seconds) {
+                                viewModel.setRestSeconds(seconds); showRestDialog = false
+                            }.padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = settings?.restSeconds == seconds, onClick = { viewModel.setRestSeconds(seconds); showRestDialog = false })
+                            Text(restLabel(seconds))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showRestDialog = false }) { Text("Cerrar") } },
+        )
+    }
     if (showNameDialog) {
         NameEditDialog(initial = settings?.userName.orEmpty(), onDismiss = { showNameDialog = false }, onSave = viewModel::setName)
     }
@@ -224,12 +260,22 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
                 Text(
                     "Versión ${appVersion()}\n\nRegistra tu rutina, entrenamientos, progreso corporal y fotos. " +
                         "Funciona sin internet: todos tus datos se guardan únicamente en este dispositivo.\n\n" +
-                        "Esta app no ofrece recomendaciones médicas."
+                        "Esta app no ofrece recomendaciones médicas.\n\n" +
+                        "Créditos:\n" +
+                        "• Fotos e información de ejercicios: free-exercise-db (dominio público).\n" +
+                        "• Mapa de músculos: react-native-body-highlighter, © 2022 ELABBASSI Hicham (licencia MIT)."
                 )
             },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Cerrar") } },
         )
     }
+}
+
+private fun restLabel(seconds: Int): String = when {
+    seconds <= 0 -> "Apagado"
+    seconds % 60 == 0 -> "${seconds / 60} min"
+    seconds > 60 -> "${seconds / 60}:%02d min".format(seconds % 60)
+    else -> "$seconds s"
 }
 
 @Composable
@@ -250,7 +296,7 @@ private fun ListRowCompact(
         ListRow(
             title = title,
             subtitle = subtitle,
-            leading = { IconBadge(icon, accent) },
+            leading = { Icon(icon, contentDescription = null, tint = accent) },
             trailing = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             onClick = onClick,
         )

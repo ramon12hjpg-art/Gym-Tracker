@@ -7,9 +7,12 @@ import com.ramon.gymtracker.data.db.BodyEntryEntity
 import com.ramon.gymtracker.data.db.ExerciseEntity
 import com.ramon.gymtracker.data.db.GoalEntity
 import com.ramon.gymtracker.data.db.GymDatabase
+import com.ramon.gymtracker.data.db.PersonalRecordEntity
 import com.ramon.gymtracker.data.db.PhotoEntity
 import com.ramon.gymtracker.data.db.RoutineDayMuscleEntity
 import com.ramon.gymtracker.data.db.RoutineExerciseEntity
+import com.ramon.gymtracker.data.db.SetSegmentEntity
+import com.ramon.gymtracker.data.catalog.ExerciseCatalog
 import com.ramon.gymtracker.data.db.WorkoutEntity
 import com.ramon.gymtracker.data.db.WorkoutExerciseEntity
 import com.ramon.gymtracker.data.db.WorkoutSetEntity
@@ -38,6 +41,10 @@ data class BackupData(
     val bodyEntries: List<BodyEntryEntity>,
     val goals: List<GoalEntity>,
     val photos: List<PhotoEntity>,
+    // Desde formatVersion 2. Con valor por defecto para seguir importando respaldos de la 1.
+    val setSegments: List<SetSegmentEntity> = emptyList(),
+    val personalRecords: List<PersonalRecordEntity> = emptyList(),
+    val restSeconds: Int? = null,
 )
 
 /** Respaldo en un ZIP con data.json y la carpeta photos/. */
@@ -46,6 +53,7 @@ class BackupManager(
     private val db: GymDatabase,
     private val settings: SettingsRepository,
     private val photoStorage: PhotoStorage,
+    private val catalog: ExerciseCatalog,
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val dao = db.backupDao()
@@ -66,6 +74,9 @@ class BackupManager(
             bodyEntries = dao.bodyEntries(),
             goals = dao.goals(),
             photos = dao.photos(),
+            setSegments = dao.setSegments(),
+            personalRecords = dao.personalRecords(),
+            restSeconds = userSettings.restSeconds,
         )
         val output = context.contentResolver.openOutputStream(destination) ?: error("No se pudo abrir el archivo")
         ZipOutputStream(output.buffered()).use { zip ->
@@ -121,22 +132,28 @@ class BackupManager(
                 dao.insertBodyEntries(backup.bodyEntries)
                 dao.insertGoals(backup.goals)
                 dao.insertPhotos(backup.photos)
+                dao.insertSetSegments(backup.setSegments)
+                dao.insertPersonalRecords(backup.personalRecords)
             }
             photoStorage.replaceAllWith(tempDir)
             backup.userName?.let { settings.setUserName(it) }
             settings.setWeightUnit(backup.weightUnit)
+            backup.restSeconds?.let { settings.setRestSeconds(it) }
+            // Los ejercicios importados pueden venir sin enlace al catálogo: volver a sincronizar.
+            settings.setCatalogVersion(0)
+            catalog.syncInto(db, settings)
         } finally {
             tempDir.deleteRecursively()
         }
     }
 
     private companion object {
-        const val FORMAT_VERSION = 1
+        const val FORMAT_VERSION = 2
         const val DATA_ENTRY = "data.json"
         const val PHOTOS_PREFIX = "photos/"
         val TABLES_CHILD_FIRST = listOf(
-            "workout_sets", "workout_exercises", "workouts", "routine_exercises",
-            "routine_day_muscles", "goals", "body_entries", "photos", "exercises",
+            "set_segments", "workout_sets", "workout_exercises", "workouts", "routine_exercises",
+            "routine_day_muscles", "goals", "body_entries", "photos", "personal_records", "exercises",
         )
     }
 }

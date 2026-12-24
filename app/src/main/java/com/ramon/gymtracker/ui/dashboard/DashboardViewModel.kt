@@ -2,100 +2,119 @@ package com.ramon.gymtracker.ui.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ramon.gymtracker.AppContainer
 import com.ramon.gymtracker.data.DayPlan
-import com.ramon.gymtracker.data.SettingsRepository
-import com.ramon.gymtracker.data.db.BodyEntryEntity
-import com.ramon.gymtracker.data.db.GymDatabase
 import com.ramon.gymtracker.data.db.WorkoutSummary
 import com.ramon.gymtracker.data.observeWeekPlan
+import com.ramon.gymtracker.domain.ActivityCalendar
 import com.ramon.gymtracker.domain.TrainingStats
-import com.ramon.gymtracker.domain.WeightUnit
 import com.ramon.gymtracker.domain.toLocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
 
-data class WeekDayStatus(
-    val date: LocalDate,
-    val trained: Boolean,
-    val scheduled: Boolean,
-    val setCount: Int,
-)
-
-data class NextWorkout(val date: LocalDate, val plan: DayPlan)
+/** Datos del calendario anual. Solo cuenta entrenamientos terminados. */
+data class CalendarState(
+    val year: Int,
+    val levels: Map<LocalDate, Int> = emptyMap(),
+    val workoutsByDay: Map<LocalDate, List<WorkoutSummary>> = emptyMap(),
+    val canGoBack: Boolean = false,
+    val canGoForward: Boolean = false,
+) {
+    val daysTrained: Int get() = workoutsByDay.size
+}
 
 data class DashboardUiState(
     val loaded: Boolean = false,
     val userName: String? = null,
-    val unit: WeightUnit = WeightUnit.KG,
-    val workoutsThisYear: Int = 0,
+    val today: DayPlan? = null,
+    val trainedToday: Boolean = false,
+    val activeWorkoutStartedAt: Long? = null,
+    val streak: Int = 0,
     val daysTrainedThisWeek: Int = 0,
     val scheduledDaysPerWeek: Int = 0,
-    val streak: Int = 0,
     val lastWorkout: WorkoutSummary? = null,
-    val nextWorkout: NextWorkout? = null,
-    val latestWeight: BodyEntryEntity? = null,
-    val week: List<WeekDayStatus> = emptyList(),
-    val hasActiveWorkout: Boolean = false,
-    val hasRoutine: Boolean = false,
+    val calendar: CalendarState = CalendarState(LocalDate.now().year),
 )
 
-class DashboardViewModel(db: GymDatabase, private val settingsRepository: SettingsRepository) : ViewModel() {
+@OptIn(ExperimentalCoroutinesApi::class)
+class DashboardViewModel(private val container: AppContainer) : ViewModel() {
+    private val db = container.database
+    private val selectedYear = MutableStateFlow(LocalDate.now().year)
+
+    private val yearSummaries = selectedYear.flatMapLatest { year ->
+        val zone = ZoneId.systemDefault()
+        db.workoutDao().observeSummariesBetween(
+            LocalDate.of(year, 1, 1).atStartOfDay(zone).toInstant().toEpochMilli(),
+            LocalDate.of(year + 1, 1, 1).atStartOfDay(zone).toInstant().toEpochMilli(),
+        )
+    }
 
     val uiState: StateFlow<DashboardUiState> = combine(
         db.workoutDao().observeFinishedSummaries(),
+        yearSummaries,
         db.routineDao().observeWeekPlan(),
-        db.bodyDao().observeLatestWeight(),
-        settingsRepository.settings,
+        container.settingsRepository.settings,
         db.workoutDao().observeActiveWorkout(),
-    ) { summaries, weekPlan, latestWeight, settings, active ->
-        buildState(summaries, weekPlan, latestWeight, settings.userName, settings.weightUnit, active != null)
+    ) { all, year, weekPlan, settings, active ->
+        buildState(all, year, weekPlan, settings.userName, active?.workout?.startedAt)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 
     fun saveName(name: String) {
-        viewModelScope.launch { settingsRepository.setUserName(name) }
+        viewModelScope.launch { container.settingsRepository.setUserName(name) }
+    }
+
+    fun changeYear(delta: Int) {
+        selectedYear.value += delta
+    }
+
+    /** Inicia el entrenamiento de hoy (o uno libre si es descanso) y avisa para abrir la lista. */
+    fun startToday(onStarted: () -> Unit) {
+        viewModelScope.launch {
+            val plan = uiState.value.today
+            container.workoutRepository.startWorkout(if (plan == null || plan.isRestDay) null else plan.dayOfWeek)
+            onStarted()
+        }
     }
 
     private fun buildState(
-        summaries: List<WorkoutSummary>,
+        all: List<WorkoutSummary>,
+        year: List<WorkoutSummary>,
         weekPlan: List<DayPlan>,
-        latestWeight: BodyEntryEntity?,
         userName: String?,
-        unit: WeightUnit,
-        hasActiveWorkout: Boolean,
+        activeStartedAt: Long?,
     ): DashboardUiState {
         val today = LocalDate.now()
-        val setsByDate = summaries.groupBy { it.startedAt.toLocalDate() }.mapValues { (_, list) -> list.sumOf { it.setCount } }
-        val trainedDates = setsByDate.keys
+        val trainedDates = all.map { it.startedAt.toLocalDate() }.toSet()
         val scheduledDays = weekPlan.filterNot { it.isRestDay }.map { it.dayOfWeek }.toSet()
         val monday = TrainingStats.startOfWeek(today)
-        val week = (0..6).map { offset ->
-            val date = monday.plusDays(offset.toLong())
-            WeekDayStatus(
-                date = date,
-                trained = date in trainedDates,
-                scheduled = date.dayOfWeek.value in scheduledDays,
-                setCount = setsByDate[date] ?: 0,
-            )
-        }
-        val nextDate = TrainingStats.nextScheduledDate(scheduledDays, today, trainedToday = today in trainedDates)
+        val byDay = year.groupBy { it.startedAt.toLocalDate() }
+        val firstYear = all.minOfOrNull { it.startedAt.toLocalDate().year } ?: today.year
+        val shownYear = selectedYear.value
         return DashboardUiState(
             loaded = true,
             userName = userName,
-            unit = unit,
-            workoutsThisYear = summaries.count { it.startedAt.toLocalDate().year == today.year },
-            daysTrainedThisWeek = week.count { it.trained },
-            scheduledDaysPerWeek = scheduledDays.size,
+            today = weekPlan.firstOrNull { it.dayOfWeek == today.dayOfWeek.value },
+            trainedToday = today in trainedDates,
+            activeWorkoutStartedAt = activeStartedAt,
             streak = TrainingStats.currentStreak(trainedDates, scheduledDays, today),
-            lastWorkout = summaries.firstOrNull(),
-            nextWorkout = nextDate?.let { date -> NextWorkout(date, weekPlan.first { it.dayOfWeek == date.dayOfWeek.value }) },
-            latestWeight = latestWeight,
-            week = week,
-            hasActiveWorkout = hasActiveWorkout,
-            hasRoutine = scheduledDays.isNotEmpty(),
+            daysTrainedThisWeek = trainedDates.count { !it.isBefore(monday) && !it.isAfter(today) },
+            scheduledDaysPerWeek = scheduledDays.size,
+            lastWorkout = all.firstOrNull(),
+            calendar = CalendarState(
+                year = shownYear,
+                levels = ActivityCalendar.levels(byDay.mapValues { (_, list) -> list.sumOf { it.workingSetCount }.coerceAtLeast(1) }),
+                workoutsByDay = byDay,
+                canGoBack = shownYear > firstYear,
+                canGoForward = shownYear < today.year,
+            ),
         )
     }
 }

@@ -6,6 +6,52 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.1.0] — 2026-12-24
+
+Actualización grande de experiencia de entrenamiento y diseño. Base de datos versión 2, con una
+migración que solo agrega columnas y tablas, probada con una copia real de los datos del usuario.
+
+### Agregado
+- **Nuevo flujo de entrenamiento**:
+  - Al iniciar aparece la lista de ejercicios del día con foto, estado y último rendimiento.
+  - Cada ejercicio abre su propia pantalla, con animación de la técnica, mapa anatómico, músculos,
+    instrucciones, "última vez" y la tabla de series.
+  - Se puede deslizar entre ejercicios.
+- **Catálogo de 186 ejercicios** con fotos e instrucciones en español (free-exercise-db, dominio
+  público) y mapa de músculos (react-native-body-highlighter, MIT). Todo está incluido en la app y
+  funciona sin internet.
+- **Tipos de serie**: normal, calentamiento, aproximación, drop set con etapas, rest-pause con mini
+  series, al fallo y PR.
+- **Superseries** que vinculan 2 o más ejercicios.
+- **Temporizador de descanso** configurable con vibración.
+- Columna **"Anterior"** y opción "Igual que la vez pasada" para copiar la serie anterior.
+- **Calendario anual de actividad** estilo GitHub en Inicio, con años anteriores y detalle por día.
+- **Historial**:
+  - Organizado por mes y año.
+  - Búsqueda y filtros por grupo, ejercicio y fechas.
+  - Carga progresiva.
+  - Detalle con volumen, tipos de serie y etapas.
+- **Récords personales manuales** (crear, editar, eliminar, con nota), más "Guardar en récords"
+  desde una serie.
+- Pruebas: migración v1→v2 con datos, drop set/superserie/tipos, calendario y numeración de series.
+
+### Cambiado
+- Rediseño visual:
+  - Listas y separadores en lugar de tarjetas, esquinas más discretas y sin emojis.
+  - Inicio centrado en "qué toca hoy".
+  - Rutina semanal en lista.
+- El selector de ejercicios de la rutina tiene búsqueda, fotos y muestra arriba los elegidos.
+- La búsqueda de ejercicios filtra también por equipo.
+- El respaldo ZIP pasa a formatVersion 2: incluye etapas, récords y descanso. Sigue importando
+  respaldos de la versión 1.0.
+- versionCode 3, versionName 1.1.0.
+
+### Eliminado (a petición del usuario)
+- Récords automáticos y el aviso "¡Nuevo récord personal!". No había datos guardados de ellos: se
+  calculaban al vuelo.
+- Tarjetas de estadísticas de Inicio (entrenamientos del año, peso) y la gráfica semanal. Su
+  información está ahora en el calendario o en Progreso.
+
 ## [1.0.1] — 2026-12-24
 
 Protección de los datos del usuario. Sin cambios visibles en la app ni en la base de datos (sigue en

@@ -4,8 +4,11 @@ import android.app.Application
 import android.content.Context
 import com.ramon.gymtracker.data.BackupManager
 import com.ramon.gymtracker.data.PhotoStorage
+import com.ramon.gymtracker.data.RestTimer
 import com.ramon.gymtracker.data.SettingsRepository
 import com.ramon.gymtracker.data.WorkoutRepository
+import com.ramon.gymtracker.data.catalog.Anatomy
+import com.ramon.gymtracker.data.catalog.ExerciseCatalog
 import com.ramon.gymtracker.data.db.GymDatabase
 import com.ramon.gymtracker.data.model.ExerciseLibrary
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +22,10 @@ class AppContainer(context: Context) {
     val settingsRepository = SettingsRepository(context)
     val workoutRepository = WorkoutRepository(database)
     val photoStorage = PhotoStorage(context)
-    val backupManager = BackupManager(context, database, settingsRepository, photoStorage)
+    val catalog = ExerciseCatalog(context)
+    val anatomy = Anatomy(context)
+    val restTimer = RestTimer()
+    val backupManager = BackupManager(context, database, settingsRepository, photoStorage, catalog)
 }
 
 class GymTrackerApp : Application() {
@@ -32,7 +38,10 @@ class GymTrackerApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        appScope.launch { seedExerciseLibraryIfEmpty() }
+        appScope.launch {
+            seedExerciseLibraryIfEmpty()
+            container.catalog.syncInto(container.database, container.settingsRepository)
+        }
     }
 
     private suspend fun seedExerciseLibraryIfEmpty() {

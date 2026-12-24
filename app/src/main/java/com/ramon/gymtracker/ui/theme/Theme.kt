@@ -16,9 +16,9 @@ import com.ramon.gymtracker.data.model.MuscleGroup
 
 // Paleta
 val Background = Color(0xFF0B0B0D)
-val Surface = Color(0xFF17171B)
-val SurfaceHigh = Color(0xFF222228)
-val SurfaceHighest = Color(0xFF2C2C34)
+val Surface = Color(0xFF141417)
+val SurfaceHigh = Color(0xFF1F1F24)
+val SurfaceHighest = Color(0xFF2A2A31)
 val TextPrimary = Color(0xFFFFFFFF)
 val TextSecondary = Color(0xFFA0A0A8)
 val Purple = Color(0xFFA78BFA)
@@ -51,17 +51,18 @@ private val GymColorScheme = darkColorScheme(
     surfaceContainer = Surface,
     surfaceContainerHigh = SurfaceHigh,
     surfaceContainerHighest = SurfaceHighest,
-    outline = Color(0xFF3A3A44),
-    outlineVariant = Color(0xFF2A2A32),
+    outline = Color(0xFF4A4A55),
+    outlineVariant = Color(0xFF232329),
     error = Red,
     onError = Color(0xFF3B0A0A),
 )
 
 private val GymTypography = Typography().run {
     copy(
-        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.Bold),
-        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Bold),
+        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = (-0.4).sp),
+        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.2).sp),
+        labelMedium = labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
         titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
         titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
         labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -71,10 +72,13 @@ private val GymTypography = Typography().run {
 /** Estilo para números grandes de estadísticas. */
 val StatNumberStyle = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
 
+// Esquinas discretas: la app se apoya en listas y separadores, no en tarjetas muy redondeadas.
 private val GymShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(12.dp),
+    extraLarge = RoundedCornerShape(16.dp),
 )
 
 fun MuscleGroup.color(): Color = when (region) {

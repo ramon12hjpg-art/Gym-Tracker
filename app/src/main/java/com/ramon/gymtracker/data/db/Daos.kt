@@ -35,6 +35,12 @@ interface ExerciseDao {
 
     @Query("SELECT * FROM exercises WHERE isCustom = 1 AND isArchived = 0 ORDER BY name COLLATE LOCALIZED")
     fun observeCustom(): Flow<List<ExerciseEntity>>
+
+    @Query("SELECT * FROM exercises")
+    suspend fun getAll(): List<ExerciseEntity>
+
+    @Query("SELECT * FROM exercises WHERE id IN (:ids)")
+    fun observeByIds(ids: List<Long>): Flow<List<ExerciseEntity>>
 }
 
 @Dao
@@ -143,8 +149,52 @@ interface WorkoutDao {
     @Query("UPDATE workout_sets SET isCompleted = :completed WHERE id = :setId")
     suspend fun updateSetCompleted(setId: Long, completed: Boolean)
 
+    @Query("UPDATE workout_sets SET type = :type WHERE id = :setId")
+    suspend fun updateSetType(setId: Long, type: SetType)
+
     @Query("DELETE FROM workout_sets WHERE id = :setId")
     suspend fun deleteSet(setId: Long)
+
+    @Query("SELECT * FROM workout_sets WHERE id = :setId")
+    suspend fun getSet(setId: Long): WorkoutSetEntity?
+
+    @Query("SELECT * FROM workout_sets WHERE workoutExerciseId = :workoutExerciseId ORDER BY position")
+    suspend fun getSets(workoutExerciseId: Long): List<WorkoutSetEntity>
+
+    // Etapas de drop sets y rest-pause
+    @Insert
+    suspend fun insertSegment(segment: SetSegmentEntity): Long
+
+    @Query("UPDATE set_segments SET weightKg = :weightKg WHERE id = :id")
+    suspend fun updateSegmentWeight(id: Long, weightKg: Double)
+
+    @Query("UPDATE set_segments SET reps = :reps WHERE id = :id")
+    suspend fun updateSegmentReps(id: Long, reps: Int)
+
+    @Query("DELETE FROM set_segments WHERE id = :id")
+    suspend fun deleteSegment(id: Long)
+
+    @Query("DELETE FROM set_segments WHERE setId = :setId")
+    suspend fun deleteSegmentsOf(setId: Long)
+
+    @Query("SELECT * FROM set_segments WHERE setId = :setId ORDER BY position")
+    suspend fun getSegments(setId: Long): List<SetSegmentEntity>
+
+    @Query("DELETE FROM set_segments WHERE reps = 0 AND setId IN (SELECT s.id FROM workout_sets s JOIN workout_exercises we ON we.id = s.workoutExerciseId WHERE we.workoutId = :workoutId)")
+    suspend fun deleteEmptySegments(workoutId: Long)
+
+    // Superseries
+    @Query("UPDATE workout_exercises SET supersetGroup = :group WHERE id IN (:ids)")
+    suspend fun setSupersetGroup(ids: List<Long>, group: Int?)
+
+    @Query("SELECT COALESCE(MAX(supersetGroup), 0) FROM workout_exercises WHERE workoutId = :workoutId")
+    suspend fun maxSupersetGroup(workoutId: Long): Int
+
+    @Query("SELECT * FROM workout_exercises WHERE workoutId = :workoutId AND supersetGroup = :group")
+    suspend fun getSupersetMembers(workoutId: Long, group: Int): List<WorkoutExerciseEntity>
+
+    @Query("SELECT * FROM workout_exercises WHERE id = :id")
+    suspend fun getWorkoutExercise(id: Long): WorkoutExerciseEntity?
 
     @Query("SELECT * FROM workouts WHERE finishedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
     suspend fun getActiveWorkout(): WorkoutEntity?
@@ -165,6 +215,7 @@ interface WorkoutDao {
         """SELECT w.id, w.startedAt, w.finishedAt,
                   COUNT(DISTINCT we.id) AS exerciseCount,
                   COUNT(s.id) AS setCount,
+                  COUNT(CASE WHEN s.type NOT IN ('WARMUP', 'APPROACH') THEN s.id END) AS workingSetCount,
                   GROUP_CONCAT(DISTINCT we.muscleGroup) AS muscleGroups
            FROM workouts w
            LEFT JOIN workout_exercises we ON we.workoutId = w.id
@@ -173,6 +224,57 @@ interface WorkoutDao {
            GROUP BY w.id ORDER BY w.startedAt DESC"""
     )
     fun observeFinishedSummaries(): Flow<List<WorkoutSummary>>
+
+    /** Entrenamientos terminados entre dos instantes (epoch ms, fin exclusivo). */
+    @Query(
+        """SELECT w.id, w.startedAt, w.finishedAt,
+                  COUNT(DISTINCT we.id) AS exerciseCount,
+                  COUNT(s.id) AS setCount,
+                  COUNT(CASE WHEN s.type NOT IN ('WARMUP', 'APPROACH') THEN s.id END) AS workingSetCount,
+                  GROUP_CONCAT(DISTINCT we.muscleGroup) AS muscleGroups
+           FROM workouts w
+           LEFT JOIN workout_exercises we ON we.workoutId = w.id
+           LEFT JOIN workout_sets s ON s.workoutExerciseId = we.id
+           WHERE w.finishedAt IS NOT NULL AND w.startedAt >= :fromMillis AND w.startedAt < :toMillis
+           GROUP BY w.id ORDER BY w.startedAt DESC"""
+    )
+    fun observeSummariesBetween(fromMillis: Long, toMillis: Long): Flow<List<WorkoutSummary>>
+
+    /**
+     * Historial filtrado con carga progresiva (`limit`). Cada filtro es opcional (null = sin filtro).
+     * `nameQuery` busca en los nombres de los ejercicios del entrenamiento.
+     */
+    @Query(
+        """SELECT w.id, w.startedAt, w.finishedAt,
+                  COUNT(DISTINCT we.id) AS exerciseCount,
+                  COUNT(s.id) AS setCount,
+                  COUNT(CASE WHEN s.type NOT IN ('WARMUP', 'APPROACH') THEN s.id END) AS workingSetCount,
+                  GROUP_CONCAT(DISTINCT we.muscleGroup) AS muscleGroups
+           FROM workouts w
+           LEFT JOIN workout_exercises we ON we.workoutId = w.id
+           LEFT JOIN workout_sets s ON s.workoutExerciseId = we.id
+           WHERE w.finishedAt IS NOT NULL
+             AND w.startedAt >= :fromMillis AND w.startedAt < :toMillis
+             AND (:group IS NULL OR EXISTS (SELECT 1 FROM workout_exercises g WHERE g.workoutId = w.id AND g.muscleGroup = :group))
+             AND (:exerciseId IS NULL OR EXISTS (SELECT 1 FROM workout_exercises e WHERE e.workoutId = w.id AND e.exerciseId = :exerciseId))
+             AND (:nameQuery IS NULL OR EXISTS (SELECT 1 FROM workout_exercises n WHERE n.workoutId = w.id AND n.exerciseName LIKE '%' || :nameQuery || '%'))
+           GROUP BY w.id ORDER BY w.startedAt DESC LIMIT :limit"""
+    )
+    fun observeHistory(
+        fromMillis: Long,
+        toMillis: Long,
+        group: MuscleGroup?,
+        exerciseId: Long?,
+        nameQuery: String?,
+        limit: Int,
+    ): Flow<List<WorkoutSummary>>
+
+    @Query(
+        """SELECT DISTINCT we.exerciseId, we.exerciseName FROM workout_exercises we
+           JOIN workouts w ON w.id = we.workoutId WHERE w.finishedAt IS NOT NULL
+           GROUP BY we.exerciseId ORDER BY we.exerciseName COLLATE LOCALIZED"""
+    )
+    fun observeHistoryExercises(): Flow<List<HistoryExerciseOption>>
 
     @Query(
         """SELECT we.exerciseId, we.exerciseName, we.exerciseType, s.weightKg, s.reps,
@@ -184,17 +286,6 @@ interface WorkoutDao {
            ORDER BY w.startedAt"""
     )
     fun observeCompletedSets(): Flow<List<CompletedSetRow>>
-
-    @Query(
-        """SELECT we.exerciseId, we.exerciseName, we.exerciseType, s.weightKg, s.reps,
-                  w.id AS workoutId, w.startedAt
-           FROM workout_sets s
-           JOIN workout_exercises we ON we.id = s.workoutExerciseId
-           JOIN workouts w ON w.id = we.workoutId
-           WHERE w.finishedAt IS NOT NULL AND s.isCompleted = 1 AND s.reps > 0
-           AND we.exerciseId IN (:exerciseIds)"""
-    )
-    suspend fun getCompletedSetsFor(exerciseIds: List<Long>): List<CompletedSetRow>
 
     /** Series de la última vez que se completó el ejercicio (excluye el entrenamiento en curso). */
     @Query(
@@ -235,6 +326,21 @@ interface BodyDao {
 
     @Query("SELECT * FROM body_entries WHERE weightKg IS NOT NULL ORDER BY date DESC, id DESC LIMIT 1")
     suspend fun getLatestWeight(): BodyEntryEntity?
+}
+
+@Dao
+interface PersonalRecordDao {
+    @Insert
+    suspend fun insert(record: PersonalRecordEntity): Long
+
+    @Update
+    suspend fun update(record: PersonalRecordEntity)
+
+    @Delete
+    suspend fun delete(record: PersonalRecordEntity)
+
+    @Query("SELECT * FROM personal_records ORDER BY date DESC, id DESC")
+    fun observeAll(): Flow<List<PersonalRecordEntity>>
 }
 
 @Dao
@@ -282,6 +388,8 @@ interface BackupDao {
     @Query("SELECT * FROM body_entries") suspend fun bodyEntries(): List<BodyEntryEntity>
     @Query("SELECT * FROM goals") suspend fun goals(): List<GoalEntity>
     @Query("SELECT * FROM photos") suspend fun photos(): List<PhotoEntity>
+    @Query("SELECT * FROM set_segments") suspend fun setSegments(): List<SetSegmentEntity>
+    @Query("SELECT * FROM personal_records") suspend fun personalRecords(): List<PersonalRecordEntity>
 
     @Insert suspend fun insertExercises(items: List<ExerciseEntity>)
     @Insert suspend fun insertRoutineDayMuscles(items: List<RoutineDayMuscleEntity>)
@@ -292,4 +400,6 @@ interface BackupDao {
     @Insert suspend fun insertBodyEntries(items: List<BodyEntryEntity>)
     @Insert suspend fun insertGoals(items: List<GoalEntity>)
     @Insert suspend fun insertPhotos(items: List<PhotoEntity>)
+    @Insert suspend fun insertSetSegments(items: List<SetSegmentEntity>)
+    @Insert suspend fun insertPersonalRecords(items: List<PersonalRecordEntity>)
 }

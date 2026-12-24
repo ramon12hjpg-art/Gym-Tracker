@@ -76,50 +76,51 @@ class WeightUnitTest {
     }
 }
 
-class PersonalRecordsTest {
-    private fun row(exercise: Long, workout: Long, kg: Double, reps: Int, type: ExerciseType = ExerciseType.REPS) =
-        CompletedSetRow(exercise, "Ejercicio $exercise", type, kg, reps, workout, startedAt = workout)
-
+class ActivityCalendarTest {
     @Test
-    fun `1RM de Epley`() {
-        assertEquals(100.0, PersonalRecords.estimatedOneRepMax(100.0, 1), 0.001)
-        assertEquals(120.0, PersonalRecords.estimatedOneRepMax(100.0, 6), 0.001)
+    fun `sin entrenamientos no hay niveles`() {
+        assertTrue(ActivityCalendar.levels(emptyMap()).isEmpty())
     }
 
     @Test
-    fun `calcula mejores marcas`() {
-        val record = PersonalRecords.computeRecords(listOf(row(1, 1, 50.0, 8), row(1, 2, 60.0, 3), row(1, 2, 60.0, 5))).single()
-        assertEquals(60.0, record.maxWeightKg, 0.001)
-        assertEquals(5, record.repsAtMaxWeight)
-        assertEquals(8, record.maxReps)
+    fun `un entrenamiento enorme no aplana a los demás`() {
+        val start = LocalDate.of(2026, 1, 1)
+        val days = (0 until 20).associate { start.plusDays(it.toLong()) to 16 } + (start.plusDays(30) to 200)
+        val levels = ActivityCalendar.levels(days)
+        assertEquals(4, levels[start.plusDays(30)])
+        // Los días normales quedan en un nivel medio, no en el más bajo.
+        assertTrue(levels[start]!! >= 1)
+        assertEquals(levels.size, 21)
     }
 
     @Test
-    fun `primera vez no es récord`() {
-        assertTrue(PersonalRecords.detectNewRecords(1, listOf(row(1, 1, 100.0, 5))).isEmpty())
+    fun `pocos días usan umbrales fijos`() {
+        val d = LocalDate.of(2026, 3, 1)
+        val levels = ActivityCalendar.levels(mapOf(d to 5, d.plusDays(1) to 12, d.plusDays(2) to 20, d.plusDays(3) to 30))
+        assertEquals(listOf(1, 2, 3, 4), (0L..3L).map { levels[d.plusDays(it)] })
     }
 
     @Test
-    fun `detecta récord de peso`() {
-        val records = PersonalRecords.detectNewRecords(2, listOf(row(1, 1, 50.0, 8), row(1, 2, 55.0, 6)))
-        assertEquals(NewRecord.Weight("Ejercicio 1", 55.0, 6), records.single())
+    fun `semanas del año empiezan en lunes y cubren todos los días`() {
+        val weeks = ActivityCalendar.weeksOfYear(2026)
+        assertEquals(365, weeks.flatten().count { it != null })
+        assertEquals(java.time.DayOfWeek.THURSDAY, LocalDate.of(2026, 1, 1).dayOfWeek)
+        assertNull(weeks.first()[0]) // lunes 29 dic 2025 queda fuera
+        assertEquals(LocalDate.of(2026, 1, 1), weeks.first()[3])
     }
 
     @Test
-    fun `detecta más repeticiones con el mismo peso`() {
-        val records = PersonalRecords.detectNewRecords(2, listOf(row(1, 1, 50.0, 8), row(1, 2, 50.0, 10)))
-        assertEquals(NewRecord.RepsAtWeight("Ejercicio 1", 50.0, 10), records.single())
-    }
-
-    @Test
-    fun `igualar no es récord`() {
-        assertTrue(PersonalRecords.detectNewRecords(2, listOf(row(1, 1, 50.0, 8), row(1, 2, 50.0, 8))).isEmpty())
-    }
-
-    @Test
-    fun `récord de duración`() {
-        val rows = listOf(row(1, 1, 0.0, 60, ExerciseType.TIME), row(1, 2, 0.0, 90, ExerciseType.TIME))
-        assertEquals(NewRecord.Duration("Ejercicio 1", 90), PersonalRecords.detectNewRecords(2, rows).single())
+    fun `numeración de series ignora calentamiento y aproximación`() {
+        val labels = setLabels(
+            listOf(
+                com.ramon.gymtracker.data.db.SetType.WARMUP,
+                com.ramon.gymtracker.data.db.SetType.APPROACH,
+                com.ramon.gymtracker.data.db.SetType.NORMAL,
+                com.ramon.gymtracker.data.db.SetType.DROP,
+                com.ramon.gymtracker.data.db.SetType.FAILURE,
+            )
+        )
+        assertEquals(listOf("C", "A", "1", "2", "3"), labels)
     }
 }
 

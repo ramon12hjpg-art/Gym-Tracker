@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No se piden permisos: las fotos usan el selector del sistema (Photo Picker). -->
+    <!-- Solo vibración (permiso normal, no se pide al usuario) para avisar el fin del descanso.
+         Las fotos usan el selector del sistema (Photo Picker), sin permisos de almacenamiento. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:name=".GymTrackerApp"
         android:allowBackup="true"

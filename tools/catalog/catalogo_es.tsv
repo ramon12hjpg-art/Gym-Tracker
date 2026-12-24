@@ -1,0 +1,187 @@
+#id	nombre	grupo	tipo	nombre_anterior	instrucciones
+Barbell_Bench_Press_-_Medium_Grip	Press de banca	PECHO	R	Press de banca	Acuéstate en el banco con los ojos bajo la barra y agarre un poco más ancho que los hombros.|Baja la barra controlada hasta la parte media del pecho con los codos a unos 45°.|Empuja hasta extender los brazos sin despegar glúteos ni hombros del banco.
+Barbell_Incline_Bench_Press_-_Medium_Grip	Press inclinado con barra	PECHO	R	Press inclinado con barra	Ajusta el banco a 30–45° y toma la barra con agarre medio.|Baja la barra a la parte alta del pecho.|Empuja hacia arriba hasta extender los brazos.
+Incline_Dumbbell_Press	Press inclinado con mancuernas	PECHO	R	Press inclinado con mancuernas	Siéntate en un banco a 30–45° con una mancuerna en cada mano a la altura del pecho.|Empuja hacia arriba juntando ligeramente las mancuernas.|Baja despacio hasta sentir estiramiento en el pecho.
+Decline_Barbell_Bench_Press	Press declinado	PECHO	R	Press declinado	Asegura los pies en el banco declinado y toma la barra con agarre medio.|Baja la barra a la parte baja del pecho.|Empuja hasta extender los brazos.
+Dumbbell_Flyes	Aperturas con mancuernas	PECHO	R	Aperturas con mancuernas	Acostado en banco plano, sostén las mancuernas sobre el pecho con los codos ligeramente flexionados.|Abre los brazos en arco hasta sentir estiramiento en el pecho.|Regresa por el mismo arco apretando el pecho.
+Cable_Crossover	Cruce de poleas	PECHO	R	Cruce de poleas	Toma las manijas de las poleas altas y da un paso al frente con el torso un poco inclinado.|Lleva las manos hacia abajo y al centro en arco, con codos ligeramente flexionados.|Regresa lento hasta sentir estiramiento.
+Machine_Bench_Press	Press en máquina	PECHO	R	Press en máquina	Ajusta el asiento para que las manijas queden a la altura del pecho.|Empuja hasta extender los brazos sin bloquear los codos.|Regresa controlado.
+Butterfly	Pec deck	PECHO	R	Pec deck	Siéntate con la espalda apoyada y los brazos en los soportes.|Junta los brazos al frente apretando el pecho.|Abre despacio hasta sentir estiramiento.
+Dips_-_Chest_Version	Fondos en paralelas	PECHO	R	Fondos en paralelas	Sostente en las paralelas con los brazos extendidos.|Inclina el torso al frente y baja flexionando los codos hasta sentir estiramiento en el pecho.|Empuja hasta volver arriba.
+Pushups	Lagartijas	PECHO	R	Lagartijas	Apoya manos un poco más anchas que los hombros y el cuerpo recto.|Baja el pecho casi hasta el suelo.|Empuja hasta extender los brazos manteniendo el abdomen firme.
+Dumbbell_Bench_Press	Press de banca con mancuernas	PECHO	R		Acostado en banco plano, sostén las mancuernas a los lados del pecho.|Empuja hacia arriba hasta extender los brazos.|Baja controlado hasta sentir estiramiento.
+Decline_Dumbbell_Bench_Press	Press declinado con mancuernas	PECHO	R		Asegura los pies en el banco declinado con una mancuerna en cada mano.|Empuja hacia arriba hasta extender los brazos.|Baja controlado a los lados del pecho.
+Incline_Dumbbell_Flyes	Aperturas inclinadas con mancuernas	PECHO	R		En banco inclinado, sostén las mancuernas sobre el pecho con codos ligeramente flexionados.|Abre los brazos en arco hasta sentir estiramiento.|Regresa apretando la parte alta del pecho.
+Smith_Machine_Bench_Press	Press de banca en Smith	PECHO	R		Acuéstate bajo la barra de la Smith alineada con el pecho medio.|Destraba y baja la barra al pecho.|Empuja hasta extender y vuelve a trabar al terminar.
+Smith_Machine_Incline_Bench_Press	Press inclinado en Smith	PECHO	R		Coloca un banco inclinado bajo la Smith.|Baja la barra a la parte alta del pecho.|Empuja hasta extender los brazos.
+Low_Cable_Crossover	Cruce de poleas bajas	PECHO	R		Toma las manijas de las poleas bajas con los brazos abajo y abiertos.|Sube las manos al frente y al centro en arco hasta la altura del pecho.|Regresa lento.
+Incline_Cable_Flye	Aperturas inclinadas en polea	PECHO	R		Coloca un banco inclinado entre dos poleas bajas.|Junta las manos sobre el pecho en arco con codos ligeramente flexionados.|Abre despacio hasta sentir estiramiento.
+Leverage_Incline_Chest_Press	Press inclinado en máquina	PECHO	R		Ajusta el asiento para que las manijas queden a la altura de la parte alta del pecho.|Empuja hacia arriba y al frente.|Regresa controlado.
+Leverage_Chest_Press	Press de pecho en máquina de palanca	PECHO	R		Siéntate con la espalda apoyada y las manijas a la altura del pecho.|Empuja hasta extender los brazos.|Regresa lento sin soltar la tensión.
+Straight-Arm_Dumbbell_Pullover	Pullover con mancuerna	PECHO	R		Acuéstate en el banco sosteniendo una mancuerna con ambas manos sobre el pecho.|Llévala hacia atrás por encima de la cabeza con los brazos casi rectos.|Regresa al punto inicial.
+Wide-Grip_Barbell_Bench_Press	Press de banca agarre ancho	PECHO	R		Toma la barra con un agarre bastante más ancho que los hombros.|Baja la barra a la parte media del pecho.|Empuja hasta extender los brazos.
+Push-Ups_With_Feet_Elevated	Lagartijas con pies elevados	PECHO	R		Apoya los pies en un banco y las manos en el suelo.|Baja el pecho con el cuerpo recto.|Empuja hasta extender los brazos.
+Cable_Chest_Press	Press de pecho en polea	PECHO	R		De espaldas a las poleas, toma las manijas a la altura del pecho.|Empuja al frente hasta extender los brazos.|Regresa controlado.
+Hammer_Grip_Incline_DB_Bench_Press	Press inclinado agarre neutro	PECHO	R		En banco inclinado, sostén las mancuernas con las palmas enfrentadas.|Empuja hacia arriba hasta extender los brazos.|Baja controlado.
+Wide-Grip_Lat_Pulldown	Jalón al pecho	ESPALDA	R	Jalón al pecho	Toma la barra con agarre ancho y asegura las piernas bajo los soportes.|Jala la barra hasta la parte alta del pecho llevando los codos hacia abajo.|Sube controlado hasta estirar los brazos.
+Bent_Over_Barbell_Row	Remo con barra	ESPALDA	R	Remo con barra	Inclina el torso al frente con la espalda recta y la barra colgando.|Jala la barra hacia el abdomen juntando los omóplatos.|Baja controlado.
+One-Arm_Dumbbell_Row	Remo con mancuerna	ESPALDA	R	Remo con mancuerna	Apoya rodilla y mano en un banco con la espalda recta.|Jala la mancuerna hacia la cadera.|Baja hasta estirar el brazo.
+Seated_Cable_Rows	Remo en polea	ESPALDA	R	Remo en polea	Siéntate con los pies apoyados y toma la manija con los brazos estirados.|Jala hacia el abdomen con el pecho arriba.|Regresa estirando los brazos sin encorvar la espalda.
+Pullups	Dominadas	ESPALDA	R	Dominadas	Cuélgate de la barra con agarre prono algo más ancho que los hombros.|Sube hasta pasar la barbilla sobre la barra.|Baja controlado hasta estirar los brazos.
+Leverage_Iso_Row	Remo en máquina	ESPALDA	R	Remo en máquina	Ajusta el asiento y apoya el pecho en el soporte.|Jala las manijas hacia ti juntando los omóplatos.|Regresa controlado.
+Straight-Arm_Pulldown	Pullover en polea	ESPALDA	R	Pullover en polea	De pie frente a la polea alta, toma la barra con brazos casi rectos.|Lleva la barra hacia los muslos en arco usando la espalda.|Sube controlado.
+T-Bar_Row_with_Handle	Remo en T	ESPALDA	R	Remo en T	Colócate sobre la barra en T con el torso inclinado y la espalda recta.|Jala la manija hacia el pecho.|Baja controlado.
+Chin-Up	Dominadas supinas	ESPALDA	R		Cuélgate de la barra con las palmas hacia ti a la anchura de los hombros.|Sube hasta pasar la barbilla sobre la barra.|Baja controlado.
+Close-Grip_Front_Lat_Pulldown	Jalón agarre cerrado	ESPALDA	R		Toma la barra con agarre cerrado.|Jala hasta la parte alta del pecho.|Sube controlado.
+V-Bar_Pulldown	Jalón con agarre en V	ESPALDA	R		Coloca la manija en V en la polea alta y siéntate.|Jala hacia la parte alta del pecho inclinándote apenas atrás.|Sube controlado.
+Underhand_Cable_Pulldowns	Jalón agarre supino	ESPALDA	R		Toma la barra con las palmas hacia ti a la anchura de los hombros.|Jala hacia el pecho llevando los codos hacia abajo.|Sube controlado.
+One_Arm_Lat_Pulldown	Jalón a una mano	ESPALDA	R		Toma una manija en la polea alta con una mano.|Jala hacia el hombro llevando el codo a la cadera.|Sube controlado y cambia de lado.
+Rope_Straight-Arm_Pulldown	Pullover en polea con cuerda	ESPALDA	R		Toma la cuerda en la polea alta con brazos casi rectos.|Llévala hacia los muslos abriendo los extremos al final.|Sube controlado.
+Bent_Over_Two-Dumbbell_Row	Remo inclinado con mancuernas	ESPALDA	R		Inclina el torso con una mancuerna en cada mano.|Jala ambas hacia la cadera juntando los omóplatos.|Baja controlado.
+Reverse_Grip_Bent-Over_Rows	Remo con barra agarre supino	ESPALDA	R		Inclina el torso y toma la barra con las palmas hacia arriba.|Jala la barra hacia el abdomen.|Baja controlado.
+Dumbbell_Incline_Row	Remo con pecho apoyado	ESPALDA	R		Acuéstate boca abajo en un banco inclinado con una mancuerna en cada mano.|Jala las mancuernas hacia los costados.|Baja hasta estirar los brazos.
+Seated_One-arm_Cable_Pulley_Rows	Remo en polea a una mano	ESPALDA	R		Sentado frente a la polea, toma la manija con una mano.|Jala hacia la cadera girando apenas el torso.|Regresa estirando el brazo.
+Smith_Machine_Bent_Over_Row	Remo en Smith	ESPALDA	R		Inclina el torso frente a la barra de la Smith.|Jala la barra hacia el abdomen.|Baja controlado.
+Lying_T-Bar_Row	Remo en T con pecho apoyado	ESPALDA	R		Acuéstate en el soporte de la máquina de remo en T.|Jala las manijas hacia el pecho.|Baja controlado.
+Elevated_Cable_Rows	Remo en polea elevado	ESPALDA	R		Siéntate en un banco frente a la polea baja.|Jala la manija hacia el abdomen con el pecho arriba.|Regresa controlado.
+Leverage_High_Row	Remo alto en máquina	ESPALDA	R		Siéntate con el pecho apoyado y toma las manijas altas.|Jala hacia abajo y atrás juntando los omóplatos.|Regresa controlado.
+Standing_Military_Press	Press militar	HOMBROS	R	Press militar	De pie, sostén la barra frente a los hombros.|Empuja la barra por encima de la cabeza hasta extender los brazos.|Baja controlado a los hombros.
+Seated_Dumbbell_Press	Press con mancuernas sentado	HOMBROS	R	Press con mancuernas sentado	Sentado con respaldo, sostén las mancuernas a la altura de los hombros.|Empuja hacia arriba hasta casi juntarlas.|Baja controlado.
+Side_Lateral_Raise	Elevaciones laterales	HOMBROS	R	Elevaciones laterales	De pie con una mancuerna en cada mano a los costados.|Eleva los brazos a los lados hasta la altura de los hombros con codos ligeramente flexionados.|Baja despacio.
+Front_Dumbbell_Raise	Elevaciones frontales	HOMBROS	R	Elevaciones frontales	De pie con las mancuernas frente a los muslos.|Eleva los brazos al frente hasta la altura de los hombros.|Baja despacio.
+Seated_Bent-Over_Rear_Delt_Raise	Pájaros	HOMBROS	R	Pájaros	Sentado al borde del banco, inclina el torso sobre los muslos.|Eleva las mancuernas a los lados con codos ligeramente flexionados.|Baja despacio.
+Face_Pull	Face pull	HOMBROS	R	Face pull	Toma la cuerda en la polea a la altura de la cara.|Jala hacia la cara separando los extremos y abriendo los codos.|Regresa controlado.
+Arnold_Dumbbell_Press	Press Arnold	HOMBROS	R	Press Arnold	Sostén las mancuernas frente a los hombros con las palmas hacia ti.|Empuja hacia arriba girando las palmas al frente.|Baja invirtiendo el giro.
+Barbell_Shoulder_Press	Press de hombro con barra sentado	HOMBROS	R		Sentado con respaldo, sostén la barra frente a los hombros.|Empuja hacia arriba hasta extender los brazos.|Baja controlado.
+Dumbbell_Shoulder_Press	Press de hombro con mancuernas	HOMBROS	R		Sostén las mancuernas a la altura de los hombros.|Empuja hacia arriba hasta extender los brazos.|Baja controlado.
+Machine_Shoulder_Military_Press	Press de hombro en máquina	HOMBROS	R		Ajusta el asiento para que las manijas queden a la altura de los hombros.|Empuja hacia arriba.|Baja controlado.
+Smith_Machine_Overhead_Shoulder_Press	Press de hombro en Smith	HOMBROS	R		Sentado bajo la Smith, toma la barra a la altura de los hombros.|Empuja hacia arriba hasta extender los brazos.|Baja controlado.
+Cable_Seated_Lateral_Raise	Elevación lateral en polea	HOMBROS	R		Toma la manija de la polea baja con la mano contraria.|Eleva el brazo a un lado hasta la altura del hombro.|Baja despacio y cambia de lado.
+One-Arm_Side_Laterals	Elevación lateral a una mano	HOMBROS	R		Sostente de un soporte con una mano y toma la mancuerna con la otra.|Eleva el brazo a un lado hasta la altura del hombro.|Baja despacio.
+Front_Cable_Raise	Elevación frontal en polea	HOMBROS	R		De espaldas a la polea baja, toma la manija entre las piernas.|Eleva el brazo al frente hasta la altura del hombro.|Baja despacio.
+Reverse_Machine_Flyes	Pájaros en máquina	HOMBROS	R		Siéntate de frente al respaldo del pec deck y toma las manijas.|Abre los brazos hacia atrás juntando los omóplatos.|Regresa controlado.
+Cable_Rear_Delt_Fly	Pájaros en polea	HOMBROS	R		Toma los cables cruzados de las poleas a la altura de los hombros.|Abre los brazos hacia atrás.|Regresa controlado.
+Upright_Barbell_Row	Remo al mentón	HOMBROS	R		De pie, toma la barra con agarre cerrado frente a los muslos.|Sube la barra pegada al cuerpo hasta el pecho con los codos arriba.|Baja despacio.
+Leverage_Shoulder_Press	Press de hombro en máquina de palanca	HOMBROS	R		Siéntate con las manijas a la altura de los hombros.|Empuja hacia arriba.|Baja controlado.
+External_Rotation_with_Cable	Rotación externa en polea	HOMBROS	R		De lado a la polea, toma la manija con el codo pegado al cuerpo a 90°.|Gira el antebrazo hacia afuera.|Regresa despacio.
+Standing_Dumbbell_Press	Press de hombro de pie con mancuernas	HOMBROS	R		De pie, sostén las mancuernas a la altura de los hombros.|Empuja hacia arriba hasta extender los brazos.|Baja controlado.
+Barbell_Curl	Curl con barra	BICEPS	R	Curl con barra	De pie, toma la barra con las palmas hacia arriba a la anchura de los hombros.|Flexiona los codos subiendo la barra sin mover los codos de su lugar.|Baja despacio.
+Hammer_Curls	Curl martillo	BICEPS	R	Curl martillo	Sostén las mancuernas con las palmas enfrentadas.|Flexiona los codos subiendo las mancuernas.|Baja despacio.
+Dumbbell_Bicep_Curl	Curl con mancuernas	BICEPS	R	Curl con mancuernas	Sostén las mancuernas con las palmas al frente.|Flexiona los codos subiendo ambas mancuernas.|Baja despacio.
+Standing_Biceps_Cable_Curl	Curl en polea	BICEPS	R	Curl en polea	Toma la barra de la polea baja con las palmas hacia arriba.|Flexiona los codos sin moverlos de su lugar.|Baja despacio.
+Preacher_Curl	Curl predicador	BICEPS	R	Curl predicador	Apoya la parte trasera de los brazos en el banco predicador.|Sube la barra flexionando los codos.|Baja hasta casi estirar los brazos.
+Concentration_Curls	Curl concentrado	BICEPS	R	Curl concentrado	Sentado, apoya el codo en la parte interna del muslo.|Sube la mancuerna flexionando el codo.|Baja despacio.
+EZ-Bar_Curl	Curl con barra Z	BICEPS	R		Toma la barra Z por la parte curva interna.|Flexiona los codos subiendo la barra.|Baja despacio.
+Incline_Dumbbell_Curl	Curl inclinado con mancuernas	BICEPS	R		Siéntate en un banco inclinado con los brazos colgando.|Flexiona los codos subiendo las mancuernas.|Baja hasta estirar los brazos.
+Alternate_Hammer_Curl	Curl martillo alterno	BICEPS	R		Sostén las mancuernas con las palmas enfrentadas.|Sube una mancuerna y luego la otra.|Baja despacio cada repetición.
+Cable_Hammer_Curls_-_Rope_Attachment	Curl martillo en polea con cuerda	BICEPS	R		Toma la cuerda de la polea baja con las palmas enfrentadas.|Flexiona los codos subiendo la cuerda.|Baja despacio.
+Spider_Curl	Curl araña	BICEPS	R		Acuéstate boca abajo en un banco inclinado con los brazos colgando.|Sube la barra o mancuernas flexionando los codos.|Baja despacio.
+Machine_Preacher_Curls	Curl predicador en máquina	BICEPS	R		Ajusta el asiento y apoya los brazos en el soporte.|Flexiona los codos.|Regresa despacio.
+Zottman_Curl	Curl Zottman	BICEPS	R		Sube las mancuernas con las palmas hacia arriba.|Arriba, gira las palmas hacia abajo.|Baja despacio con agarre prono.
+Overhead_Cable_Curl	Curl en polea alta	BICEPS	R		Entre dos poleas altas, toma una manija en cada mano con brazos abiertos.|Flexiona los codos llevando las manos hacia la cabeza.|Regresa despacio.
+Dumbbell_Alternate_Bicep_Curl	Curl alterno con mancuernas	BICEPS	R		Sostén las mancuernas a los costados.|Sube una girando la palma hacia arriba y luego la otra.|Baja despacio.
+Drag_Curl	Drag curl	BICEPS	R		Toma la barra con las palmas hacia arriba.|Súbela pegada al torso llevando los codos hacia atrás.|Baja por el mismo recorrido.
+Cable_Preacher_Curl	Curl predicador en polea	BICEPS	R		Coloca el banco predicador frente a la polea baja.|Flexiona los codos subiendo la barra.|Baja despacio.
+Close-Grip_EZ_Bar_Curl	Curl con barra Z agarre cerrado	BICEPS	R		Toma la barra Z con agarre cerrado.|Flexiona los codos.|Baja despacio.
+Triceps_Pushdown	Extensión en polea	TRICEPS	R	Extensión en polea	Toma la barra de la polea alta con los codos pegados al cuerpo.|Empuja hacia abajo hasta extender los brazos.|Sube despacio sin mover los codos.
+EZ-Bar_Skullcrusher	Press francés	TRICEPS	R	Press francés	Acostado, sostén la barra Z sobre el pecho con los brazos extendidos.|Flexiona los codos bajando la barra hacia la frente.|Extiende los brazos de nuevo.
+Cable_Rope_Overhead_Triceps_Extension	Extensión por encima de la cabeza	TRICEPS	R	Extensión por encima de la cabeza	De espaldas a la polea, toma la cuerda detrás de la cabeza.|Extiende los brazos hacia arriba y al frente.|Regresa despacio.
+Dip_Machine	Fondos asistidos	TRICEPS	R	Fondos asistidos	Siéntate en la máquina de fondos y toma las manijas.|Empuja hacia abajo hasta extender los brazos.|Sube despacio.
+Close-Grip_Barbell_Bench_Press	Press cerrado	TRICEPS	R	Press cerrado	Acostado, toma la barra con agarre a la anchura de los hombros.|Baja la barra al pecho con los codos pegados.|Empuja hasta extender los brazos.
+Tricep_Dumbbell_Kickback	Patada de tríceps	TRICEPS	R	Patada de tríceps	Inclina el torso con el brazo pegado al cuerpo y el codo a 90°.|Extiende el codo llevando la mancuerna hacia atrás.|Regresa despacio.
+Triceps_Pushdown_-_Rope_Attachment	Extensión en polea con cuerda	TRICEPS	R		Toma la cuerda de la polea alta con los codos pegados.|Empuja hacia abajo separando los extremos al final.|Sube despacio.
+Triceps_Pushdown_-_V-Bar_Attachment	Extensión en polea con barra V	TRICEPS	R		Toma la barra en V de la polea alta.|Empuja hacia abajo hasta extender los brazos.|Sube despacio.
+Reverse_Grip_Triceps_Pushdown	Extensión en polea agarre supino	TRICEPS	R		Toma la barra con las palmas hacia arriba.|Empuja hacia abajo hasta extender los brazos.|Sube despacio.
+Dips_-_Triceps_Version	Fondos para tríceps	TRICEPS	R		Sostente en las paralelas con el torso vertical.|Baja flexionando los codos pegados al cuerpo.|Empuja hasta extender los brazos.
+Bench_Dips	Fondos en banco	TRICEPS	R		Apoya las manos en un banco detrás de ti y los pies al frente.|Baja flexionando los codos.|Empuja hasta extender los brazos.
+Lying_Dumbbell_Tricep_Extension	Extensión acostado con mancuernas	TRICEPS	R		Acostado, sostén las mancuernas sobre el pecho con palmas enfrentadas.|Flexiona los codos bajando las mancuernas junto a la cabeza.|Extiende de nuevo.
+Standing_Dumbbell_Triceps_Extension	Extensión con mancuerna por encima de la cabeza	TRICEPS	R		Sostén una mancuerna con ambas manos detrás de la cabeza.|Extiende los brazos hacia arriba.|Baja despacio.
+Machine_Triceps_Extension	Extensión de tríceps en máquina	TRICEPS	R		Ajusta el asiento y apoya los brazos.|Extiende los codos empujando las manijas.|Regresa despacio.
+Cable_One_Arm_Tricep_Extension	Extensión en polea a una mano	TRICEPS	R		Toma la manija de la polea alta con una mano.|Extiende el brazo hacia abajo.|Sube despacio y cambia de lado.
+JM_Press	JM press	TRICEPS	R		Acostado, toma la barra con agarre cerrado.|Baja la barra hacia el mentón flexionando codos y hombros.|Empuja de regreso.
+Close-Grip_Dumbbell_Press	Press cerrado con mancuernas	TRICEPS	R		Acostado, junta las mancuernas sobre el pecho con palmas enfrentadas.|Baja con los codos pegados al cuerpo.|Empuja hasta extender.
+Push-Ups_-_Close_Triceps_Position	Lagartijas cerradas	TRICEPS	R		Apoya las manos juntas bajo el pecho.|Baja con los codos pegados al cuerpo.|Empuja hasta extender.
+Seated_Triceps_Press	Extensión sentado con mancuerna	TRICEPS	R		Sentado con respaldo, sostén una mancuerna con ambas manos detrás de la cabeza.|Extiende los brazos hacia arriba.|Baja despacio.
+Seated_Palm-Up_Barbell_Wrist_Curl	Curl de muñeca	ANTEBRAZOS	R	Curl de muñeca	Sentado, apoya los antebrazos en los muslos con las palmas hacia arriba.|Flexiona las muñecas subiendo la barra.|Baja despacio.
+Reverse_Barbell_Curl	Curl inverso	ANTEBRAZOS	R	Curl inverso	Toma la barra con las palmas hacia abajo.|Flexiona los codos subiendo la barra.|Baja despacio.
+Palms-Down_Wrist_Curl_Over_A_Bench	Curl de muñeca inverso	ANTEBRAZOS	R		Apoya los antebrazos en un banco con las palmas hacia abajo.|Extiende las muñecas subiendo la barra.|Baja despacio.
+Cable_Wrist_Curl	Curl de muñeca en polea	ANTEBRAZOS	R		Sentado frente a la polea baja, apoya los antebrazos en los muslos.|Flexiona las muñecas.|Baja despacio.
+Standing_Dumbbell_Reverse_Curl	Curl inverso con mancuernas	ANTEBRAZOS	R		Sostén las mancuernas con las palmas hacia abajo.|Flexiona los codos.|Baja despacio.
+Farmers_Walk	Farmer's walk	ANTEBRAZOS	T	Farmer's walk	Toma una carga pesada en cada mano.|Camina con pasos cortos, espalda recta y hombros atrás.|Mantén el agarre el tiempo indicado.
+Dumbbell_Shrug	Encogimientos con mancuernas	TRAPECIO	R	Encogimientos con mancuernas	De pie con una mancuerna en cada mano.|Sube los hombros hacia las orejas.|Baja despacio.
+Barbell_Shrug	Encogimientos con barra	TRAPECIO	R	Encogimientos con barra	Sostén la barra frente a los muslos.|Sube los hombros hacia las orejas.|Baja despacio.
+Cable_Shrugs	Encogimientos en polea	TRAPECIO	R		Toma la barra de la polea baja.|Sube los hombros hacia las orejas.|Baja despacio.
+Leverage_Shrug	Encogimientos en máquina	TRAPECIO	R		Colócate en la máquina con las manijas a los costados.|Sube los hombros.|Baja despacio.
+Barbell_Squat	Sentadilla	CUADRICEPS	R	Sentadilla	Coloca la barra sobre los trapecios y los pies a la anchura de los hombros.|Baja flexionando cadera y rodillas con la espalda recta.|Sube empujando el suelo.
+Leg_Press	Prensa	CUADRICEPS	R	Prensa	Siéntate y apoya los pies en la plataforma a la anchura de los hombros.|Baja la plataforma flexionando las rodillas.|Empuja sin bloquear las rodillas.
+Leg_Extensions	Extensión de cuádriceps	CUADRICEPS	R	Extensión de cuádriceps	Siéntate con el rodillo sobre los tobillos.|Extiende las rodillas.|Baja despacio.
+Split_Squat_with_Dumbbells	Sentadilla búlgara	CUADRICEPS	R	Sentadilla búlgara	Apoya el pie trasero en un banco y sostén mancuernas.|Baja flexionando la rodilla delantera.|Sube empujando con la pierna delantera.
+Hack_Squat	Sentadilla hack	CUADRICEPS	R	Sentadilla hack	Colócate en la máquina hack con la espalda apoyada.|Baja flexionando las rodillas.|Sube empujando la plataforma.
+Dumbbell_Lunges	Zancadas	CUADRICEPS	R	Zancadas	De pie con mancuernas, da un paso largo al frente.|Baja hasta que ambas rodillas estén a 90°.|Regresa y alterna las piernas.
+Front_Barbell_Squat	Sentadilla frontal	CUADRICEPS	R		Apoya la barra al frente de los hombros con los codos altos.|Baja con el torso erguido.|Sube empujando el suelo.
+Smith_Machine_Squat	Sentadilla en Smith	CUADRICEPS	R		Colócate bajo la barra de la Smith con los pies un poco al frente.|Baja flexionando rodillas y cadera.|Sube empujando.
+Goblet_Squat	Sentadilla goblet	CUADRICEPS	R		Sostén una pesa frente al pecho.|Baja con el torso erguido entre las rodillas.|Sube empujando el suelo.
+Dumbbell_Squat	Sentadilla con mancuernas	CUADRICEPS	R		Sostén una mancuerna en cada mano a los costados.|Baja flexionando cadera y rodillas.|Sube empujando.
+Barbell_Lunge	Zancadas con barra	CUADRICEPS	R		Con la barra en los trapecios, da un paso al frente.|Baja hasta que ambas rodillas estén a 90°.|Regresa y alterna.
+Barbell_Walking_Lunge	Zancadas caminando con barra	CUADRICEPS	R		Con la barra en los trapecios, avanza en zancadas.|Baja la rodilla trasera cerca del suelo en cada paso.|Alterna las piernas avanzando.
+Dumbbell_Rear_Lunge	Zancada hacia atrás	CUADRICEPS	R		De pie con mancuernas, da un paso largo hacia atrás.|Baja hasta que ambas rodillas estén a 90°.|Regresa y alterna.
+Dumbbell_Step_Ups	Subidas al cajón	CUADRICEPS	R		Con mancuernas, sube un pie a un cajón o banco.|Empuja con esa pierna hasta quedar de pie arriba.|Baja controlado y alterna.
+Narrow_Stance_Leg_Press	Prensa con pies cerrados	CUADRICEPS	R		Apoya los pies juntos en la parte baja de la plataforma.|Baja flexionando las rodillas.|Empuja sin bloquear.
+Single-Leg_Leg_Extension	Extensión de cuádriceps a una pierna	CUADRICEPS	R		Siéntate en la máquina con un solo tobillo bajo el rodillo.|Extiende la rodilla.|Baja despacio y cambia de pierna.
+Box_Squat	Sentadilla al cajón	CUADRICEPS	R		Con la barra en los trapecios, colócate frente a un cajón.|Baja hasta sentarte brevemente en el cajón.|Sube empujando el suelo.
+Bodyweight_Squat	Sentadilla sin peso	CUADRICEPS	R		Pies a la anchura de los hombros y brazos al frente.|Baja flexionando cadera y rodillas.|Sube empujando el suelo.
+Weighted_Sissy_Squat	Sissy squat	CUADRICEPS	R		Sostente de un soporte y eleva los talones.|Inclina el torso atrás mientras flexionas las rodillas al frente.|Sube extendiendo las rodillas.
+Barbell_Hack_Squat	Sentadilla hack con barra	CUADRICEPS	R		Toma la barra detrás de las piernas.|Ponte de pie extendiendo rodillas y cadera.|Baja controlado.
+Lying_Machine_Squat	Sentadilla en máquina	CUADRICEPS	R		Colócate en la máquina con los hombros bajo los soportes.|Baja flexionando las rodillas.|Empuja hasta extender.
+Smith_Single-Leg_Split_Squat	Zancada estática en Smith	CUADRICEPS	R		Bajo la barra de la Smith, separa las piernas al frente y atrás.|Baja flexionando ambas rodillas.|Sube y cambia de pierna.
+Romanian_Deadlift	Peso muerto rumano	FEMORAL	R	Peso muerto rumano	Sostén la barra frente a los muslos con las rodillas ligeramente flexionadas.|Lleva la cadera atrás bajando la barra pegada a las piernas.|Sube apretando glúteos.
+Lying_Leg_Curls	Curl femoral acostado	FEMORAL	R	Curl femoral acostado	Acuéstate boca abajo con el rodillo sobre los tobillos.|Flexiona las rodillas llevando los talones a los glúteos.|Baja despacio.
+Seated_Leg_Curl	Curl femoral sentado	FEMORAL	R	Curl femoral sentado	Siéntate con el rodillo detrás de los tobillos.|Flexiona las rodillas.|Regresa despacio.
+Stiff-Legged_Barbell_Deadlift	Peso muerto piernas rígidas	FEMORAL	R		Sostén la barra con las piernas casi rectas.|Inclina el torso bajando la barra.|Sube con la espalda recta.
+Stiff-Legged_Dumbbell_Deadlift	Peso muerto rumano con mancuernas	FEMORAL	R		Sostén las mancuernas frente a los muslos.|Lleva la cadera atrás bajando las mancuernas.|Sube apretando glúteos.
+Standing_Leg_Curl	Curl femoral de pie	FEMORAL	R		De pie en la máquina, coloca el rodillo detrás del tobillo.|Flexiona la rodilla.|Baja despacio y cambia de pierna.
+Good_Morning	Buenos días	FEMORAL	R		Con la barra en los trapecios y rodillas ligeramente flexionadas.|Inclina el torso al frente llevando la cadera atrás.|Sube con la espalda recta.
+Glute_Ham_Raise	Glute ham raise	FEMORAL	R		Asegura los pies en la máquina GHD con las rodillas en el soporte.|Baja el torso al frente controlando con los femorales.|Sube flexionando las rodillas.
+Sumo_Deadlift	Peso muerto sumo	FEMORAL	R		Pies muy abiertos y manos dentro de las piernas.|Sube la barra extendiendo cadera y rodillas.|Baja controlado.
+Smith_Machine_Stiff-Legged_Deadlift	Peso muerto rumano en Smith	FEMORAL	R		Sostén la barra de la Smith frente a los muslos.|Lleva la cadera atrás bajando la barra.|Sube apretando glúteos.
+Barbell_Hip_Thrust	Hip thrust	GLUTEOS	R	Hip thrust	Apoya la espalda alta en un banco con la barra sobre la cadera.|Eleva la cadera hasta alinear torso y muslos.|Baja controlado.
+One-Legged_Cable_Kickback	Patada de glúteo	GLUTEOS	R	Patada de glúteo	Engancha el tobillo a la polea baja.|Lleva la pierna hacia atrás apretando el glúteo.|Regresa despacio.
+Plie_Dumbbell_Squat	Sentadilla sumo	GLUTEOS	R	Sentadilla sumo	Pies muy abiertos sosteniendo una mancuerna entre las piernas.|Baja flexionando las rodillas hacia afuera.|Sube apretando glúteos.
+Thigh_Abductor	Abducción en máquina	GLUTEOS	R	Abducción en máquina	Siéntate con las piernas juntas dentro de los soportes.|Abre las piernas empujando hacia afuera.|Regresa despacio.
+Barbell_Glute_Bridge	Puente de glúteo con barra	GLUTEOS	R		Acostado en el suelo con la barra sobre la cadera.|Eleva la cadera apretando glúteos.|Baja controlado.
+Single_Leg_Glute_Bridge	Puente de glúteo a una pierna	GLUTEOS	R		Acostado con una pierna flexionada y la otra estirada.|Eleva la cadera empujando con el talón.|Baja y cambia de pierna.
+Pull_Through	Pull through en polea	GLUTEOS	R		De espaldas a la polea baja, toma la cuerda entre las piernas.|Lleva la cadera atrás y luego al frente apretando glúteos.|Regresa controlado.
+Glute_Kickback	Patada de glúteo en cuadrupedia	GLUTEOS	R		En cuatro puntos, eleva una pierna hacia atrás.|Aprieta el glúteo arriba.|Baja y alterna.
+Butt_Lift_Bridge	Puente de glúteo	GLUTEOS	R		Acostado con las rodillas flexionadas.|Eleva la cadera apretando glúteos.|Baja controlado.
+Thigh_Adductor	Aducción en máquina	ADUCTORES	R	Aducción en máquina	Siéntate con las piernas abiertas contra los soportes.|Junta las piernas.|Regresa despacio.
+Cable_Hip_Adduction	Aducción en polea	ADUCTORES	R		Engancha el tobillo interno a la polea baja.|Lleva la pierna hacia la línea media cruzando al frente.|Regresa despacio.
+Standing_Calf_Raises	Elevación de talones de pie	PANTORRILLAS	R	Elevación de talones de pie	Apoya la punta de los pies en el borde de la plataforma.|Sube los talones lo más alto posible.|Baja hasta sentir estiramiento.
+Seated_Calf_Raise	Elevación de talones sentado	PANTORRILLAS	R	Elevación de talones sentado	Siéntate con el soporte sobre los muslos y la punta de los pies apoyada.|Sube los talones.|Baja despacio.
+Standing_Barbell_Calf_Raise	Elevación de talones con barra	PANTORRILLAS	R		Con la barra en los trapecios, apoya la punta de los pies en un disco.|Sube los talones.|Baja despacio.
+Calf_Press_On_The_Leg_Press_Machine	Pantorrilla en prensa	PANTORRILLAS	R		En la prensa, apoya solo la punta de los pies en la plataforma.|Empuja extendiendo los tobillos.|Regresa despacio.
+Smith_Machine_Calf_Raise	Elevación de talones en Smith	PANTORRILLAS	R		Bajo la barra de la Smith, apoya la punta de los pies en un escalón.|Sube los talones.|Baja despacio.
+Standing_Dumbbell_Calf_Raise	Elevación de talones con mancuernas	PANTORRILLAS	R		Con una mancuerna en cada mano, apoya la punta de los pies en un escalón.|Sube los talones.|Baja despacio.
+Dumbbell_Seated_One-Leg_Calf_Raise	Elevación de talón sentado a una pierna	PANTORRILLAS	R		Sentado, apoya una mancuerna sobre el muslo.|Sube el talón.|Baja despacio y cambia de pierna.
+Crunches	Crunch	ABDOMEN	R	Crunch	Acostado con las rodillas flexionadas y manos detrás de la cabeza.|Eleva los hombros del suelo contrayendo el abdomen.|Baja despacio.
+Hanging_Leg_Raise	Elevaciones de piernas	ABDOMEN	R	Elevaciones de piernas	Cuélgate de una barra con los brazos extendidos.|Sube las piernas hasta la altura de la cadera o más.|Baja despacio sin balancearte.
+Cable_Crunch	Crunch en polea	ABDOMEN	R	Crunch en polea	De rodillas frente a la polea alta, sostén la cuerda junto a la cabeza.|Flexiona el torso hacia el suelo con el abdomen.|Regresa despacio.
+Ab_Roller	Rueda abdominal	ABDOMEN	R	Rueda abdominal	De rodillas, sostén la rueda frente a ti.|Rueda hacia adelante estirando el cuerpo sin arquear la espalda.|Regresa usando el abdomen.
+Plank	Plancha	ABDOMEN	T	Plancha	Apoya antebrazos y puntas de los pies.|Mantén el cuerpo recto con el abdomen firme.|Sostén la posición el tiempo indicado.
+Ab_Crunch_Machine	Crunch en máquina	ABDOMEN	R		Siéntate en la máquina y toma las manijas.|Flexiona el torso hacia adelante con el abdomen.|Regresa despacio.
+Reverse_Crunch	Crunch inverso	ABDOMEN	R		Acostado con las piernas flexionadas en el aire.|Lleva las rodillas al pecho despegando la cadera.|Baja despacio.
+Russian_Twist	Giros rusos	ABDOMEN	R		Sentado con el torso inclinado atrás y los pies elevados.|Gira el torso de lado a lado.|Mantén el abdomen firme.
+Decline_Crunch	Crunch declinado	ABDOMEN	R		Acostado en un banco declinado con los pies asegurados.|Eleva el torso contrayendo el abdomen.|Baja despacio.
+Standing_Cable_Wood_Chop	Leñador en polea	ABDOMEN	R		De lado a la polea alta, toma la manija con ambas manos.|Jala en diagonal hacia la rodilla contraria girando el torso.|Regresa despacio.
+Pallof_Press	Press Pallof	ABDOMEN	R		De lado a la polea, sostén la manija frente al pecho.|Extiende los brazos al frente sin dejar que el torso gire.|Regresa y repite.
+Dead_Bug	Dead bug	ABDOMEN	R		Acostado con brazos arriba y rodillas a 90°.|Estira un brazo y la pierna contraria sin arquear la espalda.|Regresa y alterna.
+Side_Bridge	Plancha lateral	ABDOMEN	T		Apóyate en un antebrazo con el cuerpo de lado.|Eleva la cadera hasta alinear el cuerpo.|Sostén la posición y cambia de lado.
+Flat_Bench_Lying_Leg_Raise	Elevación de piernas en banco	ABDOMEN	R		Acostado en un banco, sostente detrás de la cabeza.|Sube las piernas rectas hasta la vertical.|Baja despacio sin tocar el banco.
+Oblique_Crunches	Crunch oblicuo	ABDOMEN	R		Acostado de lado con las rodillas flexionadas.|Eleva el torso lateralmente.|Baja despacio y cambia de lado.
+Sit-Up	Abdominales completos	ABDOMEN	R		Acostado con las rodillas flexionadas.|Sube el torso hasta quedar sentado.|Baja despacio.
+Dumbbell_Side_Bend	Inclinación lateral con mancuerna	ABDOMEN	R		De pie con una mancuerna en una mano.|Inclina el torso hacia ese lado.|Regresa con el oblicuo contrario.
+Barbell_Ab_Rollout_-_On_Knees	Rollout con barra	ABDOMEN	R		De rodillas, sostén una barra con discos frente a ti.|Rueda hacia adelante estirando el cuerpo.|Regresa usando el abdomen.
+Barbell_Deadlift	Peso muerto	LUMBAR	R	Peso muerto	Pies a la anchura de la cadera con la barra sobre el empeine.|Sube la barra pegada a las piernas extendiendo cadera y rodillas.|Baja controlado con la espalda recta.
+Hyperextensions_Back_Extensions	Hiperextensiones	LUMBAR	R	Hiperextensiones	Colócate en el banco de hiperextensiones con la cadera en el soporte.|Baja el torso con la espalda recta.|Sube hasta alinear el torso con las piernas.
+Rack_Pulls	Rack pull	LUMBAR	R		Coloca la barra en el rack a la altura de las rodillas.|Sube la barra extendiendo la cadera.|Baja controlado.
+Deficit_Deadlift	Peso muerto con déficit	LUMBAR	R		Párate sobre un disco o plataforma baja.|Sube la barra extendiendo cadera y rodillas.|Baja controlado.
+Reverse_Hyperextension	Hiperextensión inversa	LUMBAR	R		Acuéstate boca abajo en la máquina con las piernas colgando.|Eleva las piernas hasta alinearlas con el torso.|Baja despacio.

@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class DayDetailRoute(val dayOfWeek: Int)
 @Serializable data class ExercisePickerRoute(val dayOfWeek: Int, val muscleGroup: String)
 @Serializable object ActiveWorkoutRoute
+@Serializable data class ExerciseSessionRoute(val workoutExerciseId: Long)
 @Serializable data class WorkoutDetailRoute(val workoutId: Long)
 @Serializable object RecordsRoute
 @Serializable data class PhotoViewerRoute(val photoId: Long)

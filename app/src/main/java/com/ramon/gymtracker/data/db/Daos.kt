@@ -80,6 +80,9 @@ interface RoutineDao {
     )
     suspend fun clearDayGroupExercises(day: Int, group: MuscleGroup)
 
+    @Query("DELETE FROM routine_exercises WHERE exerciseId = :exerciseId")
+    suspend fun removeExerciseFromRoutine(exerciseId: Long)
+
     @Query("SELECT COALESCE(MAX(position), -1) FROM routine_exercises WHERE dayOfWeek = :day")
     suspend fun maxPosition(day: Int): Int
 
@@ -130,11 +133,18 @@ interface WorkoutDao {
     @Insert
     suspend fun insertSets(sets: List<WorkoutSetEntity>)
 
-    @Update
-    suspend fun updateSet(set: WorkoutSetEntity)
+    // Actualizaciones por campo: evitan sobrescribir cambios con una copia vieja de la serie.
+    @Query("UPDATE workout_sets SET weightKg = :weightKg WHERE id = :setId")
+    suspend fun updateSetWeight(setId: Long, weightKg: Double)
 
-    @Delete
-    suspend fun deleteSet(set: WorkoutSetEntity)
+    @Query("UPDATE workout_sets SET reps = :reps WHERE id = :setId")
+    suspend fun updateSetReps(setId: Long, reps: Int)
+
+    @Query("UPDATE workout_sets SET isCompleted = :completed WHERE id = :setId")
+    suspend fun updateSetCompleted(setId: Long, completed: Boolean)
+
+    @Query("DELETE FROM workout_sets WHERE id = :setId")
+    suspend fun deleteSet(setId: Long)
 
     @Query("SELECT * FROM workouts WHERE finishedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
     suspend fun getActiveWorkout(): WorkoutEntity?

@@ -1,0 +1,366 @@
+package com.ramon.gymtracker.ui.settings
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.EditCalendar
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Scale
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.ramon.gymtracker.data.BackupManager
+import com.ramon.gymtracker.data.SettingsRepository
+import com.ramon.gymtracker.data.UserSettings
+import com.ramon.gymtracker.data.db.ExerciseDao
+import com.ramon.gymtracker.data.db.ExerciseEntity
+import com.ramon.gymtracker.data.db.RoutineDao
+import com.ramon.gymtracker.domain.WeightUnit
+import com.ramon.gymtracker.ui.appViewModel
+import com.ramon.gymtracker.ui.components.ConfirmDialog
+import com.ramon.gymtracker.ui.components.EmptyState
+import com.ramon.gymtracker.ui.components.GymCard
+import com.ramon.gymtracker.ui.components.GymTopBar
+import com.ramon.gymtracker.ui.components.IconBadge
+import com.ramon.gymtracker.ui.components.ListRow
+import com.ramon.gymtracker.ui.components.MuscleTag
+import com.ramon.gymtracker.ui.components.ScreenPadding
+import com.ramon.gymtracker.ui.components.SectionTitle
+import com.ramon.gymtracker.ui.theme.Amber
+import com.ramon.gymtracker.ui.theme.Blue
+import com.ramon.gymtracker.ui.theme.Green
+import com.ramon.gymtracker.ui.theme.Purple
+import com.ramon.gymtracker.ui.training.CustomExerciseDialog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+// ---------------- Ajustes ----------------
+
+class SettingsViewModel(
+    private val settingsRepository: SettingsRepository,
+    private val backupManager: BackupManager,
+) : ViewModel() {
+    val settings: StateFlow<UserSettings?> = settingsRepository.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+    fun messageShown() { _message.value = null }
+
+    fun setUnit(unit: WeightUnit) = viewModelScope.launch { settingsRepository.setWeightUnit(unit) }
+    fun setName(name: String) = viewModelScope.launch { settingsRepository.setUserName(name) }
+
+    fun export(uri: Uri) = runBackupTask("Respaldo exportado correctamente") { backupManager.export(uri) }
+    fun import(uri: Uri) = runBackupTask("Datos restaurados correctamente") { backupManager.import(uri) }
+
+    private fun runBackupTask(successMessage: String, task: suspend () -> Unit) {
+        viewModelScope.launch {
+            _busy.value = true
+            _message.value = runCatching { task() }.fold(
+                onSuccess = { successMessage },
+                onFailure = { "Error: ${it.message ?: "no se pudo completar la operación"}" },
+            )
+            _busy.value = false
+        }
+    }
+}
+
+@Composable
+fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Unit) {
+    val viewModel = appViewModel { c, _ -> SettingsViewModel(c.settingsRepository, c.backupManager) }
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showNameDialog by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    var pendingImport by remember { mutableStateOf<Uri?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        uri?.let(viewModel::export)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        pendingImport = uri
+    }
+
+    LaunchedEffect(message) {
+        message?.let { snackbarHostState.showSnackbar(it); viewModel.messageShown() }
+    }
+
+    Scaffold(topBar = { GymTopBar("Ajustes") }, snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+        val s = settings ?: return@Scaffold
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = ScreenPadding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { SectionTitle("Preferencias") }
+            item {
+                GymCard {
+                    ListRowCompact(Icons.Rounded.Badge, Purple, "Nombre", s.userName?.ifBlank { null } ?: "Sin nombre") { showNameDialog = true }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(12.dp))
+                    Text("Unidad de peso", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(8.dp))
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        WeightUnit.entries.forEachIndexed { index, unit ->
+                            SegmentedButton(
+                                selected = s.weightUnit == unit,
+                                onClick = { viewModel.setUnit(unit) },
+                                shape = SegmentedButtonDefaults.itemShape(index, WeightUnit.entries.size),
+                                icon = {},
+                            ) { Text(if (unit == WeightUnit.KG) "Kilogramos (kg)" else "Libras (lb)") }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Tus registros se guardan con precisión y solo cambia cómo se muestran.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            item { SectionTitle("Entrenamiento") }
+            item {
+                GymCard {
+                    ListRowCompact(Icons.Rounded.EditCalendar, Green, "Editar rutina semanal", "Grupos musculares por día", onClick = onEditRoutine)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ListRowCompact(Icons.Rounded.FitnessCenter, Green, "Ejercicios personalizados", "Crear, editar o eliminar", onClick = onManageCustomExercises)
+                }
+            }
+            item { SectionTitle("Respaldo") }
+            item {
+                GymCard {
+                    ListRowCompact(Icons.Rounded.CloudUpload, Blue, "Exportar respaldo", "Guarda un archivo .zip con todos tus datos y fotos") {
+                        exportLauncher.launch("gymtracker-respaldo-${LocalDate.now()}.zip")
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ListRowCompact(Icons.Rounded.CloudDownload, Blue, "Importar respaldo", "Restaura tus datos desde un archivo .zip") {
+                        importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
+                    }
+                    if (busy) {
+                        Spacer(Modifier.height(8.dp))
+                        CircularProgressIndicator(Modifier.padding(8.dp))
+                    }
+                }
+            }
+            item { SectionTitle("Información") }
+            item {
+                GymCard {
+                    ListRowCompact(Icons.Rounded.Info, Amber, "Acerca de Gym Tracker", "Versión ${appVersion()}") { showAbout = true }
+                }
+            }
+        }
+    }
+
+    if (showNameDialog) {
+        NameEditDialog(initial = settings?.userName.orEmpty(), onDismiss = { showNameDialog = false }, onSave = viewModel::setName)
+    }
+    pendingImport?.let { uri ->
+        ConfirmDialog(
+            title = "Importar respaldo",
+            message = "Se reemplazarán TODOS los datos actuales (rutina, historial, progreso y fotos) por los del respaldo. ¿Continuar?",
+            confirmText = "Importar",
+            destructive = true,
+            onConfirm = { viewModel.import(uri) },
+            onDismiss = { pendingImport = null },
+        )
+    }
+    if (showAbout) {
+        AlertDialog(
+            onDismissRequest = { showAbout = false },
+            title = { Text("Gym Tracker") },
+            text = {
+                Text(
+                    "Versión ${appVersion()}\n\nRegistra tu rutina, entrenamientos, progreso corporal y fotos. " +
+                        "Funciona sin internet: todos tus datos se guardan únicamente en este dispositivo.\n\n" +
+                        "Esta app no ofrece recomendaciones médicas."
+                )
+            },
+            confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Cerrar") } },
+        )
+    }
+}
+
+@Composable
+private fun appVersion(): String {
+    val context = LocalContext.current
+    return remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0" }
+}
+
+@Composable
+private fun ListRowCompact(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: androidx.compose.ui.graphics.Color,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Column(Modifier.padding(vertical = 2.dp)) {
+        ListRow(
+            title = title,
+            subtitle = subtitle,
+            leading = { IconBadge(icon, accent) },
+            trailing = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            onClick = onClick,
+        )
+    }
+}
+
+@Composable
+private fun NameEditDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tu nombre") },
+        text = { OutlinedTextField(value = name, onValueChange = { name = it.take(30) }, singleLine = true, label = { Text("Nombre") }) },
+        confirmButton = { TextButton(onClick = { onSave(name); onDismiss() }) { Text("Guardar") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
+}
+
+// ---------------- Ejercicios personalizados ----------------
+
+class CustomExercisesViewModel(private val exerciseDao: ExerciseDao, private val routineDao: RoutineDao) : ViewModel() {
+    val exercises: StateFlow<List<ExerciseEntity>?> = exerciseDao.observeCustom()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun create(name: String, type: com.ramon.gymtracker.data.model.ExerciseType, group: com.ramon.gymtracker.data.model.MuscleGroup) =
+        viewModelScope.launch { exerciseDao.insert(ExerciseEntity(name = name, muscleGroup = group, type = type, isCustom = true)) }
+
+    /** Si cambia de grupo muscular, se quita de la rutina para no quedar en un grupo que no le corresponde. */
+    fun update(original: ExerciseEntity, updated: ExerciseEntity) = viewModelScope.launch {
+        exerciseDao.update(updated)
+        if (original.muscleGroup != updated.muscleGroup) routineDao.removeExerciseFromRoutine(updated.id)
+    }
+
+    /** Archiva: desaparece de la biblioteca y la rutina, pero el historial lo conserva. */
+    fun archive(exercise: ExerciseEntity) = viewModelScope.launch { exerciseDao.update(exercise.copy(isArchived = true)) }
+}
+
+@Composable
+fun CustomExercisesScreen(onBack: () -> Unit) {
+    val viewModel = appViewModel { c, _ -> CustomExercisesViewModel(c.database.exerciseDao(), c.database.routineDao()) }
+    val exercises by viewModel.exercises.collectAsStateWithLifecycle()
+    var showCreate by rememberSaveable { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<ExerciseEntity?>(null) }
+    var deleting by remember { mutableStateOf<ExerciseEntity?>(null) }
+
+    Scaffold(
+        topBar = { GymTopBar("Ejercicios personalizados", onBack = onBack) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { showCreate = true },
+                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                text = { Text("Nuevo") },
+            )
+        },
+    ) { padding ->
+        val list = exercises ?: return@Scaffold
+        LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            if (list.isEmpty()) {
+                item {
+                    EmptyState(
+                        icon = Icons.Rounded.FitnessCenter,
+                        title = "Sin ejercicios personalizados",
+                        message = "Crea ejercicios que no estén en la biblioteca, indicando su nombre y grupo muscular.",
+                    )
+                }
+            }
+            items(list, key = { it.id }) { exercise ->
+                ListRow(
+                    title = exercise.name,
+                    subtitle = if (exercise.type == com.ramon.gymtracker.data.model.ExerciseType.TIME) "Por tiempo" else "Peso y repeticiones",
+                    leading = { MuscleTag(exercise.muscleGroup) },
+                    trailing = {
+                        IconButton(onClick = { deleting = exercise }) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    },
+                    onClick = { editing = exercise },
+                )
+            }
+            item { Spacer(Modifier.height(96.dp)) }
+        }
+    }
+
+    if (showCreate) {
+        CustomExerciseDialog(
+            title = "Nuevo ejercicio",
+            groupSelectable = true,
+            onDismiss = { showCreate = false },
+            onConfirm = { name, type, group -> viewModel.create(name, type, group ?: com.ramon.gymtracker.data.model.MuscleGroup.PECHO) },
+        )
+    }
+    editing?.let { exercise ->
+        CustomExerciseDialog(
+            title = "Editar ejercicio",
+            groupSelectable = true,
+            initialName = exercise.name,
+            initialType = exercise.type,
+            initialGroup = exercise.muscleGroup,
+            onDismiss = { editing = null },
+            onConfirm = { name, type, group -> viewModel.update(exercise, exercise.copy(name = name, type = type, muscleGroup = group ?: exercise.muscleGroup)) },
+        )
+    }
+    deleting?.let { exercise ->
+        ConfirmDialog(
+            title = "Eliminar ejercicio",
+            message = "\"${exercise.name}\" se quitará de la biblioteca y de tu rutina. Tus entrenamientos anteriores lo conservan.",
+            confirmText = "Eliminar",
+            destructive = true,
+            onConfirm = { viewModel.archive(exercise) },
+            onDismiss = { deleting = null },
+        )
+    }
+}

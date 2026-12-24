@@ -1,0 +1,95 @@
+package com.ramon.gymtracker.ui.theme
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ramon.gymtracker.data.model.BodyRegion
+import com.ramon.gymtracker.data.model.MuscleGroup
+
+// Paleta
+val Background = Color(0xFF0B0B0D)
+val Surface = Color(0xFF17171B)
+val SurfaceHigh = Color(0xFF222228)
+val SurfaceHighest = Color(0xFF2C2C34)
+val TextPrimary = Color(0xFFFFFFFF)
+val TextSecondary = Color(0xFFA0A0A8)
+val Purple = Color(0xFFA78BFA)
+val Green = Color(0xFF4ADE80)
+val Blue = Color(0xFF60A5FA)
+val Amber = Color(0xFFFBBF24)
+val Red = Color(0xFFF87171)
+
+private val GymColorScheme = darkColorScheme(
+    primary = Purple,
+    onPrimary = Color(0xFF1A1033),
+    primaryContainer = Color(0xFF3B2F63),
+    onPrimaryContainer = Color(0xFFE6DEFF),
+    secondary = Green,
+    onSecondary = Color(0xFF05250F),
+    secondaryContainer = Color(0xFF1C4A2B),
+    onSecondaryContainer = Color(0xFFC8F7D6),
+    tertiary = Blue,
+    onTertiary = Color(0xFF071B33),
+    tertiaryContainer = Color(0xFF1D3A5F),
+    onTertiaryContainer = Color(0xFFD6E7FF),
+    background = Background,
+    onBackground = TextPrimary,
+    surface = Background,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceHigh,
+    onSurfaceVariant = TextSecondary,
+    surfaceContainerLowest = Background,
+    surfaceContainerLow = Surface,
+    surfaceContainer = Surface,
+    surfaceContainerHigh = SurfaceHigh,
+    surfaceContainerHighest = SurfaceHighest,
+    outline = Color(0xFF3A3A44),
+    outlineVariant = Color(0xFF2A2A32),
+    error = Red,
+    onError = Color(0xFF3B0A0A),
+)
+
+private val GymTypography = Typography().run {
+    copy(
+        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.Bold),
+        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold),
+        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
+/** Estilo para números grandes de estadísticas. */
+val StatNumberStyle = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
+
+private val GymShapes = Shapes(
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+)
+
+fun MuscleGroup.color(): Color = when (region) {
+    BodyRegion.UPPER -> Purple
+    BodyRegion.LOWER -> Green
+    BodyRegion.CORE -> Blue
+    BodyRegion.CARDIO -> Amber
+}
+
+@Composable
+fun GymTrackerTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = GymColorScheme,
+        typography = GymTypography,
+        shapes = GymShapes,
+        content = content,
+    )
+}

@@ -70,8 +70,10 @@ class WorkoutRepository(private val db: GymDatabase) {
         )
     }
 
-    suspend fun updateSet(set: WorkoutSetEntity) = workoutDao.updateSet(set)
-    suspend fun deleteSet(set: WorkoutSetEntity) = workoutDao.deleteSet(set)
+    suspend fun updateSetWeight(setId: Long, weightKg: Double) = workoutDao.updateSetWeight(setId, weightKg)
+    suspend fun updateSetReps(setId: Long, reps: Int) = workoutDao.updateSetReps(setId, reps)
+    suspend fun updateSetCompleted(setId: Long, completed: Boolean) = workoutDao.updateSetCompleted(setId, completed)
+    suspend fun deleteSet(setId: Long) = workoutDao.deleteSet(setId)
     suspend fun removeExercise(workoutExerciseId: Long) = workoutDao.deleteExercise(workoutExerciseId)
     suspend fun discardWorkout(workoutId: Long) = workoutDao.deleteWorkout(workoutId)
     suspend fun deleteFinishedWorkout(workoutId: Long) = workoutDao.deleteWorkout(workoutId)

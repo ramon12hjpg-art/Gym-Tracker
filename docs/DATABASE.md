@@ -115,6 +115,19 @@ una foto se borra la fila y luego el archivo.
 `BackupManager` exporta un ZIP con `data.json` (todas las tablas + nombre y unidad,
 `formatVersion = 1`) y `photos/`. Las entidades son `@Serializable` y se usan tal cual en el JSON.
 
+Importar sigue este orden seguro:
+1. Extraer todo a `filesDir/photos_restore`. Si falla, no se tocó nada.
+2. Reemplazar las tablas en una transacción.
+3. Intercambiar carpetas con `PhotoStorage.replaceAllWith`: `photos` → `photos_previous`, luego
+   `photos_restore` → `photos`, y al final se borra la anterior. Si el intercambio falla, se regresan
+   las fotos anteriores.
+
+**Respaldo automático de Android** (`res/xml/data_extraction_rules.xml`):
+- La nube incluye la base de datos y `files/datastore/` (ajustes), pero no las fotos, por el límite de
+  25 MB.
+- La transferencia entre dispositivos incluye todo.
+- Si creas archivos nuevos en `filesDir` que deban respaldarse, agrégalos a esas reglas.
+
 **Si cambias una entidad, piensa también en el respaldo:**
 - Columna nueva → dale valor por defecto en la data class, para que los respaldos viejos (sin ese
   campo) se sigan importando (`ignoreUnknownKeys = true` cubre el caso inverso).

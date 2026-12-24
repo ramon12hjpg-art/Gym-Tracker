@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Llave de firma de la app (NO subir a git; guardar copia de respaldo fuera de la PC)
+/keystore/

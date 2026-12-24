@@ -16,7 +16,7 @@ import kotlin.math.max
  */
 class PhotoStorage(private val context: Context) {
 
-    val photosDir: File get() = File(context.filesDir, "photos").apply { mkdirs() }
+    val photosDir: File get() = File(context.filesDir, PHOTOS_DIR).apply { mkdirs() }
 
     fun fileFor(fileName: String): File = File(photosDir, fileName)
 
@@ -41,7 +41,29 @@ class PhotoStorage(private val context: Context) {
         fileFor(fileName).delete()
     }
 
+    /** Carpeta temporal, en el mismo almacenamiento que photos/, para preparar una restauración. */
+    fun newStagingDir(): File = File(context.filesDir, STAGING_DIR).apply { deleteRecursively(); mkdirs() }
+
+    /**
+     * Reemplaza todas las fotos por las de [stagingDir] (que debe venir de [newStagingDir]).
+     * Usa renombres dentro del mismo almacenamiento: las fotos actuales solo se borran cuando las
+     * nuevas ya están en su lugar, y si algo falla se regresan las anteriores.
+     */
+    fun replaceAllWith(stagingDir: File) {
+        val current = File(context.filesDir, PHOTOS_DIR)
+        val previous = File(context.filesDir, PREVIOUS_DIR).apply { deleteRecursively() }
+        if (current.exists() && !current.renameTo(previous)) error("No se pudieron reemplazar las fotos")
+        if (!stagingDir.renameTo(current)) {
+            previous.renameTo(current)
+            error("No se pudieron reemplazar las fotos")
+        }
+        previous.deleteRecursively()
+    }
+
     private companion object {
+        const val PHOTOS_DIR = "photos"
+        const val STAGING_DIR = "photos_restore"
+        const val PREVIOUS_DIR = "photos_previous"
         const val MAX_DIMENSION = 2048
         const val JPEG_QUALITY = 88
     }

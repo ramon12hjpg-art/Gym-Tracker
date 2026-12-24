@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.0 (versionCode 1). Actualiza este archivo cada vez que se agregue o cambie una
+Estado de la versión 1.0.1 (versionCode 2). Actualiza este archivo cada vez que se agregue o cambie una
 funcionalidad.
 
 ## General
@@ -82,5 +82,9 @@ funcionalidad.
   Cambiar el grupo lo quita de la rutina.
 - **Respaldo**:
   - Exportar a un archivo .zip con todos los datos y fotos.
-  - Importar un .zip, que reemplaza todos los datos actuales (pide confirmación).
+  - Importar un .zip, que reemplaza todos los datos actuales (pide confirmación). Si falla, las
+    fotos actuales se conservan.
+- **Respaldo automático de Android**:
+  - En la nube de Google se guardan la base de datos y los ajustes, sin fotos.
+  - Al pasar a un teléfono nuevo con la transferencia de Android se copia todo.
 - Acerca de Gym Tracker. Aclara que la app no ofrece recomendaciones médicas.

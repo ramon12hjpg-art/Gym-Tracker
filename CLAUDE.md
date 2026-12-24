@@ -58,6 +58,26 @@ Instalar en el teléfono del usuario: MIUI bloquea la instalación por USB, así
 instala desde la app Archivos. Instalar encima de la versión anterior conserva los datos **siempre
 que esté firmada con la misma llave** (por ahora, siempre la llave debug).
 
+**Pruebas instrumentadas con el teléfono conectado:** `connectedDebugAndroidTest` corre en *todos*
+los dispositivos conectados. Si el teléfono está conectado, ejecútalas a mano solo en el emulador:
+
+```bash
+adb -s emulator-5554 install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s emulator-5554 shell am instrument -w com.ramon.gymtracker.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+## Llave de firma
+
+- La app se firma con `keystore/gymtracker.keystore` (configurada en `app/build.gradle.kts`, tanto
+  debug como release). Es una copia de la llave debug con la que se instaló la versión 1.0, válida
+  hasta 2056. Huella SHA-256: `00:9D:21:9C:…:5C:6A:66`.
+- El archivo **no está en git** (`/keystore/` en `.gitignore`). El usuario debe guardar una copia
+  fuera de la PC. Si se pierde, la app no se podrá actualizar sin desinstalarla, y desinstalar borra
+  los datos.
+- **Nunca cambies la llave** ni la configuración de firma sin autorización. Antes de cualquier cambio
+  de llave, el usuario debe exportar un respaldo ZIP.
+- Sube `versionCode` y `versionName` cada vez que generes un APK para el teléfono.
+
 ## Convenciones
 
 - Paquete `com.ramon.gymtracker`. Capas: `data/` (Room, repositorios, archivos), `domain/` (lógica

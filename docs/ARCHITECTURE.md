@@ -20,7 +20,8 @@ Compose y datos locales en Room. No usa red.
 | Pruebas | JUnit 4, AndroidX Test, room-testing | — |
 
 Todas las versiones están en `gradle/libs.versions.toml`. El release tiene R8 activado
-(`optimization { enable = true }`) y aún **no tiene firma configurada**.
+(`optimization { enable = true }`). Debug y release se firman con `keystore/gymtracker.keystore`
+(fuera de git; ver "Llave de firma" en `CLAUDE.md`).
 
 ## Capas
 
@@ -126,6 +127,8 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 - `app/src/test/.../domain/DomainLogicTest.kt`: 18 pruebas de rachas, récords, objetivos y unidades.
 - `app/src/androidTest/.../data/DatabaseTest.kt`: 2 pruebas de Room con base en memoria (finalizar
   entrenamiento, prellenado de series).
+- `app/src/androidTest/.../data/BackupManagerTest.kt`: 2 pruebas del respaldo (exportar e importar
+  conserva datos y fotos; un archivo inválido no borra nada).
 
 ## Notas de mantenimiento
 

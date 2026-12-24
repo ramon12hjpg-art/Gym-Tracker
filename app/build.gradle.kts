@@ -16,14 +16,34 @@ android {
         applicationId = "com.ramon.gymtracker"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Llave de firma fija de la app. Es la misma con la que se instaló la versión 1.0 en el teléfono:
+    // Android solo permite actualizar la app (sin perder datos) si se firma con la misma llave.
+    // El archivo NO está en git; ver "Llave de firma" en CLAUDE.md. Si no existe (otra PC),
+    // se usa la llave debug por defecto de esa PC.
+    val appKeystore = rootProject.file("keystore/gymtracker.keystore")
+    signingConfigs {
+        if (appKeystore.exists()) {
+            create("gymtracker") {
+                storeFile = appKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfigs.findByName("gymtracker")?.let { signingConfig = it }
+        }
         release {
+            signingConfigs.findByName("gymtracker")?.let { signingConfig = it }
             optimization {
                 enable = true
             }

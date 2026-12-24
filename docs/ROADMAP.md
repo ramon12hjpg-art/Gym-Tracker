@@ -9,22 +9,16 @@ Ordenados por prioridad. Los primeros afectan directamente la seguridad de los d
 
 ### Alta: protección de datos
 
-1. **No hay firma de release configurada.** La app se instala con la llave *debug* de esta computadora.
-   Android solo permite actualizar una app firmada con la misma llave, así que:
-   - Si se formatea la PC o se pierde `~/.android/debug.keystore`, no se podrá actualizar la app
-     sin desinstalarla, y **desinstalar borra todos los datos**.
-   - Propuesta: crear una llave propia de release, guardarla fuera del repositorio con un respaldo, y
-     antes de cambiar de llave exportar un respaldo ZIP desde la app.
-2. **El respaldo automático de Android usa la plantilla por defecto** (`allowBackup="true"`, reglas
-   en `res/xml` sin configurar).
-   - Google Drive guarda máximo 25 MB por app. Cuando las fotos superen ese tamaño, el respaldo en la
-     nube **dejará de hacerse por completo**.
-   - Propuesta: definir reglas que incluyan la base de datos y los ajustes y excluyan `photos/`, cuyo
-     respaldo seguiría siendo el ZIP manual.
-3. **Importar un respaldo borra las fotos actuales antes de copiar las nuevas** (`BackupManager.import`).
-   Si la copia falla a la mitad (por ejemplo, poco espacio), se pierden fotos.
-   - Propuesta: guardar un respaldo automático antes de importar, o copiar primero a una carpeta
-     temporal y solo después reemplazar.
+Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
+
+1. ~~Firma ligada a la llave debug de la PC.~~ Ahora se usa `keystore/gymtracker.keystore`.
+   **Pendiente del usuario:** guardar una copia de ese archivo fuera de la PC (Drive, USB).
+2. ~~Respaldo automático con plantilla por defecto.~~ Ahora la nube guarda la base de datos y los
+   ajustes, sin fotos.
+   - Efecto secundario conocido: si Android restaura la app desde la nube, las fotos aparecen en la
+     lista pero sin imagen hasta que se importe el ZIP.
+   - Posible mejora: ocultar o marcar las fotos cuyo archivo no exista.
+3. ~~Importar borraba las fotos antes de copiar las nuevas.~~ Ahora se intercambian al final.
 4. **Aún no hay pruebas de migración.** Antes del primer cambio de esquema (v1 → v2), agregar una
    prueba con `MigrationTestHelper` (ver `DATABASE.md`).
 
@@ -34,8 +28,8 @@ Ordenados por prioridad. Los primeros afectan directamente la seguridad de los d
    (`WorkoutDao.observeCompletedSets`) y se recalculan con cada cambio. Con pocos años de datos no hay
    problema; si se vuelve lento, calcular los máximos con SQL (`GROUP BY exerciseId`) o guardarlos en
    caché.
-6. **`versionCode` sigue en 1.** Subirlo en cada APK que se instale en el teléfono, para identificar
-   versiones y registrar los cambios en `CHANGELOG.md`.
+6. ~~`versionCode` seguía en 1.~~ Ya está en 2 (1.0.1). La regla de subirlo con cada APK está en
+   `CLAUDE.md`.
 
 ### Baja: organización
 

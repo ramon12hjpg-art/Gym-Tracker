@@ -83,9 +83,13 @@ class BackupManager(
         }
     }
 
-    /** Reemplaza todos los datos actuales con los del respaldo. */
+    /**
+     * Reemplaza todos los datos actuales con los del respaldo.
+     * Orden seguro: primero se extrae todo (si falla, no se tocó nada), luego se reemplaza la base en
+     * una transacción y al final se intercambian las fotos sin borrar las actuales antes de tiempo.
+     */
     suspend fun import(source: Uri): Unit = withContext(Dispatchers.IO) {
-        val tempDir = File(context.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
+        val tempDir = photoStorage.newStagingDir()
         try {
             var data: BackupData? = null
             val input = context.contentResolver.openInputStream(source) ?: error("No se pudo abrir el archivo")
@@ -118,8 +122,7 @@ class BackupManager(
                 dao.insertGoals(backup.goals)
                 dao.insertPhotos(backup.photos)
             }
-            photoStorage.photosDir.listFiles()?.forEach { it.delete() }
-            tempDir.listFiles()?.forEach { it.copyTo(photoStorage.fileFor(it.name), overwrite = true) }
+            photoStorage.replaceAllWith(tempDir)
             backup.userName?.let { settings.setUserName(it) }
             settings.setWeightUnit(backup.weightUnit)
         } finally {

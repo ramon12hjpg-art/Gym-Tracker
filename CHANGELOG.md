@@ -6,6 +6,28 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.0.1] — 2026-12-24
+
+Protección de los datos del usuario. Sin cambios visibles en la app ni en la base de datos (sigue en
+la versión 1).
+
+### Cambiado
+- **Firma fija**: la app se firma con `keystore/gymtracker.keystore`, la misma llave de la 1.0, así
+  que se actualiza encima sin perder datos. La llave ya no depende de la carpeta `.android` de la PC.
+- **Respaldo automático de Android**: la nube (límite de 25 MB) ahora incluye solo la base de datos
+  y los ajustes, sin fotos, para que el respaldo no se detenga cuando las fotos crezcan. La
+  transferencia entre teléfonos sigue copiando todo.
+- **Importar respaldo más seguro**:
+  - Las fotos del respaldo se preparan en una carpeta aparte y las actuales se reemplazan solo al
+    final, con renombres.
+  - Si algo falla, se conservan las fotos anteriores.
+  - Antes se borraban todas las fotos antes de copiar las nuevas.
+- versionCode 2, versionName 1.0.1.
+
+### Agregado
+- Prueba instrumentada `BackupManagerTest`: exportar e importar conserva datos y fotos, y un archivo
+  inválido no borra nada.
+
 ### Documentación
 - Se agregaron `CLAUDE.md` (reglas de trabajo), `docs/ARCHITECTURE.md`, `docs/FEATURES.md`,
   `docs/DATABASE.md`, `docs/ROADMAP.md` y este `CHANGELOG.md`.

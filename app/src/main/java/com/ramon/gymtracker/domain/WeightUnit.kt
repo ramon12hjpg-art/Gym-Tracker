@@ -35,6 +35,9 @@ fun formatSeconds(totalSeconds: Int): String {
     return if (m > 0) "%d:%02d".format(m, s) else "$s s"
 }
 
+/** "1 serie", "3 series" */
+fun countLabel(count: Int, singular: String, plural: String): String = "$count ${if (count == 1) singular else plural}"
+
 fun formatDuration(millis: Long): String {
     val totalMinutes = millis / 60_000
     val h = totalMinutes / 60

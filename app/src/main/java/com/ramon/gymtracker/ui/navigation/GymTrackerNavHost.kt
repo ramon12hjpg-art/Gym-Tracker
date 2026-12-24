@@ -60,6 +60,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                             colors = NavigationBarItemDefaults.colors(
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
                             ),
                         )
                     }

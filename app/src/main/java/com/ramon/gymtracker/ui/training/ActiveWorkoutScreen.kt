@@ -59,6 +59,7 @@ import com.ramon.gymtracker.data.db.WorkoutSetEntity
 import com.ramon.gymtracker.data.model.ExerciseType
 import com.ramon.gymtracker.domain.NewRecord
 import com.ramon.gymtracker.domain.WeightUnit
+import com.ramon.gymtracker.domain.countLabel
 import com.ramon.gymtracker.domain.formatSeconds
 import com.ramon.gymtracker.domain.parseDecimal
 import com.ramon.gymtracker.ui.appViewModel
@@ -160,7 +161,7 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onFinished: (Long) -> Unit) {
             message = if (completed == 0) {
                 "No has marcado ninguna serie como hecha, así que el entrenamiento se descartará."
             } else {
-                "Se guardarán $completed series marcadas. Las series sin marcar no se guardarán."
+                "Se guardarán ${countLabel(completed, "serie marcada", "series marcadas")}. Las series sin marcar no se guardarán."
             },
             confirmText = if (completed == 0) "Descartar" else "Finalizar",
             destructive = completed == 0,

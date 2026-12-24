@@ -45,6 +45,7 @@ import com.ramon.gymtracker.data.model.ExerciseType
 import com.ramon.gymtracker.domain.ExerciseRecord
 import com.ramon.gymtracker.domain.PersonalRecords
 import com.ramon.gymtracker.domain.WeightUnit
+import com.ramon.gymtracker.domain.countLabel
 import com.ramon.gymtracker.domain.dayName
 import com.ramon.gymtracker.domain.formatDuration
 import com.ramon.gymtracker.domain.formatLong
@@ -115,7 +116,7 @@ private fun WorkoutSummaryCard(summary: WorkoutSummary, onClick: () -> Unit) {
                 Text(date.formatShort(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
-                "${summary.exerciseCount} ejercicios\n${formatDuration(summary.finishedAt - summary.startedAt)}",
+                "${countLabel(summary.exerciseCount, "ejercicio", "ejercicios")}\n${formatDuration(summary.finishedAt - summary.startedAt)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.End,
@@ -181,7 +182,7 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
                 val totalSets = detail.exercises.sumOf { it.sets.size }
                 val duration = w.finishedAt?.let { " · ${formatDuration(it - w.startedAt)}" }.orEmpty()
                 Text(
-                    "${detail.exercises.size} ejercicios · $totalSets series$duration",
+                    "${countLabel(detail.exercises.size, "ejercicio", "ejercicios")} · ${countLabel(totalSets, "serie", "series")}$duration",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

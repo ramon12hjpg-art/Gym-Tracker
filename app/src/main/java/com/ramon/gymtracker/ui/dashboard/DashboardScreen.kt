@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ramon.gymtracker.domain.countLabel
 import com.ramon.gymtracker.domain.dayInitial
 import com.ramon.gymtracker.domain.dayName
 import com.ramon.gymtracker.domain.formatLong
@@ -177,7 +178,7 @@ fun DashboardScreen(
                         MuscleTags(last.groups)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "${last.exerciseCount} ejercicios · ${last.setCount} series",
+                            "${countLabel(last.exerciseCount, "ejercicio", "ejercicios")} · ${countLabel(last.setCount, "serie", "series")}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

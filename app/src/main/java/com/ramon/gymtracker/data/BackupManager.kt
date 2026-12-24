@@ -1,0 +1,139 @@
+package com.ramon.gymtracker.data
+
+import android.content.Context
+import android.net.Uri
+import androidx.room.withTransaction
+import com.ramon.gymtracker.data.db.BodyEntryEntity
+import com.ramon.gymtracker.data.db.ExerciseEntity
+import com.ramon.gymtracker.data.db.GoalEntity
+import com.ramon.gymtracker.data.db.GymDatabase
+import com.ramon.gymtracker.data.db.PhotoEntity
+import com.ramon.gymtracker.data.db.RoutineDayMuscleEntity
+import com.ramon.gymtracker.data.db.RoutineExerciseEntity
+import com.ramon.gymtracker.data.db.WorkoutEntity
+import com.ramon.gymtracker.data.db.WorkoutExerciseEntity
+import com.ramon.gymtracker.data.db.WorkoutSetEntity
+import com.ramon.gymtracker.domain.WeightUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+@Serializable
+data class BackupData(
+    val formatVersion: Int,
+    val createdAt: Long,
+    val userName: String? = null,
+    val weightUnit: WeightUnit = WeightUnit.KG,
+    val exercises: List<ExerciseEntity>,
+    val routineDayMuscles: List<RoutineDayMuscleEntity>,
+    val routineExercises: List<RoutineExerciseEntity>,
+    val workouts: List<WorkoutEntity>,
+    val workoutExercises: List<WorkoutExerciseEntity>,
+    val workoutSets: List<WorkoutSetEntity>,
+    val bodyEntries: List<BodyEntryEntity>,
+    val goals: List<GoalEntity>,
+    val photos: List<PhotoEntity>,
+)
+
+/** Respaldo en un ZIP con data.json y la carpeta photos/. */
+class BackupManager(
+    private val context: Context,
+    private val db: GymDatabase,
+    private val settings: SettingsRepository,
+    private val photoStorage: PhotoStorage,
+) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val dao = db.backupDao()
+
+    suspend fun export(destination: Uri): Unit = withContext(Dispatchers.IO) {
+        val userSettings = settings.current()
+        val data = BackupData(
+            formatVersion = FORMAT_VERSION,
+            createdAt = System.currentTimeMillis(),
+            userName = userSettings.userName,
+            weightUnit = userSettings.weightUnit,
+            exercises = dao.exercises(),
+            routineDayMuscles = dao.routineDayMuscles(),
+            routineExercises = dao.routineExercises(),
+            workouts = dao.workouts(),
+            workoutExercises = dao.workoutExercises(),
+            workoutSets = dao.workoutSets(),
+            bodyEntries = dao.bodyEntries(),
+            goals = dao.goals(),
+            photos = dao.photos(),
+        )
+        val output = context.contentResolver.openOutputStream(destination) ?: error("No se pudo abrir el archivo")
+        ZipOutputStream(output.buffered()).use { zip ->
+            zip.putNextEntry(ZipEntry(DATA_ENTRY))
+            zip.write(json.encodeToString(BackupData.serializer(), data).toByteArray())
+            zip.closeEntry()
+            data.photos.forEach { photo ->
+                val file = photoStorage.fileFor(photo.fileName)
+                if (file.exists()) {
+                    zip.putNextEntry(ZipEntry(PHOTOS_PREFIX + photo.fileName))
+                    file.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
+        }
+    }
+
+    /** Reemplaza todos los datos actuales con los del respaldo. */
+    suspend fun import(source: Uri): Unit = withContext(Dispatchers.IO) {
+        val tempDir = File(context.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
+        try {
+            var data: BackupData? = null
+            val input = context.contentResolver.openInputStream(source) ?: error("No se pudo abrir el archivo")
+            ZipInputStream(input.buffered()).use { zip ->
+                generateSequence { zip.nextEntry }.forEach { entry ->
+                    when {
+                        entry.name == DATA_ENTRY ->
+                            data = json.decodeFromString(BackupData.serializer(), zip.readBytes().decodeToString())
+                        entry.name.startsWith(PHOTOS_PREFIX) && !entry.isDirectory -> {
+                            // Evita rutas maliciosas: solo se usa el nombre del archivo.
+                            val name = File(entry.name).name
+                            File(tempDir, name).outputStream().use { zip.copyTo(it) }
+                        }
+                    }
+                }
+            }
+            val backup = data ?: error("El archivo no es un respaldo de Gym Tracker")
+            require(backup.formatVersion <= FORMAT_VERSION) { "El respaldo es de una versión más nueva de la app" }
+
+            db.withTransaction {
+                val sql = db.openHelper.writableDatabase
+                TABLES_CHILD_FIRST.forEach { sql.execSQL("DELETE FROM $it") }
+                dao.insertExercises(backup.exercises)
+                dao.insertRoutineDayMuscles(backup.routineDayMuscles)
+                dao.insertRoutineExercises(backup.routineExercises)
+                dao.insertWorkouts(backup.workouts)
+                dao.insertWorkoutExercises(backup.workoutExercises)
+                dao.insertWorkoutSets(backup.workoutSets)
+                dao.insertBodyEntries(backup.bodyEntries)
+                dao.insertGoals(backup.goals)
+                dao.insertPhotos(backup.photos)
+            }
+            photoStorage.photosDir.listFiles()?.forEach { it.delete() }
+            tempDir.listFiles()?.forEach { it.copyTo(photoStorage.fileFor(it.name), overwrite = true) }
+            backup.userName?.let { settings.setUserName(it) }
+            settings.setWeightUnit(backup.weightUnit)
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    private companion object {
+        const val FORMAT_VERSION = 1
+        const val DATA_ENTRY = "data.json"
+        const val PHOTOS_PREFIX = "photos/"
+        val TABLES_CHILD_FIRST = listOf(
+            "workout_sets", "workout_exercises", "workouts", "routine_exercises",
+            "routine_day_muscles", "goals", "body_entries", "photos", "exercises",
+        )
+    }
+}

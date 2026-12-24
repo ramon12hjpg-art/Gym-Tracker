@@ -1,0 +1,42 @@
+package com.ramon.gymtracker
+
+import android.app.Application
+import android.content.Context
+import com.ramon.gymtracker.data.BackupManager
+import com.ramon.gymtracker.data.PhotoStorage
+import com.ramon.gymtracker.data.SettingsRepository
+import com.ramon.gymtracker.data.WorkoutRepository
+import com.ramon.gymtracker.data.db.GymDatabase
+import com.ramon.gymtracker.data.model.ExerciseLibrary
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/** Contenedor manual de dependencias: una sola instancia de cada cosa para toda la app. */
+class AppContainer(context: Context) {
+    val database: GymDatabase = GymDatabase.create(context)
+    val settingsRepository = SettingsRepository(context)
+    val workoutRepository = WorkoutRepository(database)
+    val photoStorage = PhotoStorage(context)
+    val backupManager = BackupManager(context, database, settingsRepository, photoStorage)
+}
+
+class GymTrackerApp : Application() {
+
+    lateinit var container: AppContainer
+        private set
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        appScope.launch { seedExerciseLibraryIfEmpty() }
+    }
+
+    private suspend fun seedExerciseLibraryIfEmpty() {
+        val dao = container.database.exerciseDao()
+        if (dao.count() == 0) dao.insertAll(ExerciseLibrary.defaultExercises())
+    }
+}

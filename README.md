@@ -69,4 +69,11 @@ app/src/main/java/com/ramon/gymtracker/
 └── ui/        Pantallas Compose: inicio, entrenamiento, historial, progreso y ajustes
 ```
 
-Las decisiones de diseño y las reglas de la app están en [SPEC.md](SPEC.md).
+## Documentación
+
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Funcionalidades](docs/FEATURES.md)
+- [Base de datos](docs/DATABASE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [Especificación original](SPEC.md)

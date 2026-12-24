@@ -1,0 +1,133 @@
+# Arquitectura
+
+Gym Tracker es una app de un solo módulo (`:app`) y una sola Activity, con interfaz 100% Jetpack
+Compose y datos locales en Room. No usa red.
+
+## Tecnologías y dependencias
+
+| Área | Tecnología | Versión |
+|---|---|---|
+| Build | Android Gradle Plugin (Kotlin integrado), Gradle wrapper | AGP 9.3.3, Gradle 9.5.0 |
+| Lenguaje | Kotlin (JVM 17) | 2.3.21 |
+| SDK | compileSdk / targetSdk 37, **minSdk 33 (Android 13)** | — |
+| UI | Compose BOM, Material 3, material-icons-extended | 2026.02.01, 1.7.8 |
+| Navegación | Navigation Compose con rutas tipadas (kotlinx.serialization) | 2.10.2 |
+| Estado | Lifecycle ViewModel + `collectAsStateWithLifecycle` | 2.11.1 |
+| Base de datos | Room (KSP, plugin de Room, esquema exportado) | 2.8.5 / KSP 2.3.16 |
+| Preferencias | DataStore Preferences | 1.2.1 |
+| Serialización | kotlinx-serialization-json (rutas y respaldo) | 1.10.0 |
+| Imágenes | Coil 3 (`coil-compose`) | 3.3.0 |
+| Pruebas | JUnit 4, AndroidX Test, room-testing | — |
+
+Todas las versiones están en `gradle/libs.versions.toml`. El release tiene R8 activado
+(`optimization { enable = true }`) y aún **no tiene firma configurada**.
+
+## Capas
+
+```
+com.ramon.gymtracker
+├── GymTrackerApp.kt      Application + AppContainer (inyección manual de dependencias)
+├── MainActivity.kt       edge-to-edge, GymTrackerTheme { GymTrackerNavHost() }
+├── data/                 Fuente de verdad: Room, DataStore y archivos
+│   ├── db/               Entities.kt, Daos.kt, GymDatabase.kt
+│   ├── model/            MuscleGroup (enum), ExerciseType, ExerciseLibrary (ejercicios iniciales)
+│   ├── WorkoutRepository.kt   Operaciones de varios pasos sobre entrenamientos
+│   ├── SettingsRepository.kt  Nombre y unidad (DataStore)
+│   ├── PhotoStorage.kt        Copia/compresión de fotos en filesDir/photos
+│   ├── BackupManager.kt       Exportar/importar ZIP (data.json + photos/)
+│   └── RoutinePlan.kt         DayPlan y observeWeekPlan() (los 7 días)
+├── domain/               Lógica pura (sin Android), cubierta por pruebas unitarias
+│   ├── WeightUnit.kt          kg/lb, formato y parseo de números, duración
+│   ├── Dates.kt               Formato de fechas es-MX, nombres de días
+│   ├── TrainingStats.kt       Racha, inicio de semana, próximo día de rutina
+│   ├── PersonalRecords.kt     Cálculo y detección de récords (Epley)
+│   └── GoalProgress.kt        Progreso de objetivos
+└── ui/
+    ├── AppViewModelProvider.kt  helper appViewModel { container, handle -> VM }
+    ├── navigation/              Routes.kt, GymTrackerNavHost.kt (barra inferior)
+    ├── theme/                   Theme.kt (paleta, formas, color por grupo muscular)
+    ├── components/              Common.kt (tarjetas, diálogos, campos), Charts.kt (Canvas)
+    ├── dashboard/               Inicio
+    ├── training/                Rutina, días, selector de ejercicios, entrenamiento en curso
+    ├── history/                 Historial, detalle, récords
+    ├── progress/                Cuerpo, objetivos, fotos, visor de foto
+    └── settings/                Ajustes y ejercicios personalizados
+```
+
+### Flujo de datos
+
+```
+Room / DataStore ──Flow──▶ ViewModel (combine + stateIn) ──StateFlow──▶ Composable
+        ▲                                                                  │
+        └──────────── suspend (DAO o repositorio) ◀──── evento del usuario ┘
+```
+
+- La UI **nunca** guarda copias del estado: observa `Flow`s de Room, así que cualquier cambio en la
+  base se refleja solo en todas las pantallas.
+- La mayoría de los ViewModels usan los DAOs directamente. Las operaciones de varios pasos o con
+  reglas (iniciar/finalizar entrenamiento, respaldo, fotos) pasan por `WorkoutRepository`,
+  `BackupManager` y `PhotoStorage`.
+- Las reglas de negocio puras (racha, récords, objetivos, unidades) viven en `domain/` y se prueban sin
+  emulador.
+
+### Inyección de dependencias
+
+`AppContainer` (en `GymTrackerApp.kt`) crea una sola instancia de: `GymDatabase`,
+`SettingsRepository`, `WorkoutRepository`, `PhotoStorage` y `BackupManager`. Las pantallas obtienen su
+ViewModel con:
+
+```kotlin
+val vm = appViewModel { container, savedStateHandle -> DayDetailViewModel(container.database, ...) }
+```
+
+Al arrancar, `GymTrackerApp` siembra la biblioteca de ejercicios si la tabla `exercises` está vacía.
+
+## Navegación
+
+Un único `NavHost` (`GymTrackerNavHost.kt`) con rutas `@Serializable` (`Routes.kt`). La barra inferior
+aparece solo en las 5 secciones principales.
+
+| Sección (barra) | Ruta | Pantallas secundarias |
+|---|---|---|
+| Inicio | `DashboardRoute` | — |
+| Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute` |
+| Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `RecordsRoute` |
+| Progreso | `ProgressRoute` | `PhotoViewerRoute(id)` |
+| Ajustes | `SettingsRoute` | `CustomExercisesRoute` |
+
+Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute` y se quita de la pila.
+
+## Dónde está cada ViewModel
+
+| ViewModel | Archivo |
+|---|---|
+| `DashboardViewModel` | `ui/dashboard/DashboardViewModel.kt` |
+| `TrainingViewModel` | `ui/training/TrainingScreen.kt` |
+| `RoutineEditViewModel` | `ui/training/RoutineEditScreen.kt` |
+| `DayDetailViewModel` | `ui/training/DayDetailScreen.kt` |
+| `ExercisePickerViewModel` | `ui/training/ExercisePickerScreen.kt` |
+| `ActiveWorkoutViewModel` | `ui/training/ActiveWorkoutViewModel.kt` |
+| `HistoryViewModel`, `WorkoutDetailViewModel`, `RecordsViewModel` | `ui/history/HistoryScreens.kt` |
+| `ProgressViewModel` | `ui/progress/ProgressViewModel.kt` |
+| `PhotoViewerViewModel` | `ui/progress/Photos.kt` |
+| `SettingsViewModel`, `CustomExercisesViewModel` | `ui/settings/SettingsScreens.kt` |
+
+## Almacenamiento
+
+| Qué | Dónde |
+|---|---|
+| Datos | Room, archivo `gym_tracker.db` (ver `DATABASE.md`) |
+| Nombre y unidad | DataStore `settings` (`user_name`, `weight_unit`) |
+| Fotos | `filesDir/photos/<uuid>.jpg`, máx. 2048 px, JPEG calidad 88 |
+| Respaldo | ZIP elegido por el usuario mediante Storage Access Framework |
+
+## Pruebas
+
+- `app/src/test/.../domain/DomainLogicTest.kt`: 18 pruebas de rachas, récords, objetivos y unidades.
+- `app/src/androidTest/.../data/DatabaseTest.kt`: 2 pruebas de Room con base en memoria (finalizar
+  entrenamiento, prellenado de series).
+
+## Notas de mantenimiento
+
+Ver la sección "Riesgos y deuda técnica" de `ROADMAP.md` para los puntos de organización y
+mantenimiento detectados.

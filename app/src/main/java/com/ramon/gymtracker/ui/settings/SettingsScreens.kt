@@ -78,6 +78,7 @@ import com.ramon.gymtracker.ui.theme.Blue
 import com.ramon.gymtracker.ui.theme.Green
 import com.ramon.gymtracker.ui.theme.Purple
 import com.ramon.gymtracker.ui.training.CustomExerciseDialog
+import com.ramon.gymtracker.data.db.findActiveByName
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -322,10 +323,15 @@ class CustomExercisesViewModel(private val exerciseDao: ExerciseDao, private val
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun create(name: String, type: com.ramon.gymtracker.data.model.ExerciseType, group: com.ramon.gymtracker.data.model.MuscleGroup) =
-        viewModelScope.launch { exerciseDao.insert(ExerciseEntity(name = name, muscleGroup = group, type = type, isCustom = true)) }
+        viewModelScope.launch {
+            if (exerciseDao.findActiveByName(name) == null) {
+                exerciseDao.insert(ExerciseEntity(name = name, muscleGroup = group, type = type, isCustom = true))
+            }
+        }
 
     /** Si cambia de grupo muscular, se quita de la rutina para no quedar en un grupo que no le corresponde. */
     fun update(original: ExerciseEntity, updated: ExerciseEntity) = viewModelScope.launch {
+        if (exerciseDao.findActiveByName(updated.name, exceptId = updated.id) != null) return@launch
         exerciseDao.update(updated)
         if (original.muscleGroup != updated.muscleGroup) routineDao.removeExerciseFromRoutine(updated.id)
     }
@@ -395,6 +401,7 @@ fun CustomExercisesScreen(onBack: () -> Unit) {
             initialName = exercise.name,
             initialType = exercise.type,
             initialGroup = exercise.muscleGroup,
+            editingId = exercise.id,
             onDismiss = { editing = null },
             onConfirm = { name, type, group -> viewModel.update(exercise, exercise.copy(name = name, type = type, muscleGroup = group ?: exercise.muscleGroup)) },
         )

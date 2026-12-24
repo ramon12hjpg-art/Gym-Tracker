@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
-CATALOG_VERSION = 1
+CATALOG_VERSION = 2
 
 EQUIPMENT = {
     "barbell": "BARRA", "dumbbell": "MANCUERNA", "cable": "POLEA", "machine": "MAQUINA",
@@ -64,10 +64,12 @@ def build_catalog(work, assets):
         ex = source[row["src"]]
         key = row["src"].lower().replace("-", "_")
         key = re.sub(r"[^a-z0-9_]", "", key)
-        raw_dir = os.path.join(img_raw, key)
-        os.makedirs(raw_dir, exist_ok=True)
-        for i, rel in enumerate(ex["images"][:2]):
-            download(RAW_BASE + rel.replace(" ", "%20"), os.path.join(raw_dir, f"{i}.jpg"))
+        # Solo se descargan las fotos que todavía no están en la app.
+        if not os.path.exists(os.path.join(assets, "exercises", key, "0.jpg")):
+            raw_dir = os.path.join(img_raw, key)
+            os.makedirs(raw_dir, exist_ok=True)
+            for i, rel in enumerate(ex["images"][:2]):
+                download(RAW_BASE + rel.replace(" ", "%20"), os.path.join(raw_dir, f"{i}.jpg"))
         entries.append({
             "key": key,
             "name": row["name"],
@@ -87,6 +89,9 @@ def build_catalog(work, assets):
     with open(os.path.join(out_dir, "exercises.json"), "w", encoding="utf-8") as f:
         json.dump({"version": CATALOG_VERSION, "exercises": entries}, f, ensure_ascii=False, separators=(",", ":"))
     # Reducir fotos con Java (sin dependencias de Python).
+    if not os.path.isdir(img_raw):
+        print(f"{len(entries)} ejercicios (sin fotos nuevas)")
+        return
     java = os.path.join(os.environ.get("JAVA_HOME", ""), "bin", "java")
     subprocess.run([java, os.path.join(HERE, "ImageShrink.java"), img_raw, os.path.join(assets, "exercises"), "480", "0.70"],
                    check=True)
@@ -122,5 +127,7 @@ def build_anatomy(work, assets):
 
 if __name__ == "__main__":
     work_dir, assets_dir = sys.argv[1], sys.argv[2]
-    build_anatomy(work_dir, assets_dir)
+    # El mapa anatómico solo se regenera si están las fuentes de react-native-body-highlighter.
+    if os.path.isdir(os.path.join(work_dir, "body")):
+        build_anatomy(work_dir, assets_dir)
     build_catalog(work_dir, assets_dir)

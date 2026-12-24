@@ -45,7 +45,11 @@ photos                                       (independiente; el archivo vive en 
 Las fotos, músculos e instrucciones **no** se guardan en la base: se leen de
 `assets/catalog/exercises.json` por `catalogKey`. `ExerciseCatalog.syncInto` (al arrancar, y después
 de importar un respaldo) agrega los ejercicios nuevos del catálogo y enlaza los que ya existían por
-nombre (`legacyName`), sin cambiar su id ni su nombre. La versión sincronizada se guarda en DataStore
+nombre (comparado con `ExerciseNames.normalize`: sin acentos ni mayúsculas) o por `legacyName`, sin
+cambiar su id. El enlazado toma nombre, grupo y equipo del catálogo y deja de ser personalizado. Si
+hay un repetido activo, se une al del catálogo: `routine_exercises`, `workout_exercises.exerciseId`,
+`goals.exerciseId` y `personal_records.exerciseId` pasan al bueno y el repetido se archiva. Si el
+grupo cambia, se agrega a `routine_day_muscles` de los días donde está. La versión sincronizada se guarda en DataStore
 (`catalog_version`).
 
 Se siembra con `ExerciseLibrary.defaultExercises()` cuando la tabla está vacía.
@@ -98,7 +102,10 @@ serie a otro, se borran sus etapas. Al finalizar se borran las etapas con 0 reps
 
 ### `body_entries` — registros corporales
 `date` = `LocalDate.toEpochDay()` (día, no instante). Campos opcionales: `weightKg`,
-`bodyFatPercent`, `chestCm`, `waistCm`, `hipCm`, `armCm`, `legCm`. Índice en `date`.
+`bodyFatPercent`, `chestCm`, `waistCm`, `hipCm`, `armCm`, `legCm` y, desde la v3, `heightCm`,
+`leanMassPercent` y `muscleMassPercent`. Las masas se guardan en % del peso; los kg se calculan al
+mostrar. El IMC no se guarda: se calcula con `weightKg` y `heightCm` (o la última altura).
+Índice en `date`.
 
 ### `goals` — objetivos
 | Columna | Notas |
@@ -161,6 +168,7 @@ Importar sigue este orden seguro:
 | De → a | Tipo | Cambios |
 |---|---|---|
 | 1 → 2 | `AutoMigration` | `ALTER TABLE ADD COLUMN` (`exercises.catalogKey`, `exercises.equipment`, `workout_exercises.supersetGroup`, `workout_sets.type DEFAULT 'NORMAL'`) y `CREATE TABLE` (`set_segments`, `personal_records`). No reconstruye ni borra tablas. Probada con `MigrationTest` y con una copia real de los datos del usuario (v1.0 → v1.1.0 en el emulador: todos los conteos se conservaron). |
+| 2 → 3 | `AutoMigration` | `ALTER TABLE body_entries ADD COLUMN` `heightCm`, `leanMassPercent`, `muscleMassPercent` (REAL, null). Probada con `MigrationTest` y con una copia real de los datos (v1.1.0 → v1.2.0 en el emulador). |
 
 **Cuidado:** agregar un índice a una tabla existente hace que Room la *reconstruya* (copia, borra la
 original y renombra). Para tablas con hijos (como `exercises`) evítalo salvo que sea necesario y

@@ -15,6 +15,12 @@ que se agregue o cambie una funcionalidad.
 
 ## Inicio
 - Fecha y saludo con el nombre (se pregunta una sola vez).
+- **Racha**:
+  - Fueguito con el número de días de racha; está gris cuando no hay racha.
+  - Mejor racha histórica y una línea de qué sigue ("Entrena hoy para llegar a N").
+  - Los días de descanso no rompen la racha.
+- **Semana actual** (L a D): verde con palomita si entrenaste, aro si toca entrenar (verde hoy) y
+  punto si es descanso.
 - **Hoy**: qué grupos tocan según la rutina y botón verde "Iniciar entrenamiento". Si hay uno en
   curso, "Continuar entrenamiento" con el tiempo transcurrido. En descanso o sin rutina ofrece un
   entrenamiento libre.
@@ -26,7 +32,7 @@ que se agregue o cambie una funcionalidad.
   - Total de días entrenados del año y flechas para ver años anteriores.
   - Al tocar un día abre su entrenamiento (o la lista, si hubo varios).
   - Hoy se marca con borde; los días futuros aparecen apagados.
-- Racha (los días de descanso no la rompen) y días entrenados esta semana.
+- Días entrenados esta semana (debajo del calendario).
 - Último entrenamiento, que lleva a su detalle.
 
 ## Rutina (pestaña Entrenar)
@@ -37,15 +43,18 @@ que se agregue o cambie una funcionalidad.
 - Ejercicios personalizados.
 
 ## Catálogo de ejercicios
-- **186 ejercicios** con barra, mancuernas, máquinas, poleas, Smith, barra Z y peso corporal.
+- **187 ejercicios** con barra, mancuernas, máquinas, poleas, Smith, barra Z y peso corporal.
 - Cada uno tiene:
   - Nombre en español, grupo y equipo.
   - Músculos principales y secundarios.
   - Instrucciones breves.
   - 2 fotos (inicio y fin del movimiento).
 - Fuente: free-exercise-db (dominio público). Funciona sin internet y pesa unos 8 MB.
-- Los ejercicios que el usuario ya tenía se enlazan al catálogo sin cambiar nombre ni id; los
-  personalizados no se tocan.
+- Los ejercicios que el usuario ya tenía se enlazan al catálogo por nombre (sin importar acentos ni
+  mayúsculas) o por su nombre anterior, y toman el nombre, fotos e instrucciones del catálogo.
+- Si había dos iguales, el repetido se une al del catálogo: rutina, historial, objetivos y récords
+  pasan a ese, y el repetido se archiva.
+- **No se pueden crear ejercicios con un nombre que ya existe**; el diálogo dice cuál y en qué grupo.
 - Búsqueda con filtros por grupo muscular y por equipo.
 
 ## Entrenamiento
@@ -110,8 +119,13 @@ que se agregue o cambie una funcionalidad.
 - No se generan ni duplican automáticamente a partir del historial.
 
 ## Progreso
-- **Cuerpo**: peso con fecha, medidas opcionales (grasa, pecho, cintura, cadera, brazo y pierna),
-  gráfica de evolución y lista de registros.
+- **Cuerpo**:
+  - Registro con fecha: peso y altura arriba (la altura se precarga con la última).
+  - "Datos corporales": masa de grasa, masa libre de grasa y masa muscular, cada una en % o en kg
+    (se convierte con el peso del registro o el último).
+  - "Medidas en cm": pecho, cintura, cadera, brazo y pierna.
+  - IMC automático con su clasificación.
+  - Gráfica de peso, resumen de composición corporal (% y kg) y lista de registros.
 - **Objetivos**:
   - De peso corporal y de ejercicio: progreso automático.
   - Personales: progreso manual.

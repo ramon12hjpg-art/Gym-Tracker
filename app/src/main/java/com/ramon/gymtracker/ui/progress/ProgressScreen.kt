@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramon.gymtracker.data.db.BodyEntryEntity
+import com.ramon.gymtracker.domain.BodyComposition
 import com.ramon.gymtracker.domain.WeightUnit
 import com.ramon.gymtracker.domain.formatChart
 import com.ramon.gymtracker.domain.formatLong
@@ -130,7 +132,11 @@ fun ProgressScreen(onOpenPhoto: (Long) -> Unit) {
     }
 
     if (showBodyDialog) {
-        BodyEntryDialog(unit = state.unit, onDismiss = { showBodyDialog = false }, onSave = { viewModel.addBodyEntry(it) })
+        BodyEntryDialog(
+            unit = state.unit,
+            lastHeightCm = state.latestHeightCm,
+            lastWeightKg = state.latestWeightKg,
+            onDismiss = { showBodyDialog = false }, onSave = { viewModel.addBodyEntry(it) })
     }
     if (showGoalDialog) {
         GoalDialog(state = state, viewModel = viewModel, onDismiss = { showGoalDialog = false })
@@ -151,7 +157,7 @@ private fun BodyTab(state: ProgressUiState, onAdd: () -> Unit, onDelete: (BodyEn
                 EmptyState(
                     icon = Icons.Rounded.MonitorWeight,
                     title = "Registra tu peso y medidas",
-                    message = "Lleva un control de tu peso corporal y, si quieres, de tus medidas. Ningún campo es obligatorio.",
+                    message = "Lleva un control de tu peso, altura, composición corporal y medidas. Ningún campo es obligatorio.",
                     action = { OutlinedButton(onClick = onAdd) { Text("Agregar registro") } },
                 )
             }
@@ -194,8 +200,9 @@ private fun BodyTab(state: ProgressUiState, onAdd: () -> Unit, onDelete: (BodyEn
                 }
             }
         }
+        item { CompositionCard(state) }
         if (state.bodyEntries.isNotEmpty()) item { SectionTitle("Registros") }
-        items(state.bodyEntries, key = { it.id }) { entry -> BodyEntryCard(entry, unit, onDelete = { toDelete = entry }) }
+        items(state.bodyEntries, key = { it.id }) { entry -> BodyEntryCard(entry, unit, state.latestHeightCm, onDelete = { toDelete = entry }) }
         item { Spacer(Modifier.height(72.dp)) }
     }
 
@@ -211,10 +218,65 @@ private fun BodyTab(state: ProgressUiState, onAdd: () -> Unit, onDelete: (BodyEn
     }
 }
 
+/** Resumen de la composición corporal más reciente: IMC, grasa, masa libre de grasa y músculo. */
 @Composable
-private fun BodyEntryCard(entry: BodyEntryEntity, unit: WeightUnit, onDelete: () -> Unit) {
+private fun CompositionCard(state: ProgressUiState) {
+    val unit = state.unit
+    val weight = state.latestWeightKg
+    val bmi = BodyComposition.bmi(weight, state.latestHeightCm)
+    val fat = state.bodyEntries.firstOrNull { it.bodyFatPercent != null }
+    val lean = state.bodyEntries.firstOrNull { it.leanMassPercent != null || it.bodyFatPercent != null }
+    val muscle = state.bodyEntries.firstOrNull { it.muscleMassPercent != null }
+    if (bmi == null && fat == null && lean == null && muscle == null) return
+    GymCard {
+        Text("COMPOSICIÓN CORPORAL", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(4.dp))
+        bmi?.let { CompositionLine("IMC", formatNumber(it, 1), BodyComposition.bmiCategory(it)) }
+        fat?.let { e -> CompositionLine("Masa de grasa", percentLabel(e.bodyFatPercent!!), kgLabel(e.bodyFatPercent, e.weightKg ?: weight, unit)) }
+        lean?.let { e ->
+            val p = e.leanMassPercent ?: BodyComposition.complement(e.bodyFatPercent)!!
+            CompositionLine("Masa libre de grasa", percentLabel(p), kgLabel(p, e.weightKg ?: weight, unit))
+        }
+        muscle?.let { e -> CompositionLine("Masa muscular", percentLabel(e.muscleMassPercent!!), kgLabel(e.muscleMassPercent, e.weightKg ?: weight, unit)) }
+        if (bmi == null) {
+            Text(
+                "Registra tu altura para calcular el IMC.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompositionLine(label: String, value: String, detail: String?) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        detail?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(value, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+private fun percentLabel(p: Double) = "${formatNumber(p, 1)} %"
+
+private fun kgLabel(percent: Double?, weightKg: Double?, unit: WeightUnit): String? =
+    if (percent != null && weightKg != null) unit.format(BodyComposition.kgFromPercent(percent, weightKg)) else null
+
+@Composable
+private fun BodyEntryCard(entry: BodyEntryEntity, unit: WeightUnit, heightCm: Double?, onDelete: () -> Unit) {
+    fun mass(label: String, percent: Double?) = percent?.let { p ->
+        "$label ${percentLabel(p)}" + (kgLabel(p, entry.weightKg, unit)?.let { " ($it)" } ?: "")
+    }
+    val composition = listOfNotNull(
+        BodyComposition.bmi(entry.weightKg, entry.heightCm ?: heightCm)?.let { "IMC ${formatNumber(it, 1)}" },
+        mass("Grasa", entry.bodyFatPercent),
+        mass("Libre de grasa", entry.leanMassPercent),
+        mass("Músculo", entry.muscleMassPercent),
+    )
     val measures = listOfNotNull(
-        entry.bodyFatPercent?.let { "Grasa ${formatNumber(it, 1)} %" },
         entry.chestCm?.let { "Pecho ${formatNumber(it, 1)} cm" },
         entry.waistCm?.let { "Cintura ${formatNumber(it, 1)} cm" },
         entry.hipCm?.let { "Cadera ${formatNumber(it, 1)} cm" },
@@ -231,38 +293,117 @@ private fun BodyEntryCard(entry: BodyEntryEntity, unit: WeightUnit, onDelete: ()
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "Eliminar registro", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (measures.isNotEmpty()) {
+        listOf(composition, measures).filter { it.isNotEmpty() }.forEach { line ->
             Spacer(Modifier.height(4.dp))
-            Text(measures.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(line.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Encabezado que abre o cierra una sección opcional del formulario. */
+@Composable
+private fun SectionToggle(title: String, subtitle: String, expanded: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(
+            if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+            contentDescription = if (expanded) "Ocultar" else "Mostrar",
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/** Campo de masa corporal que se puede capturar en % o en kg/lb; siempre se guarda en %. */
+@Composable
+private fun MassField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    inPercent: Boolean,
+    onToggle: () -> Unit,
+    unit: WeightUnit,
+    weightKnown: Boolean,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        DecimalField(value, onValueChange, label, modifier = Modifier.weight(1f), suffix = if (inPercent) "%" else unit.label)
+        TextButton(onClick = onToggle, enabled = weightKnown || !inPercent) {
+            Text(if (inPercent) unit.label else "%")
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BodyEntryDialog(unit: WeightUnit, onDismiss: () -> Unit, onSave: (BodyEntryEntity) -> Unit) {
+private fun BodyEntryDialog(
+    unit: WeightUnit,
+    lastHeightCm: Double?,
+    lastWeightKg: Double?,
+    onDismiss: () -> Unit,
+    onSave: (BodyEntryEntity) -> Unit,
+) {
     var dateEpochDay by rememberSaveable { mutableLongStateOf(LocalDate.now().toEpochDay()) }
     var weight by rememberSaveable { mutableStateOf("") }
+    val initialHeight = lastHeightCm?.let { formatNumber(it, 1) } ?: ""
+    var height by rememberSaveable { mutableStateOf(initialHeight) }
     var fat by rememberSaveable { mutableStateOf("") }
+    var fatPct by rememberSaveable { mutableStateOf(true) }
+    var lean by rememberSaveable { mutableStateOf("") }
+    var leanPct by rememberSaveable { mutableStateOf(true) }
+    var muscle by rememberSaveable { mutableStateOf("") }
+    var musclePct by rememberSaveable { mutableStateOf(true) }
     var chest by rememberSaveable { mutableStateOf("") }
     var waist by rememberSaveable { mutableStateOf("") }
     var hip by rememberSaveable { mutableStateOf("") }
     var arm by rememberSaveable { mutableStateOf("") }
     var leg by rememberSaveable { mutableStateOf("") }
+    var showComposition by rememberSaveable { mutableStateOf(false) }
     var showMeasures by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
 
+    val weightKg = parseDecimal(weight)?.takeIf { it > 0 }?.let(unit::toKg)
+    // Para convertir kg a % se usa el peso de este registro o, si no se escribió, el último registrado.
+    val refWeightKg = weightKg ?: lastWeightKg
+    val heightCm = parseDecimal(height)?.takeIf { it in 50.0..250.0 }
+    fun percentOf(text: String, inPercent: Boolean): Double? {
+        val v = parseDecimal(text)?.takeIf { it > 0 } ?: return null
+        val p = if (inPercent) v else refWeightKg?.let { BodyComposition.percentFromKg(unit.toKg(v), it) }
+        return p?.takeIf { it in 0.0..100.0 }
+    }
+    /** Cambia la unidad del campo convirtiendo lo ya escrito. */
+    fun toggled(text: String, inPercent: Boolean): String {
+        val v = parseDecimal(text) ?: return text
+        val w = refWeightKg ?: return text
+        val converted = if (inPercent) unit.fromKg(BodyComposition.kgFromPercent(v, w))
+        else BodyComposition.percentFromKg(unit.toKg(v), w) ?: return text
+        return formatNumber(converted, 2)
+    }
+
     val entry = BodyEntryEntity(
         date = dateEpochDay,
-        weightKg = parseDecimal(weight)?.takeIf { it > 0 }?.let(unit::toKg),
-        bodyFatPercent = parseDecimal(fat)?.takeIf { it in 0.0..100.0 },
+        weightKg = weightKg,
+        heightCm = heightCm,
+        bodyFatPercent = percentOf(fat, fatPct),
+        leanMassPercent = percentOf(lean, leanPct),
+        muscleMassPercent = percentOf(muscle, musclePct),
         chestCm = parseDecimal(chest)?.takeIf { it > 0 },
         waistCm = parseDecimal(waist)?.takeIf { it > 0 },
         hipCm = parseDecimal(hip)?.takeIf { it > 0 },
         armCm = parseDecimal(arm)?.takeIf { it > 0 },
         legCm = parseDecimal(leg)?.takeIf { it > 0 },
     )
-    val hasAnyValue = listOf(entry.weightKg, entry.bodyFatPercent, entry.chestCm, entry.waistCm, entry.hipCm, entry.armCm, entry.legCm).any { it != null }
+    // La altura que ya venía escrita no cuenta sola como registro nuevo.
+    val heightChanged = height.trim() != initialHeight && entry.heightCm != null
+    val hasAnyValue = heightChanged || listOf(
+        entry.weightKg, entry.bodyFatPercent, entry.leanMassPercent, entry.muscleMassPercent,
+        entry.chestCm, entry.waistCm, entry.hipCm, entry.armCm, entry.legCm,
+    ).any { it != null }
+    val bmi = BodyComposition.bmi(refWeightKg, heightCm)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -275,13 +416,34 @@ private fun BodyEntryDialog(unit: WeightUnit, onDismiss: () -> Unit, onSave: (Bo
                     Text(LocalDate.ofEpochDay(dateEpochDay).formatLong())
                 }
                 DecimalField(weight, { weight = it }, "Peso corporal", suffix = unit.label)
-                TextButton(onClick = { showMeasures = !showMeasures }) {
-                    Text(if (showMeasures) "Ocultar medidas" else "Agregar medidas (opcional)")
-                    Icon(if (showMeasures) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null)
+                DecimalField(height, { height = it }, "Altura", suffix = "cm")
+                bmi?.let {
+                    Text(
+                        "IMC ${formatNumber(it, 1)} · ${BodyComposition.bmiCategory(it)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
                 }
+                SectionToggle("Datos corporales", "Grasa, masa libre de grasa y músculo", showComposition) { showComposition = !showComposition }
+                AnimatedVisibility(showComposition) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val known = refWeightKg != null
+                        MassField(fat, { fat = it }, "Masa de grasa", fatPct, { fat = toggled(fat, fatPct); fatPct = !fatPct }, unit, known)
+                        MassField(lean, { lean = it }, "Masa libre de grasa", leanPct, { lean = toggled(lean, leanPct); leanPct = !leanPct }, unit, known)
+                        MassField(muscle, { muscle = it }, "Masa muscular", musclePct, { muscle = toggled(muscle, musclePct); musclePct = !musclePct }, unit, known)
+                        if (!known) {
+                            Text(
+                                "Escribe tu peso para capturar las masas en ${unit.label}.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                SectionToggle("Medidas en cm", "Pecho, cintura, cadera, brazo y pierna", showMeasures) { showMeasures = !showMeasures }
                 AnimatedVisibility(showMeasures) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DecimalField(fat, { fat = it }, "Grasa corporal", suffix = "%")
                         DecimalField(chest, { chest = it }, "Pecho", suffix = "cm")
                         DecimalField(waist, { waist = it }, "Cintura", suffix = "cm")
                         DecimalField(hip, { hip = it }, "Cadera", suffix = "cm")

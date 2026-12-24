@@ -137,3 +137,48 @@ class GoalProgressTest {
         assertEquals(0f, progressFraction(start = 60.0, current = 50.0, target = 80.0), 0.001f)
     }
 }
+
+class BestStreakTest {
+    private val monday = LocalDate.of(2026, 12, 21)
+
+    @Test
+    fun `la mejor racha recuerda la más larga aunque se haya roto`() {
+        // Rutina diaria: 3 días seguidos (1-3 dic), falta el 4, luego 2 días (5-6 dic).
+        val d = LocalDate.of(2026, 12, 1)
+        val trained = setOf(d, d.plusDays(1), d.plusDays(2), d.plusDays(4), d.plusDays(5))
+        assertEquals(3, TrainingStats.bestStreak(trained, emptySet(), d.plusDays(5)))
+    }
+
+    @Test
+    fun `los días de descanso no cortan la mejor racha`() {
+        // Rutina L-M-V; entrenó lunes 14, miércoles 16, viernes 18 y lunes 21.
+        val trained = setOf(monday.minusDays(7), monday.minusDays(5), monday.minusDays(3), monday)
+        assertEquals(4, TrainingStats.bestStreak(trained, setOf(1, 3, 5), monday))
+    }
+}
+
+class BodyCompositionTest {
+    @Test
+    fun `imc con peso y estatura`() {
+        assertEquals(21.8, BodyComposition.bmi(63.0, 170.0)!!, 0.05)
+        assertNull(BodyComposition.bmi(63.0, null))
+        assertEquals("Normal", BodyComposition.bmiCategory(21.8))
+        assertEquals("Sobrepeso", BodyComposition.bmiCategory(27.0))
+    }
+
+    @Test
+    fun `conversión entre kg y porcentaje`() {
+        assertEquals(12.6, BodyComposition.kgFromPercent(20.0, 63.0), 0.001)
+        assertEquals(20.0, BodyComposition.percentFromKg(12.6, 63.0)!!, 0.001)
+        assertEquals(80.0, BodyComposition.complement(20.0)!!, 0.001)
+    }
+}
+
+class ExerciseNamesTest {
+    @Test
+    fun `nombres iguales sin importar acentos, mayúsculas ni espacios`() {
+        assertTrue(ExerciseNames.same("Press inclinado en máquina", "press  inclinado en maquina "))
+        assertTrue(ExerciseNames.same("Jalón al pecho", "JALON AL PECHO"))
+        assertTrue(!ExerciseNames.same("Sentadilla", "Sentadilla hack"))
+    }
+}

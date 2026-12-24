@@ -80,4 +80,6 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - Exportar el historial a CSV.
 - Recordatorio del día de entrenamiento (requiere permiso de notificaciones).
 - Calculadora de discos para la barra.
-- Gráficas de medidas corporales además del peso.
+- Gráficas de medidas corporales y de composición (grasa, músculo) además del peso.
+- Ejercicios de cardio (caminadora, bicicleta, elíptica, escaladora, remo) con foto: el catálogo
+  libre no trae fotos de estos aparatos.

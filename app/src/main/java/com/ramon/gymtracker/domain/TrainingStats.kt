@@ -33,6 +33,28 @@ object TrainingStats {
         return streak
     }
 
+    /** Mejor racha histórica con las mismas reglas que [currentStreak]. */
+    fun bestStreak(
+        trainedDates: Set<LocalDate>,
+        scheduledDays: Set<Int>,
+        today: LocalDate,
+    ): Int {
+        if (trainedDates.isEmpty()) return 0
+        val isScheduled = { date: LocalDate -> scheduledDays.isEmpty() || date.dayOfWeek.value in scheduledDays }
+        var best = 0
+        var current = 0
+        var date = trainedDates.min()
+        while (!date.isAfter(today)) {
+            when {
+                date in trainedDates -> { current++; best = maxOf(best, current) }
+                date == today -> Unit
+                isScheduled(date) -> current = 0
+            }
+            date = date.plusDays(1)
+        }
+        return best
+    }
+
     fun startOfWeek(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
     /** Próximo día programado a partir de hoy (incluido si todavía no entrenó hoy). */

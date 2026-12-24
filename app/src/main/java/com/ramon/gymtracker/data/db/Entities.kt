@@ -184,6 +184,11 @@ data class BodyEntryEntity(
     val hipCm: Double? = null,
     val armCm: Double? = null,
     val legCm: Double? = null,
+    /** Estatura en cm (para el IMC). Agregado en la versión 3 de la base. */
+    val heightCm: Double? = null,
+    /** Masa libre de grasa y masa muscular, en % del peso. Agregados en la versión 3. */
+    val leanMassPercent: Double? = null,
+    val muscleMassPercent: Double? = null,
 )
 
 enum class GoalType { BODY_WEIGHT, EXERCISE, CUSTOM }

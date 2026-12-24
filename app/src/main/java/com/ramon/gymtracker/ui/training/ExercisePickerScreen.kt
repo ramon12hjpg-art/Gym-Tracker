@@ -41,6 +41,8 @@ import androidx.navigation.toRoute
 import com.ramon.gymtracker.data.db.ExerciseDao
 import com.ramon.gymtracker.data.db.ExerciseEntity
 import com.ramon.gymtracker.data.db.RoutineDao
+import com.ramon.gymtracker.data.db.findActiveByName
+import com.ramon.gymtracker.domain.ExerciseNames
 import com.ramon.gymtracker.data.model.ExerciseType
 import com.ramon.gymtracker.data.model.MuscleGroup
 import com.ramon.gymtracker.domain.dayName
@@ -97,8 +99,10 @@ class ExercisePickerViewModel(
 
     fun createCustomExercise(name: String, type: ExerciseType) {
         viewModelScope.launch {
-            val id = exerciseDao.insert(ExerciseEntity(name = name.trim(), muscleGroup = group, type = type, isCustom = true))
-            toggle(id)
+            // Si ya existe uno con ese nombre se usa ese en lugar de crear un repetido.
+            val existing = exerciseDao.findActiveByName(name)
+            val id = existing?.id ?: exerciseDao.insert(ExerciseEntity(name = name.trim(), muscleGroup = group, type = type, isCustom = true))
+            if (existing == null || existing.muscleGroup == group) toggle(id)
         }
     }
 }
@@ -209,8 +213,14 @@ fun CustomExerciseDialog(
     initialType: ExerciseType = ExerciseType.REPS,
     initialGroup: MuscleGroup? = null,
     groupSelectable: Boolean = false,
+    /** Ejercicio que se está editando (no cuenta como repetido de sí mismo). */
+    editingId: Long? = null,
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
+    val active by appContainer().database.exerciseDao().observeActive().collectAsStateWithLifecycle(emptyList())
+    val duplicate = remember(name, active) {
+        name.takeIf { it.isNotBlank() }?.let { n -> active.firstOrNull { it.id != editingId && ExerciseNames.same(it.name, n) } }
+    }
     var type by rememberSaveable { mutableStateOf(initialType) }
     var group by rememberSaveable { mutableStateOf(initialGroup ?: MuscleGroup.PECHO) }
     var groupMenuOpen by remember { mutableStateOf(false) }
@@ -225,6 +235,8 @@ fun CustomExerciseDialog(
                     onValueChange = { name = it.take(60) },
                     label = { Text("Nombre") },
                     singleLine = true,
+                    isError = duplicate != null,
+                    supportingText = duplicate?.let { d -> { Text("Ya existe \"${d.name}\" en ${d.muscleGroup.displayName}") } },
                 )
                 if (groupSelectable) {
                     Spacer(Modifier.height(12.dp))
@@ -256,7 +268,7 @@ fun CustomExerciseDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = name.isNotBlank(),
+                enabled = name.isNotBlank() && duplicate == null,
                 onClick = { onConfirm(name.trim(), type, group); onDismiss() },
             ) { Text("Guardar") }
         },

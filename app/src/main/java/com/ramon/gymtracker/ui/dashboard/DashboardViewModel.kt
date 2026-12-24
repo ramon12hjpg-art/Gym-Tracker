@@ -31,6 +31,9 @@ data class CalendarState(
     val daysTrained: Int get() = workoutsByDay.size
 }
 
+/** Un día de la semana actual en el encabezado de Inicio. */
+data class WeekDayState(val date: LocalDate, val trained: Boolean, val scheduled: Boolean)
+
 data class DashboardUiState(
     val loaded: Boolean = false,
     val userName: String? = null,
@@ -38,6 +41,8 @@ data class DashboardUiState(
     val trainedToday: Boolean = false,
     val activeWorkoutStartedAt: Long? = null,
     val streak: Int = 0,
+    val bestStreak: Int = 0,
+    val week: List<WeekDayState> = emptyList(),
     val daysTrainedThisWeek: Int = 0,
     val scheduledDaysPerWeek: Int = 0,
     val lastWorkout: WorkoutSummary? = null,
@@ -105,6 +110,11 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
             trainedToday = today in trainedDates,
             activeWorkoutStartedAt = activeStartedAt,
             streak = TrainingStats.currentStreak(trainedDates, scheduledDays, today),
+            bestStreak = TrainingStats.bestStreak(trainedDates, scheduledDays, today),
+            week = (0L..6L).map { i ->
+                val date = monday.plusDays(i)
+                WeekDayState(date, date in trainedDates, scheduledDays.isEmpty() || date.dayOfWeek.value in scheduledDays)
+            },
             daysTrainedThisWeek = trainedDates.count { !it.isBefore(monday) && !it.isAfter(today) },
             scheduledDaysPerWeek = scheduledDays.size,
             lastWorkout = all.firstOrNull(),

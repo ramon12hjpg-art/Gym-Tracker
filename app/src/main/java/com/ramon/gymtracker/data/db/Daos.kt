@@ -41,6 +41,42 @@ interface ExerciseDao {
 
     @Query("SELECT * FROM exercises WHERE id IN (:ids)")
     fun observeByIds(ids: List<Long>): Flow<List<ExerciseEntity>>
+
+    // ---- Unir un ejercicio duplicado en otro (sincronización del catálogo) ----
+
+    /** Pasa los días de rutina de [from] a [to], salvo los días donde [to] ya está. */
+    @Query(
+        "UPDATE routine_exercises SET exerciseId = :to WHERE exerciseId = :from " +
+            "AND dayOfWeek NOT IN (SELECT dayOfWeek FROM routine_exercises WHERE exerciseId = :to)"
+    )
+    suspend fun moveRoutineEntries(from: Long, to: Long)
+
+    @Query("DELETE FROM routine_exercises WHERE exerciseId = :exerciseId")
+    suspend fun deleteRoutineEntries(exerciseId: Long)
+
+    /** Agrega a cada día de la rutina donde está el ejercicio el grupo muscular dado (si falta). */
+    @Query(
+        "INSERT OR IGNORE INTO routine_day_muscles (dayOfWeek, muscleGroup) " +
+            "SELECT DISTINCT dayOfWeek, :group FROM routine_exercises WHERE exerciseId = :exerciseId"
+    )
+    suspend fun addGroupToRoutineDaysOf(exerciseId: Long, group: String)
+
+    @Query("UPDATE workout_exercises SET exerciseId = :to WHERE exerciseId = :from")
+    suspend fun moveWorkoutEntries(from: Long, to: Long)
+
+    @Query("UPDATE goals SET exerciseId = :to WHERE exerciseId = :from")
+    suspend fun moveGoals(from: Long, to: Long)
+
+    @Query("UPDATE personal_records SET exerciseId = :to WHERE exerciseId = :from")
+    suspend fun moveRecords(from: Long, to: Long)
+}
+
+/** Ejercicio activo con el mismo nombre (sin importar acentos ni mayúsculas), o null. */
+suspend fun ExerciseDao.findActiveByName(name: String, exceptId: Long? = null): ExerciseEntity? {
+    val target = com.ramon.gymtracker.domain.ExerciseNames.normalize(name)
+    return getAll().firstOrNull {
+        !it.isArchived && it.id != exceptId && com.ramon.gymtracker.domain.ExerciseNames.normalize(it.name) == target
+    }
 }
 
 @Dao

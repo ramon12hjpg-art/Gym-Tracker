@@ -7,6 +7,7 @@ import com.ramon.gymtracker.data.db.ExerciseEntity
 import com.ramon.gymtracker.data.db.GymDatabase
 import com.ramon.gymtracker.data.model.ExerciseType
 import com.ramon.gymtracker.data.model.MuscleGroup
+import com.ramon.gymtracker.domain.ExerciseNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -81,29 +82,28 @@ class ExerciseCatalog(private val context: Context) {
     fun get(key: String?): CatalogExercise? = key?.let { byKey[it] }
 
     /**
-     * Agrega al usuario los ejercicios nuevos del catálogo y enlaza los que ya tenía, sin duplicar
-     * ni cambiar nombres. Solo corre cuando sube la versión del catálogo (o tras importar un respaldo).
+     * Agrega al usuario los ejercicios nuevos del catálogo y enlaza los que ya tenía (por nombre, sin
+     * importar acentos ni mayúsculas, o por su nombre anterior `legacyName`). Si había dos con el
+     * mismo nombre, une el repetido en el del catálogo. Solo corre cuando sube la versión del
+     * catálogo (o tras importar un respaldo).
      */
     suspend fun syncInto(db: GymDatabase, settings: SettingsRepository) = withContext(Dispatchers.IO) {
         if (settings.current().catalogVersion >= version) return@withContext
         val dao = db.exerciseDao()
         db.withTransaction {
-            val existing = dao.getAll()
-            val linkedKeys = existing.mapNotNull { it.catalogKey }.toMutableSet()
-            val byName = existing.groupBy { it.name.trim().lowercase() }
+            val all = dao.getAll()
+            val linked = all.filter { it.catalogKey != null }.associateBy { it.catalogKey!! }
+            // Ejercicios activos sin catálogo (de la biblioteca v1 o creados por el usuario).
+            val pool = all.filter { it.catalogKey == null && !it.isArchived }.toMutableList()
             for (entry in exercises) {
-                if (entry.key in linkedKeys) continue
-                val sameName = byName[(entry.legacyName ?: entry.name).trim().lowercase()].orEmpty() +
-                    byName[entry.name.trim().lowercase()].orEmpty()
-                val libraryMatch = sameName.firstOrNull { !it.isCustom && it.catalogKey == null }
-                when {
-                    libraryMatch != null -> {
-                        dao.update(libraryMatch.copy(catalogKey = entry.key, equipment = entry.equipment))
-                        linkedKeys += entry.key
-                    }
-                    // Ya existe uno personalizado con ese nombre: no se duplica.
-                    sameName.isNotEmpty() -> Unit
-                    else -> {
+                val names = listOfNotNull(entry.name, entry.legacyName).map(ExerciseNames::normalize).toSet()
+                val matches = pool.filter { ExerciseNames.normalize(it.name) in names }
+                pool -= matches.toSet()
+                var target = linked[entry.key]
+                val rest: List<ExerciseEntity>
+                if (target == null) {
+                    val pick = matches.firstOrNull { !it.isCustom } ?: matches.firstOrNull()
+                    if (pick == null) {
                         dao.insert(
                             ExerciseEntity(
                                 name = entry.name,
@@ -113,11 +113,41 @@ class ExerciseCatalog(private val context: Context) {
                                 equipment = entry.equipment,
                             )
                         )
-                        linkedKeys += entry.key
+                        continue
                     }
+                    // Se enlaza el que ya existía: toma nombre, grupo, fotos e instrucciones del catálogo.
+                    target = pick.copy(
+                        name = entry.name,
+                        muscleGroup = entry.muscleGroup,
+                        catalogKey = entry.key,
+                        equipment = entry.equipment,
+                        isCustom = false,
+                    )
+                    dao.update(target)
+                    if (pick.muscleGroup != entry.muscleGroup) dao.addGroupToRoutineDaysOf(target.id, entry.muscleGroup.name)
+                    rest = matches - pick
+                } else {
+                    if (!target.isCustom && target.name != entry.name) dao.update(target.copy(name = entry.name))
+                    rest = matches
                 }
+                rest.forEach { mergeInto(dao, it, target) }
             }
         }
         settings.setCatalogVersion(version)
+    }
+
+    /**
+     * Une un ejercicio repetido en [target]: su rutina, historial, objetivos y récords pasan a
+     * [target] y el repetido se archiva (nunca se borra).
+     */
+    private suspend fun mergeInto(dao: com.ramon.gymtracker.data.db.ExerciseDao, dup: ExerciseEntity, target: ExerciseEntity) {
+        dao.moveRoutineEntries(dup.id, target.id)
+        dao.deleteRoutineEntries(dup.id)
+        // Si el repetido estaba en un día con otro grupo, ese día también muestra el grupo del bueno.
+        dao.addGroupToRoutineDaysOf(target.id, target.muscleGroup.name)
+        dao.moveWorkoutEntries(dup.id, target.id)
+        dao.moveGoals(dup.id, target.id)
+        dao.moveRecords(dup.id, target.id)
+        dao.update(dup.copy(isArchived = true))
     }
 }

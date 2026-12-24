@@ -1,6 +1,16 @@
 package com.ramon.gymtracker.ui.dashboard
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.unit.sp
+import com.ramon.gymtracker.ui.theme.Amber
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -71,7 +81,7 @@ fun DashboardScreen(
 
     Scaffold { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item { Header(state.userName) }
+            item { Header(state) }
             item {
                 TodaySection(
                     state = state,
@@ -119,7 +129,8 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun Header(userName: String?) {
+private fun Header(state: DashboardUiState) {
+    val userName = state.userName
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp)) {
         Text(
             LocalDate.now().formatLong().uppercase(SpanishLocale),
@@ -130,6 +141,115 @@ private fun Header(userName: String?) {
             if (userName.isNullOrBlank()) "Gym Tracker" else "Hola, $userName",
             style = MaterialTheme.typography.headlineMedium,
         )
+        Spacer(Modifier.height(16.dp))
+        StreakRow(state)
+        Spacer(Modifier.height(16.dp))
+        WeekRow(state.week)
+    }
+}
+
+/** Fueguito con el número de la racha, días de racha, mejor racha y una línea de qué sigue. */
+@Composable
+private fun StreakRow(state: DashboardUiState) {
+    val streak = state.streak
+    val todayScheduled = state.week.firstOrNull { it.date == LocalDate.now() }?.scheduled == true
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        StreakFlame(streak, active = streak > 0)
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Text(
+                if (streak == 0) "Sin racha" else countLabel(streak, "día de racha", "días de racha"),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                when {
+                    state.trainedToday -> "Hoy ya sumaste a tu racha"
+                    state.activeWorkoutStartedAt != null -> "Termina tu entrenamiento para sumar"
+                    todayScheduled && streak == 0 -> "Entrena hoy para empezar una racha"
+                    todayScheduled -> "Entrena hoy para llegar a ${streak + 1}"
+                    else -> "Hoy descansas; tu racha sigue"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (state.trainedToday) Green else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (state.bestStreak > 0) {
+                Text(
+                    "Mejor racha: ${countLabel(state.bestStreak, "día", "días")}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreakFlame(streak: Int, active: Boolean) {
+    val flameColor = if (active) Amber else MaterialTheme.colorScheme.surfaceContainerHighest
+    val numberColor = if (active) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant
+    Box(Modifier.size(width = 64.dp, height = 76.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val w = size.width
+            val h = size.height
+            val flame = Path().apply {
+                moveTo(0.52f * w, 0f)
+                cubicTo(0.64f * w, 0.2f * h, 0.97f * w, 0.36f * h, 0.97f * w, 0.64f * h)
+                cubicTo(0.97f * w, 0.86f * h, 0.76f * w, h, 0.5f * w, h)
+                cubicTo(0.24f * w, h, 0.03f * w, 0.86f * h, 0.03f * w, 0.64f * h)
+                cubicTo(0.03f * w, 0.47f * h, 0.13f * w, 0.37f * h, 0.24f * w, 0.29f * h)
+                cubicTo(0.25f * w, 0.41f * h, 0.31f * w, 0.49f * h, 0.38f * w, 0.52f * h)
+                cubicTo(0.35f * w, 0.31f * h, 0.42f * w, 0.13f * h, 0.52f * w, 0f)
+                close()
+            }
+            drawPath(flame, flameColor)
+        }
+        Text(
+            "$streak",
+            color = numberColor,
+            fontSize = if (streak >= 100) 18.sp else 24.sp,
+            fontWeight = FontWeight.Black,
+            modifier = Modifier.padding(top = 22.dp),
+        )
+    }
+}
+
+/** L M M J V S D de esta semana: verde = entrenado, aro = toca, punto = descanso. */
+@Composable
+private fun WeekRow(week: List<WeekDayState>) {
+    val today = LocalDate.now()
+    val letters = listOf("L", "M", "M", "J", "V", "S", "D")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        week.forEachIndexed { i, day ->
+            val isToday = day.date == today
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    letters[i],
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                    color = if (isToday) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                    when {
+                        day.trained -> Box(
+                            Modifier.size(32.dp).background(Green, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.Check, contentDescription = "Entrenado", tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(20.dp))
+                        }
+                        day.scheduled -> Box(
+                            Modifier.size(32.dp).border(
+                                2.dp,
+                                if (isToday) Green else MaterialTheme.colorScheme.outline,
+                                CircleShape,
+                            )
+                        )
+                        else -> Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.outline, CircleShape))
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -233,10 +353,7 @@ private fun CalendarSection(state: DashboardUiState, onYear: (Int) -> Unit, onDa
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                buildString {
-                    append("Racha: ${countLabel(state.streak, "día", "días")}")
-                    if (state.scheduledDaysPerWeek > 0) append("  ·  Semana: ${state.daysTrainedThisWeek}/${state.scheduledDaysPerWeek}")
-                },
+                if (state.scheduledDaysPerWeek > 0) "Semana: ${state.daysTrainedThisWeek}/${state.scheduledDaysPerWeek}" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),

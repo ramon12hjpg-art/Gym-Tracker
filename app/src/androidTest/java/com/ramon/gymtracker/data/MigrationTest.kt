@@ -70,4 +70,22 @@ class MigrationTest {
             db.close()
         }
     }
+
+    @Test
+    fun migra2a3ConservandoMedidas() {
+        helper.createDatabase(dbName, 2).apply {
+            execSQL("INSERT INTO body_entries (id, date, weightKg, bodyFatPercent, waistCm) VALUES (1, 20000, 63.0, 18.0, 80.0)")
+            close()
+        }
+        helper.runMigrationsAndValidate(dbName, 3, true).apply {
+            query("SELECT weightKg, bodyFatPercent, waistCm, heightCm, leanMassPercent, muscleMassPercent FROM body_entries").use {
+                it.moveToFirst()
+                assertEquals(63.0, it.getDouble(0), 0.001)
+                assertEquals(18.0, it.getDouble(1), 0.001)
+                assertEquals(80.0, it.getDouble(2), 0.001)
+                assertEquals(true, it.isNull(3) && it.isNull(4) && it.isNull(5))
+            }
+            close()
+        }
+    }
 }

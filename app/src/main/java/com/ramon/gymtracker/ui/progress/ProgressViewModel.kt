@@ -34,6 +34,7 @@ data class ProgressUiState(
     val maxWeightByExercise: Map<Long, Double> = emptyMap(),
 ) {
     val latestWeightKg: Double? get() = bodyEntries.firstOrNull { it.weightKg != null }?.weightKg
+    val latestHeightCm: Double? get() = bodyEntries.firstOrNull { it.heightCm != null }?.heightCm
 }
 
 class ProgressViewModel(

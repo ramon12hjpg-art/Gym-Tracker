@@ -33,7 +33,7 @@ Straight-Arm_Pulldown	Pullover en polea	ESPALDA	R	Pullover en polea	De pie frent
 T-Bar_Row_with_Handle	Remo en T	ESPALDA	R	Remo en T	Colócate sobre la barra en T con el torso inclinado y la espalda recta.|Jala la manija hacia el pecho.|Baja controlado.
 Chin-Up	Dominadas supinas	ESPALDA	R		Cuélgate de la barra con las palmas hacia ti a la anchura de los hombros.|Sube hasta pasar la barbilla sobre la barra.|Baja controlado.
 Close-Grip_Front_Lat_Pulldown	Jalón agarre cerrado	ESPALDA	R		Toma la barra con agarre cerrado.|Jala hasta la parte alta del pecho.|Sube controlado.
-V-Bar_Pulldown	Jalón con agarre en V	ESPALDA	R		Coloca la manija en V en la polea alta y siéntate.|Jala hacia la parte alta del pecho inclinándote apenas atrás.|Sube controlado.
+V-Bar_Pulldown	Jalón con agarre en V	ESPALDA	R	Jalón al pecho con agarre v	Coloca la manija en V en la polea alta y siéntate.|Jala hacia la parte alta del pecho inclinándote apenas atrás.|Sube controlado.
 Underhand_Cable_Pulldowns	Jalón agarre supino	ESPALDA	R		Toma la barra con las palmas hacia ti a la anchura de los hombros.|Jala hacia el pecho llevando los codos hacia abajo.|Sube controlado.
 One_Arm_Lat_Pulldown	Jalón a una mano	ESPALDA	R		Toma una manija en la polea alta con una mano.|Jala hacia el hombro llevando el codo a la cadera.|Sube controlado y cambia de lado.
 Rope_Straight-Arm_Pulldown	Pullover en polea con cuerda	ESPALDA	R		Toma la cuerda en la polea alta con brazos casi rectos.|Llévala hacia los muslos abriendo los extremos al final.|Sube controlado.
@@ -59,7 +59,7 @@ Smith_Machine_Overhead_Shoulder_Press	Press de hombro en Smith	HOMBROS	R		Sentad
 Cable_Seated_Lateral_Raise	Elevación lateral en polea	HOMBROS	R		Toma la manija de la polea baja con la mano contraria.|Eleva el brazo a un lado hasta la altura del hombro.|Baja despacio y cambia de lado.
 One-Arm_Side_Laterals	Elevación lateral a una mano	HOMBROS	R		Sostente de un soporte con una mano y toma la mancuerna con la otra.|Eleva el brazo a un lado hasta la altura del hombro.|Baja despacio.
 Front_Cable_Raise	Elevación frontal en polea	HOMBROS	R		De espaldas a la polea baja, toma la manija entre las piernas.|Eleva el brazo al frente hasta la altura del hombro.|Baja despacio.
-Reverse_Machine_Flyes	Pájaros en máquina	HOMBROS	R		Siéntate de frente al respaldo del pec deck y toma las manijas.|Abre los brazos hacia atrás juntando los omóplatos.|Regresa controlado.
+Reverse_Machine_Flyes	Pájaros en pec deck	HOMBROS	R	Hombro posterior en máquina	Siéntate de frente al respaldo del pec deck y toma las manijas.|Abre los brazos hacia atrás juntando los omóplatos.|Regresa controlado.
 Cable_Rear_Delt_Fly	Pájaros en polea	HOMBROS	R		Toma los cables cruzados de las poleas a la altura de los hombros.|Abre los brazos hacia atrás.|Regresa controlado.
 Upright_Barbell_Row	Remo al mentón	HOMBROS	R		De pie, toma la barra con agarre cerrado frente a los muslos.|Sube la barra pegada al cuerpo hasta el pecho con los codos arriba.|Baja despacio.
 Leverage_Shoulder_Press	Press de hombro en máquina de palanca	HOMBROS	R		Siéntate con las manijas a la altura de los hombros.|Empuja hacia arriba.|Baja controlado.
@@ -77,6 +77,7 @@ Alternate_Hammer_Curl	Curl martillo alterno	BICEPS	R		Sostén las mancuernas con
 Cable_Hammer_Curls_-_Rope_Attachment	Curl martillo en polea con cuerda	BICEPS	R		Toma la cuerda de la polea baja con las palmas enfrentadas.|Flexiona los codos subiendo la cuerda.|Baja despacio.
 Spider_Curl	Curl araña	BICEPS	R		Acuéstate boca abajo en un banco inclinado con los brazos colgando.|Sube la barra o mancuernas flexionando los codos.|Baja despacio.
 Machine_Preacher_Curls	Curl predicador en máquina	BICEPS	R		Ajusta el asiento y apoya los brazos en el soporte.|Flexiona los codos.|Regresa despacio.
+Machine_Bicep_Curl	Curl en máquina	BICEPS	R	Curl abierto en máquina	Ajusta el asiento y apoya la parte trasera de los brazos en los cojines.|Toma las manijas y flexiona los codos hasta arriba.|Pausa un momento y regresa despacio sin dejar caer el peso.
 Zottman_Curl	Curl Zottman	BICEPS	R		Sube las mancuernas con las palmas hacia arriba.|Arriba, gira las palmas hacia abajo.|Baja despacio con agarre prono.
 Overhead_Cable_Curl	Curl en polea alta	BICEPS	R		Entre dos poleas altas, toma una manija en cada mano con brazos abiertos.|Flexiona los codos llevando las manos hacia la cabeza.|Regresa despacio.
 Dumbbell_Alternate_Bicep_Curl	Curl alterno con mancuernas	BICEPS	R		Sostén las mancuernas a los costados.|Sube una girando la palma hacia arriba y luego la otra.|Baja despacio.

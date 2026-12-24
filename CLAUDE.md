@@ -89,12 +89,18 @@ adb -s emulator-5554 shell am instrument -w com.ramon.gymtracker.test/androidx.t
 ## Catálogo de ejercicios
 
 - Fuente de verdad: `tools/catalog/catalogo_es.tsv` (id de free-exercise-db, nombre en español,
-  grupo, tipo, nombre de la v1, pasos separados por `|`).
+  grupo, tipo, nombre anterior `legacyName`, pasos separados por `|`). El `legacyName` sirve para
+  enlazar un ejercicio que el usuario ya tiene con otro nombre.
 - Regenerar: `python -I tools/catalog/build_catalog.py <carpeta_trabajo> app/src/main/assets` con
-  `JAVA_HOME` apuntando al JBR (las fotos se reducen con `ImageShrink.java`). La carpeta de trabajo
-  necesita `exercises.json` y `body/` de las fuentes; **no** se suben al repo.
-- Si cambias el catálogo, sube `CATALOG_VERSION` para que la app vuelva a sincronizar. Nunca
-  cambies ni reutilices una `key` existente.
+  `JAVA_HOME` apuntando al JBR (las fotos se reducen con `ImageShrink.java`).
+  - La carpeta de trabajo necesita `exercises.json` (de `dist/` en free-exercise-db).
+  - `body/` solo es necesario si se regenera el mapa anatómico.
+  - Solo se descargan las fotos que faltan en `assets/exercises/`.
+  - Nada de la carpeta de trabajo se sube al repo.
+- Si cambias el catálogo, sube `CATALOG_VERSION` en `build_catalog.py` para que la app vuelva a
+  sincronizar. Nunca cambies ni reutilices una `key` existente.
+- La sincronización une ejercicios repetidos (mismo nombre sin acentos ni mayúsculas): mueve la
+  rutina, el historial, los objetivos y los récords al del catálogo y archiva el repetido.
 - Licencias: free-exercise-db (Unlicense, dominio público) y react-native-body-highlighter (MIT, con
   crédito en "Acerca de").
 

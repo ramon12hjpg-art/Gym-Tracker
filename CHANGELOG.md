@@ -6,6 +6,41 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.2.0] — 2026-12-24
+
+Base de datos versión 3, con una migración que solo agrega tres columnas opcionales. Se probó con
+una copia real de los datos del usuario (1.1.0 → 1.2.0 en el emulador).
+
+### Agregado
+- **Composición corporal** en Progreso → Cuerpo:
+  - Masa de grasa, masa libre de grasa y masa muscular, capturables en % o en kg.
+  - IMC calculado con el peso y la altura, con su clasificación.
+  - Resumen "Composición corporal" con los valores más recientes en % y en kg.
+- **Encabezado de Inicio con racha**:
+  - Fueguito con el número de días de racha, la mejor racha y una línea de qué sigue.
+  - Los 7 días de la semana marcados: entrenado, toca o descanso.
+- Ejercicio **Curl en máquina** en el catálogo (187 ejercicios).
+- **No se pueden crear ejercicios repetidos.** El nombre se compara sin acentos, mayúsculas ni
+  espacios extra, y el diálogo avisa cuál ya existe.
+
+### Cambiado
+- Formulario de registro corporal:
+  - Arriba van solo el peso y la altura; la altura se precarga con la última registrada.
+  - Abajo hay dos secciones desplegables: "Datos corporales" y "Medidas en cm".
+- "Pájaros en máquina" ahora se llama **Pájaros en pec deck**.
+- **Los ejercicios personalizados que ya tenían equivalente pasan al catálogo**, con fotos,
+  instrucciones y nombre del catálogo:
+  - Si existía uno repetido, su rutina, historial, objetivos y récords pasan al del catálogo y el
+    repetido se archiva; nunca se borra.
+  - Si el grupo muscular cambia, el día de la rutina agrega ese grupo para que el ejercicio no
+    desaparezca.
+  - Los entrenamientos pasados conservan el nombre con que se registraron.
+- En el calendario, la racha pasó al encabezado; abajo queda "Semana: x/y".
+- `tools/catalog/build_catalog.py` ahora:
+  - Descarga solo las fotos que faltan.
+  - No exige las fuentes del mapa anatómico.
+  - Acepta un `legacyName` para enlazar nombres viejos.
+
 ## [1.1.0] — 2026-12-24
 
 Actualización grande de experiencia de entrenamiento y diseño. Base de datos versión 2, con una

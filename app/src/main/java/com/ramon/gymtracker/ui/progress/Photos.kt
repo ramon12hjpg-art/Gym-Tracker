@@ -1,6 +1,10 @@
 package com.ramon.gymtracker.ui.progress
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import com.ramon.gymtracker.ui.theme.Green
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,6 +109,10 @@ fun PhotosTab(
         return
     }
     val byMonth = photos.groupBy { YearMonth.from(LocalDate.ofEpochDay(it.date)) }
+    // Modo de selección para comparar: se marcan 2 fotos (en el orden en que se tocan).
+    var selecting by rememberSaveable { mutableStateOf(false) }
+    var selected by rememberSaveable { mutableStateOf(listOf<Long>()) }
+    if (selecting && photos.size < 2) selecting = false
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         contentPadding = PaddingValues(12.dp),
@@ -113,11 +121,30 @@ fun PhotosTab(
     ) {
         if (photos.size >= 2) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "compare") {
-                // La lista va de la más reciente a la más antigua: compara la primera con la última.
-                OutlinedButton(onClick = { onCompare(photos.last().id, photos.first().id) }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.Compare, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Comparar fotos")
+                if (!selecting) {
+                    OutlinedButton(onClick = { selected = emptyList(); selecting = true }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Compare, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Comparar fotos")
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Elige 2 fotos (${selected.size}/2)",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { selecting = false; selected = emptyList() }) { Text("Cancelar") }
+                        Button(
+                            onClick = {
+                                val (a, b) = selected
+                                selecting = false
+                                selected = emptyList()
+                                onCompare(a, b)
+                            },
+                            enabled = selected.size == 2,
+                        ) { Text("Comparar") }
+                    }
                 }
             }
         }
@@ -130,7 +157,21 @@ fun PhotosTab(
                 )
             }
             items(monthPhotos, key = { it.id }) { photo ->
-                Box(Modifier.aspectRatio(0.75f).clip(RoundedCornerShape(12.dp)).clickable { onOpenPhoto(photo.id) }) {
+                val order = selected.indexOf(photo.id)
+                Box(
+                    Modifier
+                        .aspectRatio(0.75f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .then(if (order >= 0) Modifier.border(3.dp, Green, RoundedCornerShape(12.dp)) else Modifier)
+                        .clickable {
+                            if (!selecting) onOpenPhoto(photo.id)
+                            else selected = when {
+                                order >= 0 -> selected - photo.id
+                                selected.size < 2 -> selected + photo.id
+                                else -> listOf(selected[1], photo.id) // reemplaza la primera elegida
+                            }
+                        },
+                ) {
                     AsyncImage(
                         model = photoFile(photo.fileName),
                         contentDescription = "Foto del ${LocalDate.ofEpochDay(photo.date).formatShort()}",
@@ -146,6 +187,20 @@ fun PhotosTab(
                             .background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
+                    if (selecting) {
+                        Box(
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp)
+                                .size(26.dp)
+                                .clip(CircleShape)
+                                .background(if (order >= 0) Green else MaterialTheme.colorScheme.background.copy(alpha = 0.6f))
+                                .border(2.dp, if (order >= 0) Green else MaterialTheme.colorScheme.onSurface, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (order >= 0) Text("${order + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.background)
+                        }
+                    }
                 }
             }
         }

@@ -11,6 +11,15 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   como servicio, respaldo diario al disco duro con 30 días, tapa cerrada sin suspender, batería en
   modo conservación. Aún sin probar en la laptop. Diseño de datos de la red social en `docs/SOCIAL.md`.
 
+## [1.6.2] — 2026-12-25
+
+### Cambiado
+- **Comparar fotos: ahora eliges cuáles.** El botón "Comparar fotos" activa la selección en la
+  galería: marcas 2 fotos y tocas Comparar. En la comparación, el selector muestra todas las fotos y
+  elegir la del otro lado las intercambia (antes, con 2 fotos no se podía elegir nada).
+- **Subir varias fotos a la vez** desde la galería (hasta 30). Cada una toma la fecha en que se tomó
+  (datos EXIF de la foto); si no la trae o es una fecha futura, queda la de hoy.
+
 ## [1.6.1] — 2026-12-25
 
 ### Agregado

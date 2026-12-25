@@ -360,6 +360,16 @@ class PhotoCompareTest {
     }
 
     @Test
+    fun `lee la fecha EXIF y descarta fechas imposibles`() {
+        val today = java.time.LocalDate.of(2026, 12, 25)
+        assertEquals(java.time.LocalDate.of(2026, 3, 4).toEpochDay(), PhotoCompare.exifDay("2026:03:04 18:30:05", today))
+        assertEquals(null, PhotoCompare.exifDay("2027:01:01 00:00:00", today)) // en el futuro
+        assertEquals(null, PhotoCompare.exifDay("0000:00:00 00:00:00", today))
+        assertEquals(null, PhotoCompare.exifDay("", today))
+        assertEquals(null, PhotoCompare.exifDay(null, today))
+    }
+
+    @Test
     fun `describe el tiempo entre fotos`() {
         assertEquals("Mismo día", PhotoCompare.daysLabel(10, 10))
         assertEquals("1 día", PhotoCompare.daysLabel(10, 11))

@@ -3,10 +3,13 @@ package com.ramon.gymtracker.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.media.ExifInterface
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.ramon.gymtracker.domain.PhotoCompare
 import java.io.File
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.math.max
 
@@ -35,6 +38,22 @@ class PhotoStorage(private val context: Context) {
         fileFor(fileName).outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
         bitmap.recycle()
         fileName
+    }
+
+    /**
+     * Día en que se tomó la foto según sus datos EXIF (`android.media.ExifInterface`, sin
+     * dependencias). null si no los trae.
+     */
+    suspend fun takenEpochDay(uri: Uri): Long? = withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                val exif = ExifInterface(input)
+                val raw = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)
+                    ?: exif.getAttribute(ExifInterface.TAG_DATETIME_DIGITIZED)
+                    ?: exif.getAttribute(ExifInterface.TAG_DATETIME)
+                PhotoCompare.exifDay(raw, LocalDate.now())
+            }
+        }.getOrNull()
     }
 
     fun delete(fileName: String) {

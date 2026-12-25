@@ -89,6 +89,8 @@ import java.time.LocalDate
 
 private val tabs = listOf("Cuerpo", "Objetivos", "Fotos", "Ejercicios")
 
+private const val MAX_PHOTOS_PER_PICK = 30
+
 @Composable
 fun ProgressScreen(
     onOpenPhoto: (Long) -> Unit,
@@ -107,8 +109,9 @@ fun ProgressScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Photo Picker del sistema: no requiere permisos de almacenamiento.
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let(viewModel::importPhoto)
+    // Se pueden elegir varias a la vez.
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PHOTOS_PER_PICK)) { uris ->
+        viewModel.importPhotos(uris)
     }
     val pickPhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 

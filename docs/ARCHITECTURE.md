@@ -51,7 +51,7 @@ com.ramon.gymtracker
 │   ├── GoalProgress.kt        Progreso de objetivos
 │   ├── ExerciseProgress.kt    Sesiones por ejercicio, métricas y 1RM (gráfica de progreso)
 │   ├── PlateCalculator.kt     Discos por lado ↔ total, peso base por equipo (PlateLoad)
-│   ├── PhotoCompare.kt        Orden, peso cercano y tiempo entre dos fotos
+│   ├── PhotoCompare.kt        Orden, peso cercano y tiempo entre dos fotos; fecha EXIF
 │   └── ReminderSchedule.kt    Próxima hora del recordatorio
 └── ui/
     ├── AppViewModelProvider.kt  helper appViewModel { container, handle -> VM }

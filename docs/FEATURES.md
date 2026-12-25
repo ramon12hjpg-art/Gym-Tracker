@@ -161,11 +161,13 @@ que se agregue o cambie una funcionalidad.
 - **Fotos**:
   - Tomar foto con la cámara de la app: permiso de cámara con explicación, foto anterior como guía
     semitransparente, temporizador (3 o 10 s), cámara frontal o trasera, y revisión antes de guardar.
-  - O elegir de la galería con el selector del sistema (sin permisos).
+  - O elegir de la galería con el selector del sistema (sin permisos), **varias a la vez** (hasta
+    30). Cada una toma la fecha en que se tomó (EXIF); sin ese dato, la de hoy.
   - Se guardan comprimidas, en cuadrícula por mes, con visor, nota y opción de eliminar.
-  - **Comparar fotos** (con 2 o más): antes y después lado a lado, empezando por la más antigua y la
-    más reciente; tocar una foto la cambia. Muestra el tiempo entre ellas, el cambio de peso (registro
-    a 7 días o menos de cada foto) y las notas.
+  - **Comparar fotos** (con 2 o más): el botón activa la selección en la galería; se marcan 2 fotos
+    y se abren lado a lado (la más antigua como "antes"). Tocar una foto la cambia; elegir la del otro
+    lado las intercambia. Muestra el tiempo entre ellas, el cambio de peso (registro a 7 días o menos
+    de cada foto) y las notas.
 - **Ejercicios**:
   - Lista de los ejercicios hechos (sesiones, última fecha y mejor peso).
   - Gráfica por ejercicio con métricas según el tipo: peso máximo, 1RM estimado (Epley), volumen,

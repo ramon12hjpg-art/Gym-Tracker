@@ -117,12 +117,28 @@ class ProgressViewModel(
     private fun insertGoal(goal: GoalEntity) = viewModelScope.launch { db.goalDao().insert(goal) }
 
     // ----- Fotos -----
-    fun importPhoto(uri: Uri) {
+    /**
+     * Guarda las fotos elegidas en la galería, una por una (cada una queda guardada aunque otra
+     * falle). La fecha es la de la foto (EXIF) o, si no la trae, la de hoy.
+     */
+    fun importPhotos(uris: List<Uri>) {
+        if (uris.isEmpty()) return
         viewModelScope.launch {
-            runCatching {
-                val fileName = photoStorage.importFromUri(uri)
-                db.photoDao().insert(PhotoEntity(fileName = fileName, date = LocalDate.now().toEpochDay()))
-            }.onFailure { _message.value = "No se pudo guardar la foto" }
+            var saved = 0
+            uris.forEach { uri ->
+                runCatching {
+                    val day = photoStorage.takenEpochDay(uri) ?: LocalDate.now().toEpochDay()
+                    val fileName = photoStorage.importFromUri(uri)
+                    db.photoDao().insert(PhotoEntity(fileName = fileName, date = day))
+                }.onSuccess { saved++ }
+            }
+            val failed = uris.size - saved
+            _message.value = when {
+                failed == 0 && saved == 1 -> null
+                failed == 0 -> "$saved fotos guardadas"
+                saved == 0 -> if (failed == 1) "No se pudo guardar la foto" else "No se pudieron guardar las fotos"
+                else -> "$saved fotos guardadas; $failed no se pudieron guardar"
+            }
         }
     }
 

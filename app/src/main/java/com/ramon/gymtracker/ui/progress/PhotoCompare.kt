@@ -160,11 +160,14 @@ fun PhotoCompareScreen(onBack: () -> Unit) {
         val currentId = if (slot == 0) firstId else secondId
         val otherId = if (slot == 0) secondId else firstId
         PhotoChooserDialog(
-            photos = state.photos.filter { it.id != otherId },
+            photos = state.photos,
             selectedId = currentId,
             onDismiss = { choosing = null },
             onChoose = { id ->
-                if (slot == 0) firstId = id else secondId = id
+                // Elegir la foto del otro lado las intercambia.
+                if (id == otherId) {
+                    firstId = secondId.also { secondId = firstId }
+                } else if (slot == 0) firstId = id else secondId = id
                 choosing = null
             },
         )

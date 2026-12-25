@@ -71,6 +71,7 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
   el teléfono en reposo profundo o el ahorro de batería de MIUI puede llegar tarde.
 - [x] Gráficas de medidas corporales y composición (1.6.0).
 - [x] Foto propia de ejercicios personalizados (1.6.0).
+- [x] Comparar dos fotos de progreso lado a lado (1.6.1).
 
 ## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)
 
@@ -111,7 +112,6 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 
 ## Ideas futuras (sin compromiso)
 
-- Comparar dos fotos de progreso lado a lado.
 - Exportar el historial a CSV.
 - Discos configurables (p. ej. 1.25 kg o discos en libras) para la calculadora.
 - Ejercicios de cardio (caminadora, bicicleta, elíptica, escaladora, remo) con foto: el catálogo

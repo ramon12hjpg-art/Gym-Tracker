@@ -90,7 +90,12 @@ import java.time.LocalDate
 private val tabs = listOf("Cuerpo", "Objetivos", "Fotos", "Ejercicios")
 
 @Composable
-fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit, onOpenExercise: (Long) -> Unit = {}) {
+fun ProgressScreen(
+    onOpenPhoto: (Long) -> Unit,
+    onTakePhoto: () -> Unit,
+    onOpenExercise: (Long) -> Unit = {},
+    onComparePhotos: (Long, Long) -> Unit = { _, _ -> },
+) {
     val viewModel = appViewModel { c, _ -> ProgressViewModel(c.database, c.settingsRepository, c.photoStorage) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -151,7 +156,7 @@ fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit, onOpenE
             when (selectedTab) {
                 0 -> BodyTab(state, onAdd = { showBodyDialog = true }, onDelete = viewModel::deleteBodyEntry)
                 1 -> GoalsTab(state, viewModel, onAdd = { showGoalDialog = true })
-                2 -> PhotosTab(state.photos, onTakePhoto = onTakePhoto, onPickPhoto = pickPhoto, onOpenPhoto = onOpenPhoto)
+                2 -> PhotosTab(state.photos, onTakePhoto = onTakePhoto, onPickPhoto = pickPhoto, onOpenPhoto = onOpenPhoto, onCompare = onComparePhotos)
                 else -> ExercisesTab(exerciseHistory, state.unit, onOpen = onOpenExercise)
             }
         }

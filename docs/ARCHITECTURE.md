@@ -51,6 +51,7 @@ com.ramon.gymtracker
 │   ├── GoalProgress.kt        Progreso de objetivos
 │   ├── ExerciseProgress.kt    Sesiones por ejercicio, métricas y 1RM (gráfica de progreso)
 │   ├── PlateCalculator.kt     Discos por lado ↔ total, peso base por equipo (PlateLoad)
+│   ├── PhotoCompare.kt        Orden, peso cercano y tiempo entre dos fotos
 │   └── ReminderSchedule.kt    Próxima hora del recordatorio
 └── ui/
     ├── AppViewModelProvider.kt  helper appViewModel { container, handle -> VM }
@@ -105,7 +106,7 @@ aparece solo en las 5 secciones principales.
 | Inicio | `DashboardRoute` | — |
 | Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute`, `ExerciseSessionRoute(workoutExerciseId, editWorkoutId?)` |
 | Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `EditWorkoutRoute(workoutId)`, `RecordsRoute` |
-| Progreso | `ProgressRoute` | `PhotoViewerRoute(id)`, `ExerciseProgressRoute(exerciseId)` |
+| Progreso | `ProgressRoute` | `PhotoViewerRoute(id)`, `PhotoCompareRoute(first, second)`, `ExerciseProgressRoute(exerciseId)` |
 | Ajustes | `SettingsRoute` | `CustomExercisesRoute` |
 
 Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute` y se quita de la pila.

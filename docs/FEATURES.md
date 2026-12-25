@@ -163,6 +163,9 @@ que se agregue o cambie una funcionalidad.
     semitransparente, temporizador (3 o 10 s), cámara frontal o trasera, y revisión antes de guardar.
   - O elegir de la galería con el selector del sistema (sin permisos).
   - Se guardan comprimidas, en cuadrícula por mes, con visor, nota y opción de eliminar.
+  - **Comparar fotos** (con 2 o más): antes y después lado a lado, empezando por la más antigua y la
+    más reciente; tocar una foto la cambia. Muestra el tiempo entre ellas, el cambio de peso (registro
+    a 7 días o menos de cada foto) y las notas.
 - **Ejercicios**:
   - Lista de los ejercicios hechos (sesiones, última fecha y mejor peso).
   - Gráfica por ejercicio con métricas según el tipo: peso máximo, 1RM estimado (Epley), volumen,

@@ -347,3 +347,23 @@ class ReminderScheduleTest {
         assertEquals("07:05", ReminderSchedule.label(7 * 60 + 5))
     }
 }
+
+class PhotoCompareTest {
+    @Test
+    fun `ordena por fecha y usa el peso más cercano`() {
+        assertEquals(1L to 5L, PhotoCompare.ordered(5L, 1L) { it })
+        val weights = listOf(100L to 70.0, 110L to 68.0, 130L to 66.0)
+        assertEquals(70.0, PhotoCompare.weightNear(weights, 103L)!!, 0.0)
+        assertEquals(68.0, PhotoCompare.weightNear(weights, 107L)!!, 0.0)
+        assertEquals(70.0, PhotoCompare.weightNear(weights, 105L)!!, 0.0) // empate: el anterior
+        assertEquals(null, PhotoCompare.weightNear(weights, 120L))
+    }
+
+    @Test
+    fun `describe el tiempo entre fotos`() {
+        assertEquals("Mismo día", PhotoCompare.daysLabel(10, 10))
+        assertEquals("1 día", PhotoCompare.daysLabel(10, 11))
+        assertEquals("45 días", PhotoCompare.daysLabel(0, 45))
+        assertEquals("120 días (4 meses)", PhotoCompare.daysLabel(0, 120))
+    }
+}

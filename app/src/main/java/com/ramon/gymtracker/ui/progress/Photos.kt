@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -21,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Compare
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Button
@@ -81,7 +83,13 @@ private fun photoFile(fileName: String): File {
 
 /** Galería ordenada del más reciente al más antiguo, agrupada por mes. */
 @Composable
-fun PhotosTab(photos: List<PhotoEntity>, onTakePhoto: () -> Unit, onPickPhoto: () -> Unit, onOpenPhoto: (Long) -> Unit) {
+fun PhotosTab(
+    photos: List<PhotoEntity>,
+    onTakePhoto: () -> Unit,
+    onPickPhoto: () -> Unit,
+    onOpenPhoto: (Long) -> Unit,
+    onCompare: (Long, Long) -> Unit = { _, _ -> },
+) {
     if (photos.isEmpty()) {
         EmptyState(
             icon = Icons.Rounded.PhotoLibrary,
@@ -103,6 +111,16 @@ fun PhotosTab(photos: List<PhotoEntity>, onTakePhoto: () -> Unit, onPickPhoto: (
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        if (photos.size >= 2) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "compare") {
+                // La lista va de la más reciente a la más antigua: compara la primera con la última.
+                OutlinedButton(onClick = { onCompare(photos.last().id, photos.first().id) }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.Compare, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Comparar fotos")
+                }
+            }
+        }
         byMonth.forEach { (month, monthPhotos) ->
             item(span = { GridItemSpan(maxLineSpan) }, key = "header-$month") {
                 Text(

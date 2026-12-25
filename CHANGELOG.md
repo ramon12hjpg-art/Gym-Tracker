@@ -11,6 +11,14 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   como servicio, respaldo diario al disco duro con 30 días, tapa cerrada sin suspender, batería en
   modo conservación. Aún sin probar en la laptop. Diseño de datos de la red social en `docs/SOCIAL.md`.
 
+## [1.6.1] — 2026-12-25
+
+### Agregado
+- **Comparar fotos de progreso** lado a lado (Progreso › Fotos › Comparar fotos, con 2 fotos o más):
+  abre la más antigua contra la más reciente, cada una se cambia tocándola, y muestra el tiempo entre
+  ellas, el cambio de peso (si hay un registro a 7 días o menos de cada foto) y sus notas. Sin
+  cambios en la base de datos.
+
 ## [1.6.0] — 2026-12-25
 
 ### Agregado

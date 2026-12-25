@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -79,13 +81,18 @@ private fun photoFile(fileName: String): File {
 
 /** Galería ordenada del más reciente al más antiguo, agrupada por mes. */
 @Composable
-fun PhotosTab(photos: List<PhotoEntity>, onAdd: () -> Unit, onOpenPhoto: (Long) -> Unit) {
+fun PhotosTab(photos: List<PhotoEntity>, onTakePhoto: () -> Unit, onPickPhoto: () -> Unit, onOpenPhoto: (Long) -> Unit) {
     if (photos.isEmpty()) {
         EmptyState(
             icon = Icons.Rounded.PhotoLibrary,
             title = "Fotos de progreso",
-            message = "Elige fotos de tu galería para comparar tu evolución. Se guardan solo en este dispositivo.",
-            action = { OutlinedButton(onClick = onAdd) { Text("Agregar foto") } },
+            message = "Tómate una foto o elige una de tu galería para comparar tu evolución. Se guardan solo en este dispositivo.",
+            action = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onTakePhoto) { Text("Tomar foto") }
+                    OutlinedButton(onClick = onPickPhoto) { Text("Galería") }
+                }
+            },
         )
         return
     }

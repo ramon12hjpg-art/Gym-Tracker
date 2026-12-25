@@ -132,12 +132,16 @@ que se agregue o cambie una funcionalidad.
   - De peso corporal y de ejercicio: progreso automático.
   - Personales: progreso manual.
 - **Fotos**:
-  - Selector del sistema sin permisos.
+  - Tomar foto con la cámara de la app: permiso de cámara con explicación, foto anterior como guía
+    semitransparente, temporizador (3 o 10 s), cámara frontal o trasera, y revisión antes de guardar.
+  - O elegir de la galería con el selector del sistema (sin permisos).
   - Se guardan comprimidas, en cuadrícula por mes, con visor, nota y opción de eliminar.
 
 ## Ajustes
 - Nombre y unidad de peso (kg o lb; todo se guarda en kg).
 - Descanso entre series.
+- **Privacidad**: bloqueo con huella, rostro o PIN al abrir la app o al volver después de un minuto.
+  No entra en el respaldo (depende de cada teléfono).
 - Editar rutina y ejercicios personalizados (crear, editar y archivar).
 - **Respaldo**:
   - Exportar a un archivo ZIP con datos, fotos y ajustes.

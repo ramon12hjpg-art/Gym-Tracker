@@ -17,6 +17,8 @@ Compose y datos locales en Room. No usa red.
 | Preferencias | DataStore Preferences | 1.2.1 |
 | Serialización | kotlinx-serialization-json (rutas y respaldo) | 1.10.0 |
 | Imágenes | Coil 3 (`coil-compose`) | 3.3.0 |
+| Cámara | CameraX (`camera-camera2`, `camera-lifecycle`, `camera-view`) para fotos de progreso | 1.5.1 |
+| Bloqueo | `BiometricPrompt` del sistema (sin librería; minSdk 33) | — |
 | Pruebas | JUnit 4, AndroidX Test, room-testing | — |
 
 Todas las versiones están en `gradle/libs.versions.toml`. El release tiene R8 activado
@@ -117,6 +119,8 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | `RecordsViewModel` | `ui/history/RecordsScreen.kt` |
 | `ProgressViewModel` | `ui/progress/ProgressViewModel.kt` |
 | `PhotoViewerViewModel` | `ui/progress/Photos.kt` |
+| `PhotoCameraViewModel` (cámara de fotos de progreso) | `ui/progress/PhotoCamera.kt` |
+| Bloqueo de la app (`AppLock`, `LockScreen`; lo usa `MainActivity`) | `ui/lock/AppLock.kt` |
 | `SettingsViewModel`, `CustomExercisesViewModel` | `ui/settings/SettingsScreens.kt` |
 
 ## Almacenamiento

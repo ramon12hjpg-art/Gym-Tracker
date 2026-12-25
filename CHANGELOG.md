@@ -6,6 +6,25 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.3.0] — 2026-12-25
+
+### Agregado
+- Bloqueo con huella, rostro o PIN del teléfono (Ajustes › Privacidad):
+  - Lo pide al abrir la app y al volver después de más de un minuto fuera. Elegir una foto o un
+    respaldo no la bloquea.
+  - Para activarlo se confirma una vez. Si el teléfono ya no tiene bloqueo de pantalla, la app deja
+    pasar para que nunca te quedes fuera de tus datos.
+  - Con el bloqueo activo, la vista de apps recientes no muestra el contenido.
+  - Usa la API del sistema (sin librerías nuevas) y el permiso normal `USE_BIOMETRIC`.
+- Cámara propia para las fotos de progreso (Progreso › Fotos › Tomar foto):
+  - Pide el permiso de cámara con una explicación; si se niega para siempre, lleva a los ajustes
+    del teléfono.
+  - Muestra la foto anterior semitransparente como guía, con temporizador de 3 o 10 s, cámara
+    frontal o trasera, y revisión antes de guardar (Repetir / Guardar).
+  - La foto se guarda reducida en el almacenamiento interno, igual que las elegidas de la galería.
+  - Nueva dependencia: CameraX 1.5.1 (`camera-camera2`, `camera-lifecycle`, `camera-view`).
+- El botón de la pestaña Fotos ahora ofrece "Tomar foto" o "Elegir de la galería".
+
 ## [1.2.1] — 2026-12-24
 
 ### Cambiado

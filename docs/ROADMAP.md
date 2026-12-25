@@ -85,6 +85,9 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 - Retos por código (p. ej. 4 entrenamientos por semana en un mes), cada quien con su avance.
 
 **Etapa 2, con servidor** (Firebase o Supabase, plan gratis):
+- Inicio de sesión con Google como primer paso (decidido el 2026-12-25: se hace junto con el
+  servidor, no antes). Debe ser opcional: la app y los datos locales siguen funcionando sin cuenta
+  ni señal. Requiere proyecto de Firebase con la huella SHA de la llave y permiso de internet.
 - Cuentas, amigos por usuario o QR, muro con reacciones y comentarios.
 - Tabla del grupo (racha, días del mes, volumen), retos con fecha límite y récords comparados.
 

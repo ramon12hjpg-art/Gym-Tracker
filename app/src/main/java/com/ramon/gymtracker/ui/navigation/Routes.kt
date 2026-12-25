@@ -25,6 +25,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class WorkoutDetailRoute(val workoutId: Long)
 @Serializable object RecordsRoute
 @Serializable data class PhotoViewerRoute(val photoId: Long)
+@Serializable object PhotoCameraRoute
 @Serializable object CustomExercisesRoute
 
 data class TopLevelDestination(val route: Any, val label: String, val icon: ImageVector)

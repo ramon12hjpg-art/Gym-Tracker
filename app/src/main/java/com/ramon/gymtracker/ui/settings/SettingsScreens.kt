@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material.icons.rounded.Lock
+import com.ramon.gymtracker.ui.lock.AppLock
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -105,6 +108,8 @@ class SettingsViewModel(
     fun setUnit(unit: WeightUnit) = viewModelScope.launch { settingsRepository.setWeightUnit(unit) }
     fun setName(name: String) = viewModelScope.launch { settingsRepository.setUserName(name) }
     fun setRestSeconds(seconds: Int) = viewModelScope.launch { settingsRepository.setRestSeconds(seconds) }
+    fun setAppLock(enabled: Boolean) = viewModelScope.launch { settingsRepository.setAppLockEnabled(enabled) }
+    fun showMessage(text: String) { _message.value = text }
 
     fun export(uri: Uri) = runBackupTask("Respaldo exportado correctamente") { backupManager.export(uri) }
     fun import(uri: Uri) = runBackupTask("Datos restaurados correctamente") { backupManager.import(uri) }
@@ -132,6 +137,7 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showRestDialog by rememberSaveable { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
+    val context = LocalContext.current
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri?.let(viewModel::export)
@@ -185,6 +191,28 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
                     ListRowCompact(Icons.Rounded.EditCalendar, Green, "Editar rutina semanal", "Grupos musculares por día", onClick = onEditRoutine)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ListRowCompact(Icons.Rounded.FitnessCenter, Green, "Ejercicios personalizados", "Crear, editar o eliminar", onClick = onManageCustomExercises)
+                }
+            }
+            item { SectionTitle("Privacidad") }
+            item {
+                GymCard {
+                    val toggleLock = { enable: Boolean ->
+                        when {
+                            !enable -> viewModel.setAppLock(false)
+                            !AppLock.isAvailable(context) -> viewModel.showMessage(
+                                "Primero configura una huella o un bloqueo de pantalla en los ajustes del teléfono"
+                            )
+                            // Se confirma una vez para comprobar que funciona antes de activarlo.
+                            else -> AppLock.authenticate(context, "Activar bloqueo", onSuccess = { viewModel.setAppLock(true) })
+                        }
+                    }
+                    ListRow(
+                        title = "Bloqueo con huella o PIN",
+                        subtitle = "Pide desbloquear al abrir la app o al volver después de un minuto",
+                        leading = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = Purple) },
+                        trailing = { Switch(checked = s.appLockEnabled, onCheckedChange = { toggleLock(it) }) },
+                        onClick = { toggleLock(!s.appLockEnabled) },
+                    )
                 }
             }
             item { SectionTitle("Respaldo") }

@@ -21,6 +21,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -82,13 +87,14 @@ import java.time.LocalDate
 private val tabs = listOf("Cuerpo", "Objetivos", "Fotos")
 
 @Composable
-fun ProgressScreen(onOpenPhoto: (Long) -> Unit) {
+fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit) {
     val viewModel = appViewModel { c, _ -> ProgressViewModel(c.database, c.settingsRepository, c.photoStorage) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showBodyDialog by rememberSaveable { mutableStateOf(false) }
     var showGoalDialog by rememberSaveable { mutableStateOf(false) }
+    var showPhotoMenu by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Photo Picker del sistema: no requiere permisos de almacenamiento.
@@ -105,14 +111,28 @@ fun ProgressScreen(onOpenPhoto: (Long) -> Unit) {
         topBar = { GymTopBar("Progreso") },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                when (selectedTab) {
-                    0 -> showBodyDialog = true
-                    1 -> showGoalDialog = true
-                    else -> pickPhoto()
+            Box {
+                FloatingActionButton(onClick = {
+                    when (selectedTab) {
+                        0 -> showBodyDialog = true
+                        1 -> showGoalDialog = true
+                        else -> showPhotoMenu = true
+                    }
+                }) {
+                    Icon(if (selectedTab == 2) Icons.Rounded.AddAPhoto else Icons.Rounded.Add, contentDescription = "Agregar")
                 }
-            }) {
-                Icon(if (selectedTab == 2) Icons.Rounded.AddAPhoto else Icons.Rounded.Add, contentDescription = "Agregar")
+                DropdownMenu(expanded = showPhotoMenu, onDismissRequest = { showPhotoMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Tomar foto") },
+                        leadingIcon = { Icon(Icons.Rounded.PhotoCamera, contentDescription = null) },
+                        onClick = { showPhotoMenu = false; onTakePhoto() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Elegir de la galería") },
+                        leadingIcon = { Icon(Icons.Rounded.PhotoLibrary, contentDescription = null) },
+                        onClick = { showPhotoMenu = false; pickPhoto() },
+                    )
+                }
             }
         },
     ) { padding ->
@@ -126,7 +146,7 @@ fun ProgressScreen(onOpenPhoto: (Long) -> Unit) {
             when (selectedTab) {
                 0 -> BodyTab(state, onAdd = { showBodyDialog = true }, onDelete = viewModel::deleteBodyEntry)
                 1 -> GoalsTab(state, viewModel, onAdd = { showGoalDialog = true })
-                else -> PhotosTab(state.photos, onAdd = pickPhoto, onOpenPhoto = onOpenPhoto)
+                else -> PhotosTab(state.photos, onTakePhoto = onTakePhoto, onPickPhoto = pickPhoto, onOpenPhoto = onOpenPhoto)
             }
         }
     }

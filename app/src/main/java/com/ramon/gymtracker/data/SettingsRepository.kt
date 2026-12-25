@@ -1,6 +1,7 @@
 package com.ramon.gymtracker.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -20,6 +21,8 @@ data class UserSettings(
     val restSeconds: Int = DEFAULT_REST_SECONDS,
     /** Última versión del catálogo de ejercicios ya sincronizada con la base. */
     val catalogVersion: Int = 0,
+    /** Pedir huella/PIN al abrir la app. No va en el respaldo: depende de cada teléfono. */
+    val appLockEnabled: Boolean = false,
 )
 
 const val DEFAULT_REST_SECONDS = 90
@@ -30,6 +33,7 @@ class SettingsRepository(private val context: Context) {
     private val weightUnitKey = stringPreferencesKey("weight_unit")
     private val restSecondsKey = intPreferencesKey("rest_seconds")
     private val catalogVersionKey = intPreferencesKey("catalog_version")
+    private val appLockKey = booleanPreferencesKey("app_lock")
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
@@ -37,6 +41,7 @@ class SettingsRepository(private val context: Context) {
             weightUnit = prefs[weightUnitKey]?.let { runCatching { WeightUnit.valueOf(it) }.getOrNull() } ?: WeightUnit.KG,
             restSeconds = prefs[restSecondsKey] ?: DEFAULT_REST_SECONDS,
             catalogVersion = prefs[catalogVersionKey] ?: 0,
+            appLockEnabled = prefs[appLockKey] ?: false,
         )
     }
 
@@ -56,5 +61,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCatalogVersion(version: Int) {
         context.dataStore.edit { it[catalogVersionKey] = version }
+    }
+
+    suspend fun setAppLockEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[appLockKey] = enabled }
     }
 }

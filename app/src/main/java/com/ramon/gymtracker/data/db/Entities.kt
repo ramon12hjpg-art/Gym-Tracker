@@ -278,6 +278,15 @@ data class CompletedSetRow(
     val startedAt: Long,
 )
 
+/** Serie hecha de un ejercicio, con su tipo, para la gráfica de progreso. */
+data class ExerciseSetRow(
+    val workoutId: Long,
+    val startedAt: Long,
+    val weightKg: Double,
+    val reps: Int,
+    val type: SetType,
+)
+
 /** Ejercicio que aparece en el historial, para el filtro por ejercicio. */
 data class HistoryExerciseOption(val exerciseId: Long, val exerciseName: String)
 

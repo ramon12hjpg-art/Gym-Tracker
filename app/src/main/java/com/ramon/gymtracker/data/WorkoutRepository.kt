@@ -60,10 +60,12 @@ class WorkoutRepository(private val db: GymDatabase) {
         return workoutExerciseId
     }
 
-    suspend fun addSet(workoutExerciseId: Long, previous: WorkoutSetEntity?) {
+    /** [completed]: al editar un entrenamiento terminado, la serie agregada ya cuenta como hecha. */
+    suspend fun addSet(workoutExerciseId: Long, previous: WorkoutSetEntity?, completed: Boolean = false) {
         workoutDao.insertSet(
             WorkoutSetEntity(
                 workoutExerciseId = workoutExerciseId,
+                isCompleted = completed,
                 position = (previous?.position ?: -1) + 1,
                 weightKg = previous?.weightKg ?: 0.0,
                 reps = previous?.reps ?: 0,
@@ -166,6 +168,18 @@ class WorkoutRepository(private val db: GymDatabase) {
         }
         workoutDao.updateWorkout(workout.workout.copy(finishedAt = System.currentTimeMillis()))
         workoutId
+    }
+
+    /**
+     * Al terminar de editar un entrenamiento ya guardado: quita series sin marcar, etapas vacías y
+     * ejercicios sin series. Conserva las fechas y nunca borra el entrenamiento (eso solo con
+     * "Eliminar"). Devuelve cuántas series hechas quedaron.
+     */
+    suspend fun tidyFinishedWorkout(workoutId: Long): Int = db.withTransaction {
+        workoutDao.deleteIncompleteSets(workoutId)
+        workoutDao.deleteEmptySegments(workoutId)
+        workoutDao.deleteEmptyExercises(workoutId)
+        workoutDao.getWorkout(workoutId)?.exercises?.sumOf { it.sets.size } ?: 0
     }
 
     private fun roundToHalf(kg: Double): Double = Math.round(kg * 2) / 2.0

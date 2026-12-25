@@ -1,5 +1,6 @@
 package com.ramon.gymtracker.ui.navigation
 
+import com.ramon.gymtracker.ui.progress.ExerciseProgressScreen
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import com.ramon.gymtracker.ui.appContainer
@@ -112,6 +113,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                     ProgressScreen(
                         onOpenPhoto = { navController.navigate(PhotoViewerRoute(it)) },
                         onTakePhoto = { navController.navigate(PhotoCameraRoute) },
+                        onOpenExercise = { navController.navigate(ExerciseProgressRoute(it)) },
                     )
                 }
                 composable<SettingsRoute> {
@@ -146,13 +148,37 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                     )
                 }
                 composable<ExerciseSessionRoute> { entry ->
+                    val route = entry.toRoute<ExerciseSessionRoute>()
                     ExerciseSessionScreen(
-                        startId = entry.toRoute<ExerciseSessionRoute>().workoutExerciseId,
+                        startId = route.workoutExerciseId,
                         onBack = navController::popBackStack,
+                        editWorkoutId = route.editWorkoutId,
+                        onOpenProgress = { navController.navigate(ExerciseProgressRoute(it)) },
+                    )
+                }
+                composable<EditWorkoutRoute> { entry ->
+                    val workoutId = entry.toRoute<EditWorkoutRoute>().workoutId
+                    ActiveWorkoutScreen(
+                        onBack = navController::popBackStack,
+                        onOpenExercise = { navController.navigate(ExerciseSessionRoute(it, editWorkoutId = workoutId)) },
+                        onFinished = {},
+                        editWorkoutId = workoutId,
+                        // Borrado desde la edición: vuelve a donde estaba antes del detalle.
+                        onDeleted = { navController.popBackStack<WorkoutDetailRoute>(inclusive = true) },
+                    )
+                }
+                composable<ExerciseProgressRoute> {
+                    ExerciseProgressScreen(
+                        onBack = navController::popBackStack,
+                        onOpenWorkout = { navController.navigate(WorkoutDetailRoute(it)) },
                     )
                 }
                 composable<WorkoutDetailRoute> {
-                    WorkoutDetailScreen(onBack = navController::popBackStack)
+                    WorkoutDetailScreen(
+                        onBack = navController::popBackStack,
+                        onEdit = { navController.navigate(EditWorkoutRoute(it)) },
+                        onOpenProgress = { navController.navigate(ExerciseProgressRoute(it)) },
+                    )
                 }
                 composable<RecordsRoute> {
                     RecordsScreen(onBack = navController::popBackStack)

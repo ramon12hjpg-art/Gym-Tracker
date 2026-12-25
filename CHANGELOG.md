@@ -11,6 +11,26 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   como servicio, respaldo diario al disco duro con 30 días, tapa cerrada sin suspender, batería en
   modo conservación. Aún sin probar en la laptop. Diseño de datos de la red social en `docs/SOCIAL.md`.
 
+## [1.5.0] — 2026-12-25
+
+### Agregado
+- **Gráfica de progreso por ejercicio**: nueva pestaña Progreso › Ejercicios con los ejercicios que
+  has hecho; cada uno abre su gráfica (peso máximo, 1RM estimado con Epley, volumen, repeticiones o
+  tiempo, según el ejercicio), su mejor marca, el cambio desde la primera sesión y la lista de
+  sesiones. También se abre tocando un ejercicio en el detalle de un entrenamiento o desde el menú
+  "Ver progreso" durante el entrenamiento. Solo cuenta series marcadas de entrenamientos terminados;
+  el calentamiento no cuenta.
+- **Pantalla encendida durante el entrenamiento** (Ajustes › Entrenamiento, activado por defecto).
+- **Aviso de descanso en segundo plano**: cuenta regresiva en las notificaciones mientras corre el
+  descanso y aviso con vibración al terminar si estás en otra app. Pide el permiso de notificaciones
+  la primera vez que entras a un entrenamiento; se puede apagar en Ajustes.
+- **Editar un entrenamiento terminado** (botón lápiz en su detalle): corregir pesos y repeticiones,
+  agregar o quitar series y ejercicios. Las fechas y la duración no cambian. Al terminar se quitan
+  las series sin marcar; si no queda ninguna, ofrece eliminar el entrenamiento.
+
+### Notas
+- Sin cambios en la base de datos (versión 3); solo una consulta nueva.
+
 ## [1.4.0] — 2026-12-25
 
 ### Agregado

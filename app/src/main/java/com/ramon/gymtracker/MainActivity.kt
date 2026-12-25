@@ -114,12 +114,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        (application as GymTrackerApp).container.restNotifier.appVisible = true
         if (stoppedAt != 0L && SystemClock.elapsedRealtime() - stoppedAt > LOCK_AFTER_MS) unlocked = false
         stoppedAt = 0L
     }
 
     override fun onStop() {
         super.onStop()
+        (application as GymTrackerApp).container.restNotifier.appVisible = false
         if (!isChangingConfigurations) stoppedAt = SystemClock.elapsedRealtime()
     }
 

@@ -36,6 +36,11 @@ data class ActiveWorkoutUiState(
     val lastTime: Map<Long, List<WorkoutSetEntity>> = emptyMap(),
     /** Ejercicios de la biblioteca por id (para catálogo, equipo e imágenes). */
     val library: Map<Long, ExerciseEntity> = emptyMap(),
+    /** Editando un entrenamiento ya terminado (no hay descanso ni "Finalizar"). */
+    val isEditing: Boolean = false,
+    val keepScreenOn: Boolean = true,
+    val restAlert: Boolean = true,
+    val notificationsAsked: Boolean = true,
 ) {
     val exercises: List<WorkoutExerciseWithSets> get() = workout?.sortedExercises.orEmpty()
     val completedSetCount: Int get() = workout?.exercises?.sumOf { e -> e.sets.count { it.isCompleted } } ?: 0
@@ -49,20 +54,26 @@ sealed interface FinishResult {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ActiveWorkoutViewModel(private val container: AppContainer) : ViewModel() {
+class ActiveWorkoutViewModel(
+    private val container: AppContainer,
+    /** Si no es null, se edita ese entrenamiento terminado en lugar del que está en curso. */
+    private val editWorkoutId: Long? = null,
+) : ViewModel() {
+    val isEditing: Boolean get() = editWorkoutId != null
 
     private val workoutDao = container.database.workoutDao()
     private val repository = container.workoutRepository
     val catalog = container.catalog
 
-    private val activeWorkout = workoutDao.observeActiveWorkout()
+    private val activeWorkout = editWorkoutId?.let { workoutDao.observeWorkout(it) } ?: workoutDao.observeActiveWorkout()
 
     private val exerciseIds = activeWorkout
         .map { w -> w?.exercises?.map { it.exercise.exerciseId }?.toSet().orEmpty() }
         .distinctUntilChanged()
 
     private val lastTime = exerciseIds
-        .mapLatest { ids -> ids.associateWith { workoutDao.getLastCompletedSets(it) } }
+        // Al editar, "la última vez" sería este mismo entrenamiento: no se muestra.
+        .mapLatest { ids -> if (isEditing) emptyMap() else ids.associateWith { workoutDao.getLastCompletedSets(it) } }
         .onStart { emit(emptyMap()) }
 
     private val library = exerciseIds
@@ -75,7 +86,9 @@ class ActiveWorkoutViewModel(private val container: AppContainer) : ViewModel() 
     ) { workout, settings, last, lib ->
         ActiveWorkoutUiState(
             loaded = true, workout = workout, unit = settings.weightUnit, restSeconds = settings.restSeconds,
-            lastTime = last, library = lib,
+            lastTime = last, library = lib, isEditing = isEditing,
+            keepScreenOn = settings.keepScreenOn, restAlert = settings.restAlert,
+            notificationsAsked = settings.notificationsAsked,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActiveWorkoutUiState())
 
@@ -97,7 +110,7 @@ class ActiveWorkoutViewModel(private val container: AppContainer) : ViewModel() 
     fun updateWeight(setId: Long, kg: Double) = launch { repository.updateSetWeight(setId, kg) }
     fun updateReps(setId: Long, reps: Int) = launch { repository.updateSetReps(setId, reps) }
     fun deleteSet(setId: Long) = launch { repository.deleteSet(setId) }
-    fun addSet(workoutExerciseId: Long, last: WorkoutSetEntity?) = launch { repository.addSet(workoutExerciseId, last) }
+    fun addSet(workoutExerciseId: Long, last: WorkoutSetEntity?) = launch { repository.addSet(workoutExerciseId, last, completed = isEditing) }
     fun setType(setId: Long, type: SetType) = launch { repository.setSetType(setId, type) }
     fun copyToSet(setId: Long, from: WorkoutSetEntity) = launch { repository.copyToSet(setId, from.weightKg, from.reps) }
     fun addSegment(setId: Long) = launch { repository.addSegment(setId) }
@@ -110,7 +123,7 @@ class ActiveWorkoutViewModel(private val container: AppContainer) : ViewModel() 
     /** Marca o desmarca una serie. Al marcarla arranca el descanso configurado. */
     fun setCompleted(setId: Long, completed: Boolean, startRest: Boolean = true) = launch {
         repository.updateSetCompleted(setId, completed)
-        if (completed && startRest) container.restTimer.start(uiState.value.restSeconds)
+        if (completed && startRest && !isEditing) container.restTimer.start(uiState.value.restSeconds)
     }
 
     fun adjustRest(delta: Int) = container.restTimer.adjust(delta)
@@ -158,6 +171,19 @@ class ActiveWorkoutViewModel(private val container: AppContainer) : ViewModel() 
             repository.discardWorkout(workoutId)
             _finishResult.value = FinishResult.Discarded
         }
+    }
+
+    fun markNotificationsAsked() = launch { container.settingsRepository.setNotificationsAsked() }
+
+    /** Terminar de editar: limpia lo no marcado. [onDone] recibe cuántas series hechas quedaron. */
+    fun finishEditing(onDone: (Int) -> Unit) {
+        val id = editWorkoutId ?: return
+        viewModelScope.launch { onDone(repository.tidyFinishedWorkout(id)) }
+    }
+
+    fun deleteEditedWorkout(onDone: () -> Unit) {
+        val id = editWorkoutId ?: return
+        viewModelScope.launch { repository.deleteFinishedWorkout(id); onDone() }
     }
 
     private fun launch(block: suspend () -> Unit) {

@@ -84,13 +84,14 @@ import com.ramon.gymtracker.ui.theme.Blue
 import com.ramon.gymtracker.ui.theme.Green
 import java.time.LocalDate
 
-private val tabs = listOf("Cuerpo", "Objetivos", "Fotos")
+private val tabs = listOf("Cuerpo", "Objetivos", "Fotos", "Ejercicios")
 
 @Composable
-fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit) {
+fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit, onOpenExercise: (Long) -> Unit = {}) {
     val viewModel = appViewModel { c, _ -> ProgressViewModel(c.database, c.settingsRepository, c.photoStorage) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val exerciseHistory by viewModel.exerciseHistory.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showBodyDialog by rememberSaveable { mutableStateOf(false) }
     var showGoalDialog by rememberSaveable { mutableStateOf(false) }
@@ -111,7 +112,8 @@ fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit) {
         topBar = { GymTopBar("Progreso") },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            Box {
+            // La pestaña Ejercicios solo muestra datos: no tiene botón de agregar.
+            if (selectedTab != 3) Box {
                 FloatingActionButton(onClick = {
                     when (selectedTab) {
                         0 -> showBodyDialog = true
@@ -146,7 +148,8 @@ fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit) {
             when (selectedTab) {
                 0 -> BodyTab(state, onAdd = { showBodyDialog = true }, onDelete = viewModel::deleteBodyEntry)
                 1 -> GoalsTab(state, viewModel, onAdd = { showGoalDialog = true })
-                else -> PhotosTab(state.photos, onTakePhoto = onTakePhoto, onPickPhoto = pickPhoto, onOpenPhoto = onOpenPhoto)
+                2 -> PhotosTab(state.photos, onTakePhoto = onTakePhoto, onPickPhoto = pickPhoto, onOpenPhoto = onOpenPhoto)
+                else -> ExercisesTab(exerciseHistory, state.unit, onOpen = onOpenExercise)
             }
         }
     }

@@ -1,5 +1,9 @@
 package com.ramon.gymtracker.ui.settings
 
+import android.Manifest
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.LightMode
+import com.ramon.gymtracker.data.RestNotifier
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -109,6 +113,8 @@ class SettingsViewModel(
     fun setName(name: String) = viewModelScope.launch { settingsRepository.setUserName(name) }
     fun setRestSeconds(seconds: Int) = viewModelScope.launch { settingsRepository.setRestSeconds(seconds) }
     fun setAppLock(enabled: Boolean) = viewModelScope.launch { settingsRepository.setAppLockEnabled(enabled) }
+    fun setKeepScreenOn(enabled: Boolean) = viewModelScope.launch { settingsRepository.setKeepScreenOn(enabled) }
+    fun setRestAlert(enabled: Boolean) = viewModelScope.launch { settingsRepository.setRestAlert(enabled) }
     fun showMessage(text: String) { _message.value = text }
 
     fun export(uri: Uri) = runBackupTask("Respaldo exportado correctamente") { backupManager.export(uri) }
@@ -138,6 +144,9 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
     var showRestDialog by rememberSaveable { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
     val context = LocalContext.current
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) viewModel.showMessage("Sin permiso de notificaciones el aviso no se mostrará. Puedes darlo en los ajustes del teléfono.")
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri?.let(viewModel::export)
@@ -187,6 +196,26 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
             item {
                 GymCard {
                     ListRowCompact(Icons.Rounded.Timer, Green, "Descanso entre series", restLabel(s.restSeconds)) { showRestDialog = true }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    val toggleRestAlert = { enable: Boolean ->
+                        viewModel.setRestAlert(enable)
+                        if (enable && !RestNotifier.canNotify(context)) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    ListRow(
+                        title = "Aviso de descanso",
+                        subtitle = "Cuenta regresiva en las notificaciones y vibración al terminar si estás en otra app",
+                        leading = { Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = Green) },
+                        trailing = { Switch(checked = s.restAlert, onCheckedChange = { toggleRestAlert(it) }) },
+                        onClick = { toggleRestAlert(!s.restAlert) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ListRow(
+                        title = "Pantalla encendida",
+                        subtitle = "No dejar que se apague durante un entrenamiento",
+                        leading = { Icon(Icons.Rounded.LightMode, contentDescription = null, tint = Green) },
+                        trailing = { Switch(checked = s.keepScreenOn, onCheckedChange = { viewModel.setKeepScreenOn(it) }) },
+                        onClick = { viewModel.setKeepScreenOn(!s.keepScreenOn) },
+                    )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ListRowCompact(Icons.Rounded.EditCalendar, Green, "Editar rutina semanal", "Grupos musculares por día", onClick = onEditRoutine)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

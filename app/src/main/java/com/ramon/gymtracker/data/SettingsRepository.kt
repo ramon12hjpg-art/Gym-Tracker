@@ -23,6 +23,12 @@ data class UserSettings(
     val catalogVersion: Int = 0,
     /** Pedir huella/PIN al abrir la app. No va en el respaldo: depende de cada teléfono. */
     val appLockEnabled: Boolean = false,
+    /** No dejar que la pantalla se apague durante un entrenamiento en curso. */
+    val keepScreenOn: Boolean = true,
+    /** Notificación con cuenta regresiva del descanso y aviso al terminar si estás fuera de la app. */
+    val restAlert: Boolean = true,
+    /** Ya se pidió una vez el permiso de notificaciones (no volver a pedirlo solo). */
+    val notificationsAsked: Boolean = false,
 )
 
 const val DEFAULT_REST_SECONDS = 90
@@ -34,6 +40,9 @@ class SettingsRepository(private val context: Context) {
     private val restSecondsKey = intPreferencesKey("rest_seconds")
     private val catalogVersionKey = intPreferencesKey("catalog_version")
     private val appLockKey = booleanPreferencesKey("app_lock")
+    private val keepScreenOnKey = booleanPreferencesKey("keep_screen_on")
+    private val restAlertKey = booleanPreferencesKey("rest_alert")
+    private val notificationsAskedKey = booleanPreferencesKey("notifications_asked")
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
@@ -42,6 +51,9 @@ class SettingsRepository(private val context: Context) {
             restSeconds = prefs[restSecondsKey] ?: DEFAULT_REST_SECONDS,
             catalogVersion = prefs[catalogVersionKey] ?: 0,
             appLockEnabled = prefs[appLockKey] ?: false,
+            keepScreenOn = prefs[keepScreenOnKey] ?: true,
+            restAlert = prefs[restAlertKey] ?: true,
+            notificationsAsked = prefs[notificationsAskedKey] ?: false,
         )
     }
 
@@ -65,5 +77,17 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAppLockEnabled(enabled: Boolean) {
         context.dataStore.edit { it[appLockKey] = enabled }
+    }
+
+    suspend fun setKeepScreenOn(enabled: Boolean) {
+        context.dataStore.edit { it[keepScreenOnKey] = enabled }
+    }
+
+    suspend fun setRestAlert(enabled: Boolean) {
+        context.dataStore.edit { it[restAlertKey] = enabled }
+    }
+
+    suspend fun setNotificationsAsked() {
+        context.dataStore.edit { it[notificationsAskedKey] = true }
     }
 }

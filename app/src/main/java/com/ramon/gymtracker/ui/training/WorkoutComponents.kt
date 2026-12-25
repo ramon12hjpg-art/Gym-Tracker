@@ -1,5 +1,7 @@
 package com.ramon.gymtracker.ui.training
 
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.DisposableEffect
 import android.os.VibrationEffect
 import android.os.VibratorManager
 import androidx.compose.foundation.background
@@ -472,5 +474,23 @@ fun WorkoutBottomArea(rest: RestState?, onAdjust: (Int) -> Unit, onStop: () -> U
     Column(Modifier.navigationBarsPadding()) {
         RestTimerBar(rest, onAdjust, onStop)
         content()
+    }
+}
+
+/** Pantallas que piden mantener la pantalla encendida; se cuenta para no apagarla al pasar de una a otra. */
+private object ScreenOnRequests { var count = 0 }
+
+/** Mantiene la pantalla encendida mientras este composable esté visible y [enabled] sea true. */
+@Composable
+fun KeepScreenOn(enabled: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, enabled) {
+        if (!enabled) return@DisposableEffect onDispose {}
+        ScreenOnRequests.count++
+        view.keepScreenOn = true
+        onDispose {
+            ScreenOnRequests.count--
+            view.keepScreenOn = ScreenOnRequests.count > 0
+        }
     }
 }

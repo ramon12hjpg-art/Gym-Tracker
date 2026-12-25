@@ -1,5 +1,6 @@
 package com.ramon.gymtracker.ui.training
 
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,8 +68,13 @@ import kotlinx.coroutines.launch
  * al marcar una serie pasa al siguiente ejercicio del grupo y el descanso empieza al cerrar la ronda.
  */
 @Composable
-fun ExerciseSessionScreen(startId: Long, onBack: () -> Unit) {
-    val viewModel = appViewModel { c, _ -> ActiveWorkoutViewModel(c) }
+fun ExerciseSessionScreen(
+    startId: Long,
+    onBack: () -> Unit,
+    editWorkoutId: Long? = null,
+    onOpenProgress: (Long) -> Unit = {},
+) {
+    val viewModel = appViewModel { c, _ -> ActiveWorkoutViewModel(c, editWorkoutId) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val rest by viewModel.rest.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -76,6 +82,7 @@ fun ExerciseSessionScreen(startId: Long, onBack: () -> Unit) {
     LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.messageShown() } }
 
     LaunchedEffect(state.loaded, state.workout) { if (state.loaded && state.workout == null) onBack() }
+    KeepScreenOn(state.keepScreenOn && !viewModel.isEditing && state.workout != null)
     val exercises = state.exercises
     if (exercises.isEmpty()) {
         Scaffold(topBar = { GymTopBar("Ejercicio", onBack = onBack) }) { Box(Modifier.padding(it)) }
@@ -91,7 +98,7 @@ fun ExerciseSessionScreen(startId: Long, onBack: () -> Unit) {
         topBar = {
             GymTopBar(
                 title = "${pager.currentPage + 1} de ${exercises.size}",
-                subtitle = state.workout?.let { elapsedLabel(it.workout.startedAt) },
+                subtitle = state.workout?.let { if (viewModel.isEditing) "Editando" else elapsedLabel(it.workout.startedAt) },
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }, enabled = pager.currentPage > 0) {
@@ -110,6 +117,11 @@ fun ExerciseSessionScreen(startId: Long, onBack: () -> Unit) {
                             )
                         }
                         DropdownMenuItem(
+                            text = { Text("Ver progreso") },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ShowChart, contentDescription = null) },
+                            onClick = { menuOpen = false; current?.let { onOpenProgress(it.exercise.exerciseId) } },
+                        )
+                        DropdownMenuItem(
                             text = { Text("Quitar del entrenamiento", color = MaterialTheme.colorScheme.error) },
                             leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                             onClick = { menuOpen = false; current?.let { viewModel.removeExercise(it.exercise.id) } },
@@ -118,7 +130,7 @@ fun ExerciseSessionScreen(startId: Long, onBack: () -> Unit) {
                 },
             )
         },
-        bottomBar = { WorkoutBottomArea(rest, viewModel::adjustRest, viewModel::stopRest) },
+        bottomBar = { WorkoutBottomArea(if (viewModel.isEditing) null else rest, viewModel::adjustRest, viewModel::stopRest) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().padding(padding), key = { exercises[it].exercise.id }) { page ->
@@ -195,8 +207,9 @@ private fun ExercisePage(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("ÚLTIMA VEZ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
+                // Al editar un entrenamiento terminado no hay "última vez" que mostrar.
+                if (!state.isEditing) Text("ÚLTIMA VEZ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!state.isEditing) Text(
                     if (previous.isEmpty()) "Sin registro anterior de este ejercicio"
                     else previous.joinToString("   ") { setSummary(it, state.unit, isTime) },
                     style = MaterialTheme.typography.bodyLarge,

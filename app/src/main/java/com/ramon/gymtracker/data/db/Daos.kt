@@ -323,6 +323,17 @@ interface WorkoutDao {
     )
     fun observeCompletedSets(): Flow<List<CompletedSetRow>>
 
+    /** Series hechas de un ejercicio en entrenamientos terminados (gráfica de progreso). */
+    @Query(
+        """SELECT w.id AS workoutId, w.startedAt, s.weightKg, s.reps, s.type
+           FROM workout_sets s
+           JOIN workout_exercises we ON we.id = s.workoutExerciseId
+           JOIN workouts w ON w.id = we.workoutId
+           WHERE we.exerciseId = :exerciseId AND w.finishedAt IS NOT NULL AND s.isCompleted = 1
+           ORDER BY w.startedAt, s.position"""
+    )
+    fun observeExerciseSets(exerciseId: Long): Flow<List<ExerciseSetRow>>
+
     /** Series de la última vez que se completó el ejercicio (excluye el entrenamiento en curso). */
     @Query(
         """SELECT s.* FROM workout_sets s

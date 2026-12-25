@@ -103,6 +103,10 @@ que se agregue o cambie una funcionalidad.
   - Botones −15 s, +15 s y Saltar.
   - Vibra al terminar y sigue corriendo aunque cambies de pantalla.
   - Duración configurable en Ajustes (apagado, o de 30 s a 5 min; 1:30 por defecto).
+  - Con la app en segundo plano: cuenta regresiva en las notificaciones y aviso con vibración al
+    terminar (servicio en primer plano; se puede apagar en Ajustes).
+- **Pantalla encendida** mientras estás en un entrenamiento (se puede apagar en Ajustes).
+- **"Ver progreso"** en el menú de cada ejercicio abre su gráfica.
 - **"Guardar en récords"** desde el menú de una serie (acción manual).
 - **Guardado automático**: cada cambio se guarda en la base al instante. Si sales o se cierra la app,
   el entrenamiento sigue en curso.
@@ -119,6 +123,10 @@ que se agregue o cambie una funcionalidad.
   - Cada ejercicio con su foto y la etiqueta de superserie.
   - Series con número o tipo, peso, repeticiones y etapas de drop o rest-pause.
 - Eliminar un entrenamiento con confirmación. Los registros antiguos nunca se borran solos.
+- **Editar un entrenamiento terminado** (lápiz en el detalle): misma pantalla del entrenamiento, sin
+  temporizador ni "última vez". Las series nuevas entran ya marcadas; al tocar Listo se quitan las
+  que queden sin marcar. Fechas y duración se conservan. Si no queda ninguna serie, ofrece eliminarlo.
+- Tocar un ejercicio del detalle abre su gráfica de progreso.
 - **Compartir entrenamiento**: tarjeta de imagen (1080×1350) con grupos, datos, la mejor serie de
   cada ejercicio (hasta 6) y la racha, con vista previa antes de enviar.
 
@@ -145,10 +153,16 @@ que se agregue o cambie una funcionalidad.
     semitransparente, temporizador (3 o 10 s), cámara frontal o trasera, y revisión antes de guardar.
   - O elegir de la galería con el selector del sistema (sin permisos).
   - Se guardan comprimidas, en cuadrícula por mes, con visor, nota y opción de eliminar.
+- **Ejercicios**:
+  - Lista de los ejercicios hechos (sesiones, última fecha y mejor peso).
+  - Gráfica por ejercicio con métricas según el tipo: peso máximo, 1RM estimado (Epley), volumen,
+    repeticiones máximas o totales, mejor tiempo. Mejor marca, última vez y cambio desde la primera
+    sesión; lista de sesiones que abre cada entrenamiento.
+  - Cuenta solo series marcadas de entrenamientos terminados, sin calentamiento.
 
 ## Ajustes
 - Nombre y unidad de peso (kg o lb; todo se guarda en kg).
-- Descanso entre series.
+- Descanso entre series, aviso de descanso en segundo plano y pantalla encendida.
 - **Privacidad**: bloqueo con huella, rostro o PIN al abrir la app o al volver después de un minuto.
   No entra en el respaldo (depende de cada teléfono).
 - Editar rutina y ejercicios personalizados (crear, editar y archivar).

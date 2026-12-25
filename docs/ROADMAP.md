@@ -59,15 +59,14 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 
 - [x] Temporizador de descanso (1.1.0). Vibra con la app abierta; no hay notificación en segundo
   plano, lo que requeriría pedir el permiso de notificaciones.
-- [ ] Mantener la pantalla encendida durante el entrenamiento (se propuso y no se eligió).
-- [ ] Temporizador de descanso con notificación si la app está en segundo plano.
+- [x] Mantener la pantalla encendida durante el entrenamiento (1.5.0).
+- [x] Temporizador de descanso con notificación si la app está en segundo plano (1.5.0).
+- [x] Gráfica de progreso por ejercicio (1.5.0).
+- [x] Editar un entrenamiento terminado (1.5.0).
 
 ## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)
 
-- **Gráfica de progreso por ejercicio** (peso máximo o volumen en el tiempo) dentro de la pantalla
-  del ejercicio.
 - **Reordenar ejercicios** del entrenamiento y de la rutina arrastrando.
-- **Editar un entrenamiento terminado** (hoy solo se puede ver o borrar).
 - **Superseries guardadas en la rutina**, para no tener que vincularlas en cada entrenamiento.
 - **Nota por entrenamiento o ejercicio** (sensaciones, ajustes de máquina).
 - **Fotos de un ejercicio personalizado** tomadas por el usuario.

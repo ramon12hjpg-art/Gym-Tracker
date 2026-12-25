@@ -3,6 +3,8 @@ package com.ramon.gymtracker.domain
 import com.ramon.gymtracker.data.DayPlan
 import com.ramon.gymtracker.data.db.CompletedSetRow
 import com.ramon.gymtracker.data.db.ExerciseEntity
+import com.ramon.gymtracker.data.db.ExerciseSetRow
+import com.ramon.gymtracker.data.db.SetType
 import com.ramon.gymtracker.data.model.MuscleGroup
 import com.ramon.gymtracker.data.model.ExerciseType
 import org.junit.Assert.assertEquals
@@ -261,5 +263,41 @@ class ShareCardsTest {
     @Test
     fun `sin racha no hay pie`() {
         assertNull(ShareCards.workout("hoy", null, emptyList(), 0, null, 0).footer)
+    }
+}
+
+class ExerciseProgressTest {
+    private fun row(workout: Long, day: Long, kg: Double, reps: Int, type: SetType = SetType.NORMAL) =
+        ExerciseSetRow(workoutId = workout, startedAt = day * 86_400_000, weightKg = kg, reps = reps, type = type)
+
+    @Test
+    fun `agrupa por entrenamiento e ignora el calentamiento`() {
+        val sessions = ExerciseProgress.sessions(listOf(
+            row(1, 1, 100.0, 10, SetType.WARMUP), row(1, 1, 60.0, 8), row(1, 1, 60.0, 10), row(1, 1, 50.0, 12),
+            row(2, 5, 62.5, 6),
+        ))
+        assertEquals(2, sessions.size)
+        val first = sessions[0]
+        assertEquals(60.0, first.bestWeightKg, 0.0)
+        assertEquals(10, first.bestReps)            // a igual peso, más repeticiones
+        assertEquals(3, first.workingSets)
+        assertEquals(60.0 * 8 + 60.0 * 10 + 50.0 * 12, first.volumeKg, 0.001)
+        assertEquals(80.0, first.estimatedOneRepMaxKg, 0.001) // 60 × (1 + 10/30)
+        assertEquals(2L, sessions[1].workoutId)
+    }
+
+    @Test
+    fun `epley con una repetición es el mismo peso`() {
+        assertEquals(100.0, ExerciseProgress.epley(100.0, 1), 0.0)
+        assertEquals(0.0, ExerciseProgress.epley(0.0, 10), 0.0)
+    }
+
+    @Test
+    fun `métricas según el tipo de ejercicio`() {
+        val withWeight = ExerciseProgress.sessions(listOf(row(1, 1, 20.0, 10)))
+        val bodyweight = ExerciseProgress.sessions(listOf(row(1, 1, 0.0, 15)))
+        assertEquals(ProgressMetric.MAX_WEIGHT, ExerciseProgress.metricsFor(ExerciseType.REPS, withWeight).first())
+        assertEquals(listOf(ProgressMetric.MAX_REPS, ProgressMetric.TOTAL_REPS), ExerciseProgress.metricsFor(ExerciseType.REPS, bodyweight))
+        assertEquals(listOf(ProgressMetric.BEST_TIME), ExerciseProgress.metricsFor(ExerciseType.TIME, bodyweight))
     }
 }

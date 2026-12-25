@@ -1,5 +1,7 @@
 package com.ramon.gymtracker.ui.progress
 
+import com.ramon.gymtracker.domain.ExerciseHistoryItem
+import com.ramon.gymtracker.domain.ExerciseProgress
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -46,6 +48,11 @@ class ProgressViewModel(
     private val maxWeights = db.workoutDao().observeCompletedSets().map { rows ->
         rows.groupBy { it.exerciseId }.mapValues { (_, sets) -> sets.maxOf { it.weightKg } }
     }
+
+    /** Ejercicios con historial para la pestaña Ejercicios. */
+    val exerciseHistory: StateFlow<List<ExerciseHistoryItem>> = db.workoutDao().observeCompletedSets()
+        .map { ExerciseProgress.history(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val bodyAndGoals = combine(db.bodyDao().observeAll(), db.goalDao().observeAll(), maxWeights) { body, goals, max ->
         Triple(body, goals, max)

@@ -1,5 +1,13 @@
 package com.ramon.gymtracker.ui.training
 
+import android.Manifest
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.ramon.gymtracker.data.RestNotifier
+import com.ramon.gymtracker.domain.formatLong
+import com.ramon.gymtracker.domain.toLocalDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,8 +87,14 @@ private fun blocksOf(exercises: List<WorkoutExerciseWithSets>): List<WorkoutBloc
  * rendimiento. Cada ejercicio abre su pantalla de registro.
  */
 @Composable
-fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFinished: (Long) -> Unit) {
-    val viewModel = appViewModel { c, _ -> ActiveWorkoutViewModel(c) }
+fun ActiveWorkoutScreen(
+    onBack: () -> Unit,
+    onOpenExercise: (Long) -> Unit,
+    onFinished: (Long) -> Unit,
+    editWorkoutId: Long? = null,
+    onDeleted: () -> Unit = onBack,
+) {
+    val viewModel = appViewModel { c, _ -> ActiveWorkoutViewModel(c, editWorkoutId) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val allExercises by viewModel.allExercises.collectAsStateWithLifecycle()
     val finishResult by viewModel.finishResult.collectAsStateWithLifecycle()
@@ -91,6 +105,24 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFi
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     var showSupersetDialog by rememberSaveable { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    var showEmptyEditDialog by rememberSaveable { mutableStateOf(false) }
+    val editing = viewModel.isEditing
+    val context = LocalContext.current
+
+    KeepScreenOn(state.keepScreenOn && !editing && state.workout != null)
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(state.loaded) {
+        // Una sola vez: para avisar del fin del descanso cuando estás en otra app.
+        if (state.loaded && !editing && state.restAlert && !state.notificationsAsked && !RestNotifier.canNotify(context)) {
+            viewModel.markNotificationsAsked()
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    // Al salir de la edición se quitan las series sin marcar; si no queda ninguna, se pregunta.
+    val doneEditing = {
+        viewModel.finishEditing { remaining -> if (remaining == 0) showEmptyEditDialog = true else onBack() }
+    }
+    BackHandler(enabled = editing) { doneEditing() }
 
     LaunchedEffect(state.loaded, state.workout, finishResult) {
         if (finishResult == FinishResult.Discarded || (state.loaded && state.workout == null && finishResult == null)) onBack()
@@ -101,12 +133,18 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFi
     Scaffold(
         topBar = {
             GymTopBar(
-                title = "Entrenamiento",
-                subtitle = workout?.let { elapsedLabel(it.workout.startedAt) },
-                onBack = onBack,
+                title = if (editing) "Editar entrenamiento" else "Entrenamiento",
+                subtitle = workout?.let { if (editing) it.workout.startedAt.toLocalDate().formatLong() else elapsedLabel(it.workout.startedAt) },
+                onBack = if (editing) doneEditing else onBack,
                 actions = {
-                    TextButton(onClick = { showFinishDialog = true }, enabled = workout != null) {
-                        Text("Finalizar", color = Green, fontWeight = FontWeight.Bold)
+                    if (editing) {
+                        TextButton(onClick = doneEditing, enabled = workout != null) {
+                            Text("Listo", color = Green, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        TextButton(onClick = { showFinishDialog = true }, enabled = workout != null) {
+                            Text("Finalizar", color = Green, fontWeight = FontWeight.Bold)
+                        }
                     }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Más opciones") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -116,16 +154,18 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFi
                             enabled = state.exercises.count { it.exercise.supersetGroup == null } >= 2,
                             onClick = { menuOpen = false; showSupersetDialog = true },
                         )
-                        DropdownMenuItem(
-                            text = { Text("Descartar entrenamiento", color = MaterialTheme.colorScheme.error) },
-                            leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                            onClick = { menuOpen = false; showDiscardDialog = true },
-                        )
+                        if (!editing) {
+                            DropdownMenuItem(
+                                text = { Text("Descartar entrenamiento", color = MaterialTheme.colorScheme.error) },
+                                leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                                onClick = { menuOpen = false; showDiscardDialog = true },
+                            )
+                        }
                     }
                 },
             )
         },
-        bottomBar = { WorkoutBottomArea(rest, viewModel::adjustRest, viewModel::stopRest) },
+        bottomBar = { WorkoutBottomArea(if (editing) null else rest, viewModel::adjustRest, viewModel::stopRest) },
     ) { padding ->
         if (workout == null) return@Scaffold
         val blocks = blocksOf(state.exercises)
@@ -134,7 +174,11 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFi
                 val total = state.exercises.size
                 val done = state.exercises.count { it.isDone }
                 Text(
-                    if (total == 0) "Agrega el primer ejercicio" else "$done de ${countLabel(total, "ejercicio", "ejercicios")} completados",
+                    when {
+                        editing -> "Corrige pesos y repeticiones o agrega lo que faltó. Las series sin marcar se quitarán al terminar."
+                        total == 0 -> "Agrega el primer ejercicio"
+                        else -> "$done de ${countLabel(total, "ejercicio", "ejercicios")} completados"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -153,7 +197,8 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFi
                     WorkoutExerciseRow(
                         item = item,
                         inSuperset = block.supersetGroup != null,
-                        lastSummary = state.lastTime[item.exercise.exerciseId].orEmpty()
+                        // Al editar no hay "última vez": sería este mismo entrenamiento.
+                        lastSummary = if (editing) null else state.lastTime[item.exercise.exerciseId].orEmpty()
                             .joinToString("  ·  ") { setSummary(it, state.unit, item.exercise.exerciseType == ExerciseType.TIME) },
                         equipment = Equipment.fromNameOrNull(state.library[item.exercise.exerciseId]?.equipment)?.label,
                         thumb = { ExerciseThumb(viewModel.catalogFor(item), item.exercise.muscleGroup, 52.dp) },
@@ -199,6 +244,16 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFi
             onDismiss = { showFinishDialog = false },
         )
     }
+    if (showEmptyEditDialog) {
+        ConfirmDialog(
+            title = "Sin series",
+            message = "Este entrenamiento ya no tiene series marcadas. ¿Quieres eliminarlo del historial? Si no, sigue editando y marca al menos una.",
+            confirmText = "Eliminar",
+            destructive = true,
+            onConfirm = { showEmptyEditDialog = false; viewModel.deleteEditedWorkout(onDeleted) },
+            onDismiss = { showEmptyEditDialog = false },
+        )
+    }
     if (showDiscardDialog) {
         ConfirmDialog(
             title = "Descartar entrenamiento",
@@ -215,7 +270,7 @@ fun ActiveWorkoutScreen(onBack: () -> Unit, onOpenExercise: (Long) -> Unit, onFi
 private fun WorkoutExerciseRow(
     item: WorkoutExerciseWithSets,
     inSuperset: Boolean,
-    lastSummary: String,
+    lastSummary: String?,
     equipment: String?,
     thumb: @Composable () -> Unit,
     onClick: () -> Unit,
@@ -240,7 +295,7 @@ private fun WorkoutExerciseRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
+                if (lastSummary != null) Text(
                     if (lastSummary.isEmpty()) "Sin registro anterior" else "Última: $lastSummary",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (lastSummary.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.tertiary,

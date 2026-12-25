@@ -36,6 +36,7 @@ com.ramon.gymtracker
 │   ├── model/            MuscleGroup (enum), ExerciseType, ExerciseLibrary (biblioteca de la v1, siembra inicial)
 │   ├── catalog/          ExerciseCatalog (catálogo JSON + sincronización), Equipment, Anatomy (mapa de músculos)
 │   ├── RestTimer.kt           Temporizador de descanso (vive en el AppContainer)
+│   ├── RestAlerts.kt          RestNotifier + RestAlertService: notificación del descanso en segundo plano
 │   ├── WorkoutRepository.kt   Operaciones de varios pasos sobre entrenamientos
 │   ├── SettingsRepository.kt  Nombre y unidad (DataStore)
 │   ├── PhotoStorage.kt        Copia/compresión de fotos en filesDir/photos
@@ -46,7 +47,8 @@ com.ramon.gymtracker
 │   ├── Dates.kt               Formato de fechas es-MX, nombres de días
 │   ├── TrainingStats.kt       Racha, inicio de semana, próximo día de rutina
 │   ├── ActivityCalendar.kt    Niveles del calendario anual, semanas del año, numeración de series
-│   └── GoalProgress.kt        Progreso de objetivos
+│   ├── GoalProgress.kt        Progreso de objetivos
+│   └── ExerciseProgress.kt    Sesiones por ejercicio, métricas y 1RM (gráfica de progreso)
 └── ui/
     ├── AppViewModelProvider.kt  helper appViewModel { container, handle -> VM }
     ├── navigation/              Routes.kt, GymTrackerNavHost.kt (barra inferior)
@@ -98,9 +100,9 @@ aparece solo en las 5 secciones principales.
 | Sección (barra) | Ruta | Pantallas secundarias |
 |---|---|---|
 | Inicio | `DashboardRoute` | — |
-| Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute`, `ExerciseSessionRoute(workoutExerciseId)` |
-| Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `RecordsRoute` |
-| Progreso | `ProgressRoute` | `PhotoViewerRoute(id)` |
+| Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute`, `ExerciseSessionRoute(workoutExerciseId, editWorkoutId?)` |
+| Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `EditWorkoutRoute(workoutId)`, `RecordsRoute` |
+| Progreso | `ProgressRoute` | `PhotoViewerRoute(id)`, `ExerciseProgressRoute(exerciseId)` |
 | Ajustes | `SettingsRoute` | `CustomExercisesRoute` |
 
 Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute` y se quita de la pila.
@@ -114,10 +116,11 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | `RoutineEditViewModel` | `ui/training/RoutineEditScreen.kt` |
 | `DayDetailViewModel` | `ui/training/DayDetailScreen.kt` |
 | `ExercisePickerViewModel` | `ui/training/ExercisePickerScreen.kt` |
-| `ActiveWorkoutViewModel` (lista y pantalla por ejercicio) | `ui/training/ActiveWorkoutViewModel.kt` |
+| `ActiveWorkoutViewModel` (lista y pantalla por ejercicio; con `editWorkoutId` edita uno terminado) | `ui/training/ActiveWorkoutViewModel.kt` |
 | `HistoryViewModel`, `WorkoutDetailViewModel` | `ui/history/HistoryScreens.kt` |
 | `RecordsViewModel` | `ui/history/RecordsScreen.kt` |
 | `ProgressViewModel` | `ui/progress/ProgressViewModel.kt` |
+| `ExerciseProgressViewModel` (gráfica por ejercicio) y pestaña `ExercisesTab` | `ui/progress/ExerciseProgress.kt` |
 | `PhotoViewerViewModel` | `ui/progress/Photos.kt` |
 | `PhotoCameraViewModel` (cámara de fotos de progreso) | `ui/progress/PhotoCamera.kt` |
 | Bloqueo de la app (`AppLock`, `LockScreen`; lo usa `MainActivity`) | `ui/lock/AppLock.kt` |

@@ -1,5 +1,6 @@
 package com.ramon.gymtracker.ui.history
 
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Share
 import com.ramon.gymtracker.data.observeWeekPlan
 import com.ramon.gymtracker.domain.ShareCard
@@ -435,7 +436,7 @@ class WorkoutDetailViewModel(savedState: SavedStateHandle, private val container
 }
 
 @Composable
-fun WorkoutDetailScreen(onBack: () -> Unit) {
+fun WorkoutDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit = {}, onOpenProgress: (Long) -> Unit = {}) {
     val viewModel = appViewModel { c, saved -> WorkoutDetailViewModel(saved, c) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val catalog = appContainer().catalog
@@ -445,7 +446,9 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             GymTopBar("Entrenamiento", onBack = onBack, actions = {
-                if (state?.workout?.workout?.finishedAt != null) {
+                val finished = state?.workout?.workout?.takeIf { it.finishedAt != null }
+                if (finished != null) {
+                    IconButton(onClick = { onEdit(finished.id) }) { Icon(Icons.Rounded.Edit, contentDescription = "Editar entrenamiento") }
                     IconButton(onClick = { showShare = true }) { Icon(Icons.Rounded.Share, contentDescription = "Compartir entrenamiento") }
                 }
                 if (state?.workout != null) {
@@ -481,7 +484,8 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
                 val sets = item.sortedSets
                 val labels = setLabels(sets.map { it.type })
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Tocar el ejercicio abre su gráfica de progreso.
+                    Row(Modifier.clickable { onOpenProgress(item.exercise.exerciseId) }, verticalAlignment = Alignment.CenterVertically) {
                         ExerciseThumb(catalog.get(s.catalogKeys[item.exercise.exerciseId]), item.exercise.muscleGroup, 40.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {

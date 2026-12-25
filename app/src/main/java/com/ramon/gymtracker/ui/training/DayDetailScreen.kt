@@ -1,5 +1,12 @@
 package com.ramon.gymtracker.ui.training
 
+import com.ramon.gymtracker.ui.components.exercisePhoto
+import androidx.compose.material.icons.rounded.SwapVert
+import com.ramon.gymtracker.ui.components.ReorderDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,7 +71,7 @@ data class DayDetailUiState(val plan: DayPlan, val hasActiveWorkout: Boolean)
 
 class DayDetailViewModel(
     savedState: SavedStateHandle,
-    routineDao: RoutineDao,
+    private val routineDao: RoutineDao,
     workoutDao: WorkoutDao,
     private val workoutRepository: WorkoutRepository,
 ) : ViewModel() {
@@ -77,6 +84,8 @@ class DayDetailViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Inicia el entrenamiento con los ejercicios del día (o vacío si es descanso). */
+    fun reorder(exerciseIds: List<Long>) = viewModelScope.launch { routineDao.reorderDay(dayOfWeek, exerciseIds) }
+
     fun startWorkout(onStarted: () -> Unit) {
         viewModelScope.launch {
             val plan = uiState.value?.plan
@@ -97,9 +106,26 @@ fun DayDetailScreen(
         DayDetailViewModel(saved, c.database.routineDao(), c.database.workoutDao(), c.workoutRepository)
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showReorder by remember { mutableStateOf(false) }
+    if (showReorder) state?.let { s ->
+        ReorderDialog(
+            title = "Orden del entrenamiento",
+            items = s.plan.exercises,
+            label = { it.name },
+            sublabel = { it.muscleGroup.displayName },
+            onDismiss = { showReorder = false },
+            onSave = { list -> viewModel.reorder(list.map { it.id }); showReorder = false },
+        )
+    }
 
     Scaffold(
-        topBar = { GymTopBar(dayName(viewModel.dayOfWeek), onBack = onBack) },
+        topBar = {
+            GymTopBar(dayName(viewModel.dayOfWeek), onBack = onBack, actions = {
+                if ((state?.plan?.exercises?.size ?: 0) >= 2) {
+                    IconButton(onClick = { showReorder = true }) { Icon(Icons.Rounded.SwapVert, contentDescription = "Orden del entrenamiento") }
+                }
+            })
+        },
         bottomBar = {
             state?.let { s ->
                 Column(Modifier.navigationBarsPadding().padding(16.dp)) {
@@ -156,7 +182,7 @@ fun DayDetailScreen(
                 } else {
                     exercises.forEach { exercise ->
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            ExerciseThumb(catalog.get(exercise.catalogKey), exercise.muscleGroup, 40.dp)
+                            ExerciseThumb(catalog.get(exercise.catalogKey), exercise.muscleGroup, 40.dp, photo = exercisePhoto(exercise))
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(exercise.name, style = MaterialTheme.typography.bodyLarge)

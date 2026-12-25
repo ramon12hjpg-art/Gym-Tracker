@@ -301,3 +301,49 @@ class ExerciseProgressTest {
         assertEquals(listOf(ProgressMetric.BEST_TIME), ExerciseProgress.metricsFor(ExerciseType.TIME, bodyweight))
     }
 }
+
+class PlateCalculatorTest {
+    @Test
+    fun `máquina de 5 kg por lado con un disco de 20 por lado da 50`() {
+        val base = PlateCalculator.baseTotalKg(PlateLoad.MAQUINA, 5.0)
+        assertEquals(10.0, base, 0.0)
+        assertEquals(50.0, PlateCalculator.totalKg(base, mapOf(20.0 to 1)), 0.0)
+    }
+
+    @Test
+    fun `barra olímpica por defecto pesa 20`() {
+        val base = PlateCalculator.baseTotalKg(PlateLoad.BARRA, null)
+        assertEquals(20.0, base, 0.0)
+        assertEquals(100.0, PlateCalculator.totalKg(base, mapOf(20.0 to 1, 15.0 to 1, 5.0 to 1)), 0.0)
+    }
+
+    @Test
+    fun `descompone el total en discos por lado`() {
+        val b = PlateCalculator.breakdown(totalKg = 105.0, baseTotalKg = 20.0) // 42.5 por lado
+        assertEquals(mapOf(20.0 to 2, 2.5 to 1), b.platesPerSide)
+        assertEquals(0.0, b.remainderKg, 0.0)
+        val odd = PlateCalculator.breakdown(totalKg = 61.0, baseTotalKg = 20.0)
+        assertEquals(mapOf(20.0 to 1), odd.platesPerSide)
+        assertEquals(1.0, odd.remainderKg, 0.001)
+        assertEquals(emptyMap<Double, Int>(), PlateCalculator.breakdown(15.0, 20.0).platesPerSide)
+    }
+
+    @Test
+    fun `solo barras y máquinas usan discos`() {
+        assertEquals(PlateLoad.BARRA, PlateLoad.forEquipment("BARRA"))
+        assertEquals(PlateLoad.MAQUINA, PlateLoad.forEquipment("MAQUINA"))
+        assertEquals(null, PlateLoad.forEquipment("MANCUERNA"))
+        assertEquals(null, PlateLoad.forEquipment(null))
+    }
+}
+
+class ReminderScheduleTest {
+    @Test
+    fun `suena hoy si la hora no ha pasado y mañana si ya pasó`() {
+        val morning = java.time.LocalDateTime.of(2026, 12, 25, 9, 30)
+        assertEquals(java.time.LocalDateTime.of(2026, 12, 25, 18, 0), ReminderSchedule.next(morning, 18 * 60))
+        val night = java.time.LocalDateTime.of(2026, 12, 25, 18, 0)
+        assertEquals(java.time.LocalDateTime.of(2026, 12, 26, 18, 0), ReminderSchedule.next(night, 18 * 60))
+        assertEquals("07:05", ReminderSchedule.label(7 * 60 + 5))
+    }
+}

@@ -1,5 +1,16 @@
 package com.ramon.gymtracker.ui.training
 
+import com.ramon.gymtracker.ui.components.exercisePhoto
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.ramon.gymtracker.domain.PlateLoad
+import com.ramon.gymtracker.data.db.WorkoutSetEntity
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -176,11 +187,60 @@ private fun ExercisePage(
     val sets = item.sortedSets
     val labels = setLabels(sets.map { it.type })
     val previous = state.lastTime[exercise.exerciseId].orEmpty()
+    val libraryExercise = state.library[exercise.exerciseId]
+    val plateLoad = if (isTime) null else PlateLoad.forEquipment(libraryExercise?.equipment)
+    var platesForSet by remember { mutableStateOf<WorkoutSetEntity?>(null) }
+    var editingNote by remember { mutableStateOf(false) }
+    val note = libraryExercise?.note.orEmpty()
+
+    platesForSet?.let { set ->
+        if (plateLoad != null) PlateCalculatorDialog(
+            load = plateLoad,
+            storedBaseKg = libraryExercise?.baseWeightKg,
+            currentTotalKg = set.weightKg,
+            unit = state.unit,
+            onDismiss = { platesForSet = null },
+            onApply = { total, newBase ->
+                newBase?.let { viewModel.setBaseWeight(exercise.exerciseId, it) }
+                viewModel.updateWeight(set.id, total)
+                platesForSet = null
+            },
+        )
+    }
+    if (editingNote) {
+        var text by remember { mutableStateOf(note) }
+        AlertDialog(
+            onDismissRequest = { editingNote = false },
+            title = { Text("Nota del ejercicio") },
+            text = {
+                Column {
+                    Text(
+                        "Se muestra cada vez que hagas este ejercicio. Ej.: asiento en 4, agarre abierto.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(value = text, onValueChange = { if (it.length <= 300) text = it }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                }
+            },
+            confirmButton = { TextButton(onClick = { viewModel.setExerciseNote(exercise.exerciseId, text); editingNote = false }) { Text("Guardar") } },
+            dismissButton = { TextButton(onClick = { editingNote = false }) { Text("Cancelar") } },
+        )
+    }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
             Column(Modifier.padding(horizontal = 16.dp)) {
-                if (catalog != null && catalog.images > 0) {
+                val ownPhoto = exercisePhoto(libraryExercise)
+                if (ownPhoto != null) {
+                    AsyncImage(
+                        model = ownPhoto,
+                        contentDescription = "Foto de ${exercise.exerciseName}",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(12.dp)),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                } else if (catalog != null && catalog.images > 0) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         ExerciseDemo(catalog, Modifier.weight(1.6f))
                         MuscleMap(catalog.primary, catalog.secondary, Modifier.weight(1f).height(130.dp))
@@ -197,6 +257,22 @@ private fun ExercisePage(
                     Spacer(Modifier.height(8.dp))
                     MuscleLine("Principales", catalog.primary, Green)
                     if (catalog.secondary.isNotEmpty()) MuscleLine("Secundarios", catalog.secondary, Purple)
+                }
+                Spacer(Modifier.height(12.dp))
+                // Nota fija del ejercicio: se guarda en el ejercicio, no en este entrenamiento.
+                if (note.isNotEmpty()) {
+                    Text("NOTA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        note,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Editar nota") { editingNote = true }.padding(vertical = 4.dp),
+                    )
+                } else if (libraryExercise != null) {
+                    TextButton(onClick = { editingNote = true }, contentPadding = PaddingValues(0.dp)) {
+                        Icon(Icons.Rounded.EditNote, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Agregar nota del ejercicio")
+                    }
                 }
                 if (supersetPartners.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
@@ -240,6 +316,7 @@ private fun ExercisePage(
                     onSegmentWeight = viewModel::updateSegmentWeight,
                     onSegmentReps = viewModel::updateSegmentReps,
                     onDeleteSegment = viewModel::deleteSegment,
+                    onPlates = if (plateLoad != null) ({ platesForSet = set }) else null,
                 )
             }
         }

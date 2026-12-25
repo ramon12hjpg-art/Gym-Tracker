@@ -1,5 +1,6 @@
 package com.ramon.gymtracker.ui.training
 
+import com.ramon.gymtracker.ui.components.exercisePhoto
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -186,7 +187,7 @@ private fun PickerRow(exercise: ExerciseEntity, selected: Boolean, catalog: Cata
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ExerciseThumb(catalog, exercise.muscleGroup, 44.dp)
+        ExerciseThumb(catalog, exercise.muscleGroup, 44.dp, photo = exercisePhoto(exercise))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(exercise.name, style = MaterialTheme.typography.bodyLarge)

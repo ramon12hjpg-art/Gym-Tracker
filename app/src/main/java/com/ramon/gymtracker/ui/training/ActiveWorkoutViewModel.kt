@@ -108,6 +108,14 @@ class ActiveWorkoutViewModel(
         catalog.get(uiState.value.library[item.exercise.exerciseId]?.catalogKey)
 
     fun updateWeight(setId: Long, kg: Double) = launch { repository.updateSetWeight(setId, kg) }
+
+    fun reorderExercises(workoutExerciseIds: List<Long>) = launch { repository.reorderExercises(workoutExerciseIds) }
+
+    /** Peso vacío de la calculadora de discos, guardado en el ejercicio para la próxima vez. */
+    fun setBaseWeight(exerciseId: Long, kg: Double) = launch { container.database.exerciseDao().updateBaseWeight(exerciseId, kg) }
+
+    /** Nota fija del ejercicio (visible cada vez que se hace). */
+    fun setExerciseNote(exerciseId: Long, note: String) = launch { container.database.exerciseDao().updateNote(exerciseId, note.trim()) }
     fun updateReps(setId: Long, reps: Int) = launch { repository.updateSetReps(setId, reps) }
     fun deleteSet(setId: Long) = launch { repository.deleteSet(setId) }
     fun addSet(workoutExerciseId: Long, last: WorkoutSetEntity?) = launch { repository.addSet(workoutExerciseId, last, completed = isEditing) }

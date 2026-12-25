@@ -1,5 +1,6 @@
 package com.ramon.gymtracker.ui.training
 
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.DisposableEffect
 import android.os.VibrationEffect
@@ -145,6 +146,8 @@ fun SetRow(
     onSegmentWeight: (Long, Double) -> Unit,
     onSegmentReps: (Long, Int) -> Unit,
     onDeleteSegment: (Long) -> Unit,
+    /** Si no es null, se muestra el botón de discos junto al peso (barras y máquinas). */
+    onPlates: (() -> Unit)? = null,
 ) {
     val rowColor = if (set.isCompleted) Green.copy(alpha = 0.10f) else Color.Transparent
     Column(Modifier.fillMaxWidth().background(rowColor, RoundedCornerShape(8.dp))) {
@@ -160,11 +163,16 @@ fun SetRow(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 modifier = Modifier
-                    .weight(1.3f)
+                    .weight(if (onPlates != null) 0.9f else 1.3f)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(enabled = previous != null && !set.isCompleted, onClickLabel = "Copiar la serie anterior") { onCopyPrevious() }
                     .padding(vertical = 12.dp),
             )
+            if (onPlates != null) {
+                IconButton(onClick = onPlates, modifier = Modifier.size(36.dp)) {
+                    Icon(Icons.Rounded.Album, contentDescription = "Calcular con discos", tint = MaterialTheme.colorScheme.tertiary)
+                }
+            }
             NumberCell(
                 key = "w${set.id}${unit.name}",
                 initial = if (set.weightKg > 0) unit.format(set.weightKg, withUnit = false) else "",

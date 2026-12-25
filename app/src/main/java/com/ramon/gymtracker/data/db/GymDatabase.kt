@@ -13,6 +13,7 @@ import androidx.room.RoomDatabase
  *   drop set / rest-pause (set_segments), superseries (workout_exercises.supersetGroup) y récords
  *   manuales (personal_records). Solo agrega columnas con valor por defecto y tablas nuevas.
  * - 3: body_entries.heightCm, leanMassPercent y muscleMassPercent (columnas opcionales nuevas).
+ * - 4: exercises.baseWeightKg, note y photoFileName (calculadora de discos, nota fija y foto propia).
  */
 @Database(
     entities = [
@@ -28,9 +29,9 @@ import androidx.room.RoomDatabase
         PhotoEntity::class,
         PersonalRecordEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class GymDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao

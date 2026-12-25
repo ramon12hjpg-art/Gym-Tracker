@@ -1,5 +1,8 @@
 package com.ramon.gymtracker.ui.training
 
+import com.ramon.gymtracker.ui.components.exercisePhoto
+import androidx.compose.material.icons.rounded.SwapVert
+import com.ramon.gymtracker.ui.components.ReorderDialog
 import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -130,6 +133,21 @@ fun ActiveWorkoutScreen(
     (finishResult as? FinishResult.Saved)?.let { saved -> LaunchedEffect(saved) { onFinished(saved.workoutId) } }
 
     val workout = state.workout
+    var showReorder by remember { mutableStateOf(false) }
+    if (showReorder) {
+        // Las superseries se mueven juntas para no separar sus ejercicios.
+        ReorderDialog(
+            title = "Reordenar ejercicios",
+            items = blocksOf(state.exercises),
+            label = { block -> block.items.joinToString(" + ") { it.exercise.exerciseName } },
+            sublabel = { block -> if (block.items.size > 1) "Superserie" else block.items.first().exercise.muscleGroup.displayName },
+            onDismiss = { showReorder = false },
+            onSave = { blocks ->
+                viewModel.reorderExercises(blocks.flatMap { b -> b.items.map { it.exercise.id } })
+                showReorder = false
+            },
+        )
+    }
     Scaffold(
         topBar = {
             GymTopBar(
@@ -148,6 +166,12 @@ fun ActiveWorkoutScreen(
                     }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "Más opciones") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Reordenar ejercicios") },
+                            leadingIcon = { Icon(Icons.Rounded.SwapVert, contentDescription = null) },
+                            enabled = state.exercises.size >= 2,
+                            onClick = { menuOpen = false; showReorder = true },
+                        )
                         DropdownMenuItem(
                             text = { Text("Crear superserie") },
                             leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) },
@@ -201,7 +225,7 @@ fun ActiveWorkoutScreen(
                         lastSummary = if (editing) null else state.lastTime[item.exercise.exerciseId].orEmpty()
                             .joinToString("  ·  ") { setSummary(it, state.unit, item.exercise.exerciseType == ExerciseType.TIME) },
                         equipment = Equipment.fromNameOrNull(state.library[item.exercise.exerciseId]?.equipment)?.label,
-                        thumb = { ExerciseThumb(viewModel.catalogFor(item), item.exercise.muscleGroup, 52.dp) },
+                        thumb = { ExerciseThumb(viewModel.catalogFor(item), item.exercise.muscleGroup, 52.dp, photo = exercisePhoto(state.library[item.exercise.exerciseId])) },
                         onClick = { onOpenExercise(item.exercise.id) },
                     )
                 }

@@ -11,6 +11,30 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   como servicio, respaldo diario al disco duro con 30 días, tapa cerrada sin suspender, batería en
   modo conservación. Aún sin probar en la laptop. Diseño de datos de la red social en `docs/SOCIAL.md`.
 
+## [1.6.0] — 2026-12-25
+
+### Agregado
+- **Calcular el peso con discos** (barra, barra Z, Smith y máquinas de discos): botón de disco junto
+  al peso de cada serie. Se elige cuántos discos de 20, 15, 10, 5 y 2.5 kg van **por lado** y la app
+  suma el total con el peso de la barra o de la máquina (p. ej. máquina de 5 kg por lado + un disco de
+  20 por lado = 50 kg). El peso base se recuerda por ejercicio. La serie guarda solo el total.
+- **Nota fija del ejercicio** (p. ej. "asiento en 4"): se escribe en la página del ejercicio y
+  aparece cada vez que lo haces.
+- **Reordenar ejercicios** arrastrando o con flechas: en el entrenamiento (menú › Reordenar
+  ejercicios; las superseries se mueven juntas) y en la rutina de cada día.
+- **Recordatorio de entrenamiento** (Ajustes › Entrenamiento, apagado por defecto): notificación a la
+  hora elegida los días con rutina, solo si aún no entrenaste. Se vuelve a programar al reiniciar el
+  teléfono o actualizar la app (permiso `RECEIVE_BOOT_COMPLETED`).
+- **Gráficas de medidas y composición** en Progreso › Cuerpo: cintura, pecho, cadera, brazo, pierna,
+  % de grasa, % de músculo y % libre de grasa.
+- **Foto propia para ejercicios personalizados** (Ajustes › Ejercicios personalizados): se muestra en
+  listas, en la rutina y en el entrenamiento, y entra en el respaldo ZIP.
+
+### Base de datos
+- Versión 4: `exercises` gana `baseWeightKg`, `note` y `photoFileName` con `AutoMigration` 3 → 4
+  (solo `ALTER TABLE ADD COLUMN`). Probada con `MigrationTest` y con una copia real de los datos del
+  teléfono en el emulador: todos los conteos se conservaron.
+
 ## [1.5.0] — 2026-12-25
 
 ### Agregado

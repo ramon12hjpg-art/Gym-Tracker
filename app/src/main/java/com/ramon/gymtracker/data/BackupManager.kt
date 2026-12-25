@@ -83,10 +83,12 @@ class BackupManager(
             zip.putNextEntry(ZipEntry(DATA_ENTRY))
             zip.write(json.encodeToString(BackupData.serializer(), data).toByteArray())
             zip.closeEntry()
-            data.photos.forEach { photo ->
-                val file = photoStorage.fileFor(photo.fileName)
+            // Fotos de progreso y fotos propias de ejercicios (ambas viven en filesDir/photos).
+            val fileNames = data.photos.map { it.fileName } + data.exercises.mapNotNull { it.photoFileName }
+            fileNames.distinct().forEach { fileName ->
+                val file = photoStorage.fileFor(fileName)
                 if (file.exists()) {
-                    zip.putNextEntry(ZipEntry(PHOTOS_PREFIX + photo.fileName))
+                    zip.putNextEntry(ZipEntry(PHOTOS_PREFIX + fileName))
                     file.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
                 }

@@ -37,6 +37,7 @@ com.ramon.gymtracker
 │   ├── catalog/          ExerciseCatalog (catálogo JSON + sincronización), Equipment, Anatomy (mapa de músculos)
 │   ├── RestTimer.kt           Temporizador de descanso (vive en el AppContainer)
 │   ├── RestAlerts.kt          RestNotifier + RestAlertService: notificación del descanso en segundo plano
+│   ├── TrainingReminder.kt    Alarma diaria del recordatorio + receptor (alarma, reinicio, actualización)
 │   ├── WorkoutRepository.kt   Operaciones de varios pasos sobre entrenamientos
 │   ├── SettingsRepository.kt  Nombre y unidad (DataStore)
 │   ├── PhotoStorage.kt        Copia/compresión de fotos en filesDir/photos
@@ -48,12 +49,14 @@ com.ramon.gymtracker
 │   ├── TrainingStats.kt       Racha, inicio de semana, próximo día de rutina
 │   ├── ActivityCalendar.kt    Niveles del calendario anual, semanas del año, numeración de series
 │   ├── GoalProgress.kt        Progreso de objetivos
-│   └── ExerciseProgress.kt    Sesiones por ejercicio, métricas y 1RM (gráfica de progreso)
+│   ├── ExerciseProgress.kt    Sesiones por ejercicio, métricas y 1RM (gráfica de progreso)
+│   ├── PlateCalculator.kt     Discos por lado ↔ total, peso base por equipo (PlateLoad)
+│   └── ReminderSchedule.kt    Próxima hora del recordatorio
 └── ui/
     ├── AppViewModelProvider.kt  helper appViewModel { container, handle -> VM }
     ├── navigation/              Routes.kt, GymTrackerNavHost.kt (barra inferior)
     ├── theme/                   Theme.kt (paleta, formas, color por grupo muscular)
-    ├── components/              Common.kt (tarjetas, diálogos, campos), Charts.kt (Canvas)
+    ├── components/              Common.kt (tarjetas, diálogos, campos), Charts.kt (Canvas), ReorderDialog.kt
     ├── dashboard/               Inicio
     ├── training/                Rutina, días, selector de ejercicios, entrenamiento en curso
     ├── history/                 Historial, detalle, récords

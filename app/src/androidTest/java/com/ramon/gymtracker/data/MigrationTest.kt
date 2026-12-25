@@ -88,4 +88,31 @@ class MigrationTest {
             close()
         }
     }
+
+    @Test
+    fun migra3a4ConservandoEjercicios() {
+        helper.createDatabase(dbName, 3).apply {
+            execSQL("INSERT INTO exercises (id, name, muscleGroup, type, isCustom, isArchived, catalogKey, equipment) VALUES (7, 'Press banca', 'PECHO', 'REPS', 0, 0, 'Barbell_Bench_Press', 'BARRA')")
+            execSQL("INSERT INTO workouts (id, startedAt, finishedAt) VALUES (1, 1000, 2000)")
+            execSQL("INSERT INTO workout_exercises (id, workoutId, exerciseId, exerciseName, muscleGroup, exerciseType, position) VALUES (1, 1, 7, 'Press banca', 'PECHO', 'REPS', 0)")
+            execSQL("INSERT INTO workout_sets (id, workoutExerciseId, position, weightKg, reps, isCompleted, type) VALUES (1, 1, 0, 60.0, 8, 1, 'NORMAL')")
+            close()
+        }
+        helper.runMigrationsAndValidate(dbName, 4, true).apply {
+            query("SELECT name, equipment, baseWeightKg, note, photoFileName FROM exercises WHERE id = 7").use {
+                it.moveToFirst()
+                assertEquals("Press banca", it.getString(0))
+                assertEquals("BARRA", it.getString(1))
+                assertEquals(true, it.isNull(2))
+                assertEquals("", it.getString(3))
+                assertEquals(true, it.isNull(4))
+            }
+            query("SELECT weightKg, reps FROM workout_sets").use {
+                it.moveToFirst()
+                assertEquals(60.0, it.getDouble(0), 0.001)
+                assertEquals(8, it.getInt(1))
+            }
+            close()
+        }
+    }
 }

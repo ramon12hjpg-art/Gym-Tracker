@@ -29,9 +29,14 @@ data class UserSettings(
     val restAlert: Boolean = true,
     /** Ya se pidió una vez el permiso de notificaciones (no volver a pedirlo solo). */
     val notificationsAsked: Boolean = false,
+    /** Recordatorio los días con rutina; apagado por defecto. */
+    val reminderEnabled: Boolean = false,
+    /** Hora del recordatorio en minutos desde medianoche (18:00 por defecto). */
+    val reminderMinutes: Int = DEFAULT_REMINDER_MINUTES,
 )
 
 const val DEFAULT_REST_SECONDS = 90
+const val DEFAULT_REMINDER_MINUTES = 18 * 60
 
 class SettingsRepository(private val context: Context) {
 
@@ -43,6 +48,8 @@ class SettingsRepository(private val context: Context) {
     private val keepScreenOnKey = booleanPreferencesKey("keep_screen_on")
     private val restAlertKey = booleanPreferencesKey("rest_alert")
     private val notificationsAskedKey = booleanPreferencesKey("notifications_asked")
+    private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
+    private val reminderMinutesKey = intPreferencesKey("reminder_minutes")
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
@@ -54,6 +61,8 @@ class SettingsRepository(private val context: Context) {
             keepScreenOn = prefs[keepScreenOnKey] ?: true,
             restAlert = prefs[restAlertKey] ?: true,
             notificationsAsked = prefs[notificationsAskedKey] ?: false,
+            reminderEnabled = prefs[reminderEnabledKey] ?: false,
+            reminderMinutes = prefs[reminderMinutesKey] ?: DEFAULT_REMINDER_MINUTES,
         )
     }
 
@@ -85,6 +94,13 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setRestAlert(enabled: Boolean) {
         context.dataStore.edit { it[restAlertKey] = enabled }
+    }
+
+    suspend fun setReminder(enabled: Boolean, minutes: Int) {
+        context.dataStore.edit {
+            it[reminderEnabledKey] = enabled
+            it[reminderMinutesKey] = minutes.coerceIn(0, 24 * 60 - 1)
+        }
     }
 
     suspend fun setNotificationsAsked() {

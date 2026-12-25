@@ -30,6 +30,15 @@ data class ExerciseEntity(
     val isArchived: Boolean = false,
     val catalogKey: String? = null,
     val equipment: String? = null,
+    /**
+     * Peso vacío para la calculadora de discos (v4): barra completa o máquina por lado. null usa el
+     * valor por defecto del equipo (barra 20 kg, máquina 0).
+     */
+    val baseWeightKg: Double? = null,
+    /** Nota fija del ejercicio (v4), visible cada vez que se hace. */
+    @ColumnInfo(defaultValue = "") val note: String = "",
+    /** Foto propia del ejercicio en filesDir/photos (v4); solo personalizados. */
+    val photoFileName: String? = null,
 )
 
 /** Grupo muscular asignado a un día de la rutina. dayOfWeek: 1 = lunes … 7 = domingo. */

@@ -1,5 +1,7 @@
 package com.ramon.gymtracker.ui.components
 
+import java.io.File
+import com.ramon.gymtracker.data.db.ExerciseEntity
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -46,9 +48,17 @@ import kotlinx.coroutines.delay
 
 /** Miniatura cuadrada del ejercicio: su foto del catálogo o, si no tiene, las iniciales del grupo. */
 @Composable
-fun ExerciseThumb(catalog: CatalogExercise?, group: MuscleGroup, size: Dp = 48.dp) {
+fun ExerciseThumb(catalog: CatalogExercise?, group: MuscleGroup, size: Dp = 48.dp, photo: File? = null) {
     val shape = RoundedCornerShape(8.dp)
-    if (catalog != null && catalog.images > 0) {
+    if (photo != null) {
+        // Foto propia de un ejercicio personalizado.
+        AsyncImage(
+            model = photo,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size).clip(shape).background(SurfaceHigh),
+        )
+    } else if (catalog != null && catalog.images > 0) {
         AsyncImage(
             model = catalog.imageUri(0),
             contentDescription = null,
@@ -135,4 +145,12 @@ private fun BodyView(side: AnatomySide, primary: Set<String>, secondary: Set<Str
             }
         }
     }
+}
+
+/** Archivo de la foto propia del ejercicio, si tiene una (vive en filesDir/photos). */
+@Composable
+fun exercisePhoto(exercise: ExerciseEntity?): File? {
+    val name = exercise?.photoFileName ?: return null
+    val storage = appContainer().photoStorage
+    return remember(name) { storage.fileFor(name).takeIf { it.exists() } }
 }

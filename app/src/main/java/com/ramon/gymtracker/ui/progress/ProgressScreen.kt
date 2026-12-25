@@ -1,5 +1,8 @@
 package com.ramon.gymtracker.ui.progress
 
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.horizontalScroll
+import com.ramon.gymtracker.ui.theme.Purple
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -168,6 +171,70 @@ fun ProgressScreen(onOpenPhoto: (Long) -> Unit, onTakePhoto: () -> Unit, onOpenE
 
 // ---------------- Pestaña Cuerpo ----------------
 
+/** Medidas y composición que se pueden graficar además del peso. */
+private enum class BodyMetric(val label: String, val suffix: String, val value: (BodyEntryEntity) -> Double?) {
+    WAIST("Cintura", "cm", { it.waistCm }),
+    CHEST("Pecho", "cm", { it.chestCm }),
+    HIP("Cadera", "cm", { it.hipCm }),
+    ARM("Brazo", "cm", { it.armCm }),
+    LEG("Pierna", "cm", { it.legCm }),
+    FAT("% grasa", "%", { it.bodyFatPercent }),
+    MUSCLE("% músculo", "%", { it.muscleMassPercent }),
+    LEAN("% libre de grasa", "%", { it.leanMassPercent }),
+}
+
+/** Gráfica de medidas y composición: solo aparecen las que tienen datos. */
+@Composable
+private fun MeasurementsChartCard(entries: List<BodyEntryEntity>) {
+    val available = remember(entries) { BodyMetric.entries.filter { m -> entries.any { m.value(it) != null } } }
+    if (available.isEmpty()) return
+    var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
+    val metric = available.firstOrNull { it.name == selectedName } ?: available.first()
+    val points = remember(entries, metric) {
+        entries.mapNotNull { e -> metric.value(e)?.let { e.date to it } }.sortedBy { it.first }
+    }
+    GymCard {
+        Text("Medidas y composición", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (available.size > 1) {
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                available.forEach { m -> FilterChip(selected = m == metric, onClick = { selectedName = m.name }, label = { Text(m.label) }) }
+            }
+        }
+        val latest = points.last().second
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("${formatNumber(latest, 1)} ${metric.suffix}", style = MaterialTheme.typography.headlineMedium)
+            if (points.size > 1) {
+                val diff = latest - points.first().second
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    (if (diff > 0) "+" else "") + formatNumber(diff, 1) + " ${metric.suffix} desde el inicio",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+            }
+        }
+        if (points.size > 1) {
+            Spacer(Modifier.height(12.dp))
+            LineChart(
+                points = points.map { ChartPoint(it.first, it.second) },
+                color = Purple,
+                startLabel = LocalDate.ofEpochDay(points.first().first).formatChart(),
+                endLabel = LocalDate.ofEpochDay(points.last().first).formatChart(),
+                formatY = { "${formatNumber(it, 1)} ${metric.suffix}" },
+            )
+        } else {
+            Text(
+                "Con dos registros de ${metric.label.lowercase()} verás su gráfica.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @Composable
 private fun BodyTab(state: ProgressUiState, onAdd: () -> Unit, onDelete: (BodyEntryEntity) -> Unit) {
     val unit = state.unit
@@ -224,6 +291,7 @@ private fun BodyTab(state: ProgressUiState, onAdd: () -> Unit, onDelete: (BodyEn
             }
         }
         item { CompositionCard(state) }
+        item { MeasurementsChartCard(state.bodyEntries) }
         if (state.bodyEntries.isNotEmpty()) item { SectionTitle("Registros") }
         items(state.bodyEntries, key = { it.id }) { entry -> BodyEntryCard(entry, unit, state.latestHeightCm, onDelete = { toDelete = entry }) }
         item { Spacer(Modifier.height(72.dp)) }

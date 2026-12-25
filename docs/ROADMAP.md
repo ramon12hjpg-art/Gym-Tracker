@@ -63,13 +63,19 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - [x] Temporizador de descanso con notificación si la app está en segundo plano (1.5.0).
 - [x] Gráfica de progreso por ejercicio (1.5.0).
 - [x] Editar un entrenamiento terminado (1.5.0).
+- [x] Calculadora de discos y peso de máquina (1.6.0). La serie guarda solo el total.
+- [x] Reordenar ejercicios del entrenamiento y de la rutina (1.6.0).
+- [x] Nota fija por ejercicio (1.6.0). No hay nota por entrenamiento ni por sesión (el usuario
+  eligió solo la fija).
+- [x] Recordatorio del día de entrenamiento (1.6.0). Alarma no exacta con margen de 10 minutos; con
+  el teléfono en reposo profundo o el ahorro de batería de MIUI puede llegar tarde.
+- [x] Gráficas de medidas corporales y composición (1.6.0).
+- [x] Foto propia de ejercicios personalizados (1.6.0).
 
 ## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)
 
-- **Reordenar ejercicios** del entrenamiento y de la rutina arrastrando.
 - **Superseries guardadas en la rutina**, para no tener que vincularlas en cada entrenamiento.
-- **Nota por entrenamiento o ejercicio** (sensaciones, ajustes de máquina).
-- **Fotos de un ejercicio personalizado** tomadas por el usuario.
+- **Nota por entrenamiento o por sesión de un ejercicio** (la nota fija ya existe desde 1.6.0).
 - **Plantillas de calentamiento**: generar automáticamente las series de aproximación según el peso
   de trabajo.
 
@@ -107,8 +113,6 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 
 - Comparar dos fotos de progreso lado a lado.
 - Exportar el historial a CSV.
-- Recordatorio del día de entrenamiento (requiere permiso de notificaciones).
-- Calculadora de discos para la barra.
-- Gráficas de medidas corporales y de composición (grasa, músculo) además del peso.
+- Discos configurables (p. ej. 1.25 kg o discos en libras) para la calculadora.
 - Ejercicios de cardio (caminadora, bicicleta, elíptica, escaladora, remo) con foto: el catálogo
   libre no trae fotos de estos aparatos.

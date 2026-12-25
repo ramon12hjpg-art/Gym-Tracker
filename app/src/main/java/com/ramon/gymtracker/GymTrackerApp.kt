@@ -1,5 +1,6 @@
 package com.ramon.gymtracker
 
+import com.ramon.gymtracker.data.TrainingReminder
 import com.ramon.gymtracker.data.RestNotifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import android.app.Application
@@ -44,6 +45,7 @@ class GymTrackerApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.restNotifier.start(appScope)
+        TrainingReminder.start(this, container.settingsRepository, appScope)
         appScope.launch {
             seedExerciseLibraryIfEmpty()
             container.catalog.syncInto(container.database, container.settingsRepository)

@@ -24,6 +24,15 @@ interface ExerciseDao {
     @Update
     suspend fun update(exercise: ExerciseEntity)
 
+    @Query("UPDATE exercises SET baseWeightKg = :kg WHERE id = :id")
+    suspend fun updateBaseWeight(id: Long, kg: Double?)
+
+    @Query("UPDATE exercises SET note = :note WHERE id = :id")
+    suspend fun updateNote(id: Long, note: String)
+
+    @Query("UPDATE exercises SET photoFileName = :fileName WHERE id = :id")
+    suspend fun updatePhoto(id: Long, fileName: String?)
+
     @Query("SELECT * FROM exercises WHERE id = :id")
     suspend fun getById(id: Long): ExerciseEntity?
 
@@ -130,6 +139,15 @@ interface RoutineDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRoutineExercises(items: List<RoutineExerciseEntity>)
+
+    @Query("UPDATE routine_exercises SET position = :position WHERE dayOfWeek = :day AND exerciseId = :exerciseId")
+    suspend fun updateRoutinePosition(day: Int, exerciseId: Long, position: Int)
+
+    /** Nuevo orden de los ejercicios de un día (el orden en que entran al entrenamiento). */
+    @Transaction
+    suspend fun reorderDay(day: Int, exerciseIds: List<Long>) {
+        exerciseIds.forEachIndexed { i, id -> updateRoutinePosition(day, id, i) }
+    }
 
     /** Reemplaza los grupos de un día y quita ejercicios de grupos que ya no están. */
     @Transaction
@@ -352,6 +370,12 @@ interface WorkoutDao {
 
     @Query("DELETE FROM workout_exercises WHERE workoutId = :workoutId AND id NOT IN (SELECT workoutExerciseId FROM workout_sets)")
     suspend fun deleteEmptyExercises(workoutId: Long)
+
+    @Query("SELECT COUNT(*) FROM workouts WHERE startedAt >= :fromMillis")
+    suspend fun countWorkoutsSince(fromMillis: Long): Int
+
+    @Query("UPDATE workout_exercises SET position = :position WHERE id = :id")
+    suspend fun updateExercisePosition(id: Long, position: Int)
 
     @Query("SELECT COALESCE(MAX(position), -1) FROM workout_exercises WHERE workoutId = :workoutId")
     suspend fun maxExercisePosition(workoutId: Long): Int

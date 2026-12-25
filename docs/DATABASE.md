@@ -41,6 +41,9 @@ photos                                       (independiente; el archivo vive en 
 | `isArchived` | Boolean | **nunca se borra**: se archiva y se oculta de listas y rutina |
 | `catalogKey` | String? | (v2) clave del catálogo incluido en la app; null en personalizados |
 | `equipment` | String? | (v2) nombre de `Equipment` (BARRA, MANCUERNA, POLEA, MAQUINA, SMITH…) |
+| `baseWeightKg` | Double? | (v4) peso de la barra o de la máquina para la calculadora de discos; null = el de fábrica. En máquinas es por lado |
+| `note` | String | (v4) nota fija del ejercicio; `''` por defecto |
+| `photoFileName` | String? | (v4) foto propia (ejercicios personalizados), archivo en `filesDir/photos` |
 
 Las fotos, músculos e instrucciones **no** se guardan en la base: se leen de
 `assets/catalog/exercises.json` por `catalogKey`. `ExerciseCatalog.syncInto` (al arrancar, y después
@@ -142,6 +145,8 @@ una foto se borra la fila y luego el archivo.
 
 `BackupManager` exporta un ZIP con `data.json` (todas las tablas + nombre y unidad,
 `formatVersion = 1`) y `photos/`. Las entidades son `@Serializable` y se usan tal cual en el JSON.
+`photos/` incluye las fotos de progreso y, desde la 1.6.0, las fotos propias de ejercicios
+(`exercises.photoFileName`).
 
 Importar sigue este orden seguro:
 1. Extraer todo a `filesDir/photos_restore`. Si falla, no se tocó nada.
@@ -169,6 +174,7 @@ Importar sigue este orden seguro:
 |---|---|---|
 | 1 → 2 | `AutoMigration` | `ALTER TABLE ADD COLUMN` (`exercises.catalogKey`, `exercises.equipment`, `workout_exercises.supersetGroup`, `workout_sets.type DEFAULT 'NORMAL'`) y `CREATE TABLE` (`set_segments`, `personal_records`). No reconstruye ni borra tablas. Probada con `MigrationTest` y con una copia real de los datos del usuario (v1.0 → v1.1.0 en el emulador: todos los conteos se conservaron). |
 | 2 → 3 | `AutoMigration` | `ALTER TABLE body_entries ADD COLUMN` `heightCm`, `leanMassPercent`, `muscleMassPercent` (REAL, null). Probada con `MigrationTest` y con una copia real de los datos (v1.1.0 → v1.2.0 en el emulador). |
+| 3 → 4 | `AutoMigration` | `ALTER TABLE exercises ADD COLUMN` `baseWeightKg` (REAL, null), `note` (TEXT NOT NULL DEFAULT ''), `photoFileName` (TEXT, null). Probada con `MigrationTest` y con una copia real de los datos del teléfono (v1.5.0 → v1.6.0 en el emulador). |
 
 **Cuidado:** agregar un índice a una tabla existente hace que Room la *reconstruya* (copia, borra la
 original y renombra). Para tablas con hijos (como `exercises`) evítalo salvo que sea necesario y

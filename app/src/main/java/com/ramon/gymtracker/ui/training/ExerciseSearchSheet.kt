@@ -1,5 +1,6 @@
 package com.ramon.gymtracker.ui.training
 
+import com.ramon.gymtracker.ui.components.exercisePhoto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,7 +98,7 @@ fun ExerciseSearchSheet(
                 ListRow(
                     title = exercise.name,
                     subtitle = listOfNotNull(exercise.muscleGroup.displayName, Equipment.fromNameOrNull(exercise.equipment)?.label).joinToString(" · "),
-                    leading = { ExerciseThumb(catalog.get(exercise.catalogKey), exercise.muscleGroup, 44.dp) },
+                    leading = { ExerciseThumb(catalog.get(exercise.catalogKey), exercise.muscleGroup, 44.dp, photo = exercisePhoto(exercise)) },
                     onClick = { onSelect(exercise); onDismiss() },
                 )
             }

@@ -42,6 +42,7 @@ que se agregue o cambie una funcionalidad.
 - Semana en lista: día, grupos musculares y número de ejercicios; hoy resaltado en verde.
 - Edición de grupos musculares por día (15 grupos).
 - Detalle del día con foto y equipo de cada ejercicio.
+- **Orden del entrenamiento** (botón en el detalle del día): reordenar arrastrando o con flechas.
 - Selector de ejercicios por grupo con búsqueda; los elegidos aparecen arriba.
 - Ejercicios personalizados.
 - **Compartir rutina** (Editar rutina semanal): archivo `.json` por el menú del sistema.
@@ -105,6 +106,13 @@ que se agregue o cambie una funcionalidad.
   - Duración configurable en Ajustes (apagado, o de 30 s a 5 min; 1:30 por defecto).
   - Con la app en segundo plano: cuenta regresiva en las notificaciones y aviso con vibración al
     terminar (servicio en primer plano; se puede apagar en Ajustes).
+- **Calcular con discos** (ejercicios con barra, barra Z, Smith o máquina): botón de disco junto al
+  peso. Discos de 20, 15, 10, 5 y 2.5 kg por lado más el peso de la barra (20 kg; Z 10 kg) o de la
+  máquina por lado, que se recuerda por ejercicio. Al abrirlo con un peso ya puesto, propone los
+  discos. La serie guarda solo el total.
+- **Nota fija del ejercicio** en su página (máx. 300 caracteres); se ve cada vez que lo haces.
+- **Reordenar ejercicios** (menú › Reordenar ejercicios): arrastrando o con flechas; las superseries
+  se mueven juntas.
 - **Pantalla encendida** mientras estás en un entrenamiento (se puede apagar en Ajustes).
 - **"Ver progreso"** en el menú de cada ejercicio abre su gráfica.
 - **"Guardar en récords"** desde el menú de una serie (acción manual).
@@ -145,6 +153,8 @@ que se agregue o cambie una funcionalidad.
   - "Medidas en cm": pecho, cintura, cadera, brazo y pierna.
   - IMC automático con su clasificación.
   - Gráfica de peso, resumen de composición corporal (% y kg) y lista de registros.
+  - Gráfica de medidas y composición: se elige cintura, pecho, cadera, brazo, pierna, % de grasa,
+    % de músculo o % libre de grasa (solo las que tienen datos); último valor y cambio desde el inicio.
 - **Objetivos**:
   - De peso corporal y de ejercicio: progreso automático.
   - Personales: progreso manual.
@@ -163,9 +173,13 @@ que se agregue o cambie una funcionalidad.
 ## Ajustes
 - Nombre y unidad de peso (kg o lb; todo se guarda en kg).
 - Descanso entre series, aviso de descanso en segundo plano y pantalla encendida.
+- **Recordatorio de entrenamiento** (apagado por defecto) con hora elegible: notificación los días con
+  rutina si aún no entrenaste. Sobrevive a reinicios y actualizaciones.
 - **Privacidad**: bloqueo con huella, rostro o PIN al abrir la app o al volver después de un minuto.
   No entra en el respaldo (depende de cada teléfono).
-- Editar rutina y ejercicios personalizados (crear, editar y archivar).
+- Editar rutina y ejercicios personalizados (crear, editar y archivar). A un personalizado se le
+  puede poner, cambiar o quitar una **foto propia** de la galería; se ve en listas, rutina y
+  entrenamiento, y entra en el respaldo.
 - **Respaldo**:
   - Exportar a un archivo ZIP con datos, fotos y ajustes.
   - Importar un respaldo: reemplaza todo y acepta respaldos de la versión 1.0. Si falla, las fotos

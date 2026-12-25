@@ -1,5 +1,13 @@
 package com.ramon.gymtracker.ui.settings
 
+import com.ramon.gymtracker.ui.components.exercisePhoto
+import com.ramon.gymtracker.ui.components.ExerciseThumb
+import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.activity.result.PickVisualMediaRequest
+import android.app.TimePickerDialog
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.Schedule
+import com.ramon.gymtracker.domain.ReminderSchedule
 import android.Manifest
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.LightMode
@@ -115,6 +123,7 @@ class SettingsViewModel(
     fun setAppLock(enabled: Boolean) = viewModelScope.launch { settingsRepository.setAppLockEnabled(enabled) }
     fun setKeepScreenOn(enabled: Boolean) = viewModelScope.launch { settingsRepository.setKeepScreenOn(enabled) }
     fun setRestAlert(enabled: Boolean) = viewModelScope.launch { settingsRepository.setRestAlert(enabled) }
+    fun setReminder(enabled: Boolean, minutes: Int) = viewModelScope.launch { settingsRepository.setReminder(enabled, minutes) }
     fun showMessage(text: String) { _message.value = text }
 
     fun export(uri: Uri) = runBackupTask("Respaldo exportado correctamente") { backupManager.export(uri) }
@@ -208,6 +217,29 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
                         trailing = { Switch(checked = s.restAlert, onCheckedChange = { toggleRestAlert(it) }) },
                         onClick = { toggleRestAlert(!s.restAlert) },
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    val toggleReminder = { enable: Boolean ->
+                        viewModel.setReminder(enable, s.reminderMinutes)
+                        if (enable && !RestNotifier.canNotify(context)) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    ListRow(
+                        title = "Recordatorio de entrenamiento",
+                        subtitle = if (s.reminderEnabled) "Los días con rutina a las ${ReminderSchedule.label(s.reminderMinutes)}, si aún no entrenaste"
+                        else "Aviso los días con rutina",
+                        leading = { Icon(Icons.Rounded.Alarm, contentDescription = null, tint = Green) },
+                        trailing = { Switch(checked = s.reminderEnabled, onCheckedChange = { toggleReminder(it) }) },
+                        onClick = { toggleReminder(!s.reminderEnabled) },
+                    )
+                    if (s.reminderEnabled) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        ListRowCompact(Icons.Rounded.Schedule, Green, "Hora del recordatorio", ReminderSchedule.label(s.reminderMinutes)) {
+                            TimePickerDialog(
+                                context,
+                                { _, hour, minute -> viewModel.setReminder(true, hour * 60 + minute) },
+                                s.reminderMinutes / 60, s.reminderMinutes % 60, true,
+                            ).show()
+                        }
+                    }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ListRow(
                         title = "Pantalla encendida",
@@ -375,7 +407,34 @@ private fun NameEditDialog(initial: String, onDismiss: () -> Unit, onSave: (Stri
 
 // ---------------- Ejercicios personalizados ----------------
 
-class CustomExercisesViewModel(private val exerciseDao: ExerciseDao, private val routineDao: RoutineDao) : ViewModel() {
+class CustomExercisesViewModel(
+    private val exerciseDao: ExerciseDao,
+    private val routineDao: RoutineDao,
+    private val photoStorage: com.ramon.gymtracker.data.PhotoStorage,
+) : ViewModel() {
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message
+    fun messageShown() { _message.value = null }
+
+    /**
+     * Pone o cambia la foto propia del ejercicio. La anterior solo se borra cuando la nueva ya quedó
+     * guardada en la base.
+     */
+    fun setPhoto(exercise: ExerciseEntity, uri: android.net.Uri) = viewModelScope.launch {
+        val fileName = runCatching { photoStorage.importFromUri(uri) }.getOrElse {
+            _message.value = "No se pudo usar esa imagen"
+            return@launch
+        }
+        exerciseDao.updatePhoto(exercise.id, fileName)
+        exercise.photoFileName?.takeIf { it != fileName }?.let(photoStorage::delete)
+    }
+
+    fun removePhoto(exercise: ExerciseEntity) = viewModelScope.launch {
+        val old = exercise.photoFileName ?: return@launch
+        exerciseDao.updatePhoto(exercise.id, null)
+        photoStorage.delete(old)
+    }
+
     val exercises: StateFlow<List<ExerciseEntity>?> = exerciseDao.observeCustom()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -399,14 +458,29 @@ class CustomExercisesViewModel(private val exerciseDao: ExerciseDao, private val
 
 @Composable
 fun CustomExercisesScreen(onBack: () -> Unit) {
-    val viewModel = appViewModel { c, _ -> CustomExercisesViewModel(c.database.exerciseDao(), c.database.routineDao()) }
+    val viewModel = appViewModel { c, _ -> CustomExercisesViewModel(c.database.exerciseDao(), c.database.routineDao(), c.photoStorage) }
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.messageShown() } }
+    var photoFor by remember { mutableStateOf<ExerciseEntity?>(null) }
+    var photoMenuFor by remember { mutableStateOf<ExerciseEntity?>(null) }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val target = photoFor
+        if (uri != null && target != null) viewModel.setPhoto(target, uri)
+        photoFor = null
+    }
+    val pickPhotoFor = { exercise: ExerciseEntity ->
+        photoFor = exercise
+        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ExerciseEntity?>(null) }
     var deleting by remember { mutableStateOf<ExerciseEntity?>(null) }
 
     Scaffold(
         topBar = { GymTopBar("Ejercicios personalizados", onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { showCreate = true },
@@ -430,8 +504,14 @@ fun CustomExercisesScreen(onBack: () -> Unit) {
                 ListRow(
                     title = exercise.name,
                     subtitle = if (exercise.type == com.ramon.gymtracker.data.model.ExerciseType.TIME) "Por tiempo" else "Peso y repeticiones",
-                    leading = { MuscleTag(exercise.muscleGroup) },
+                    leading = {
+                        val photo = exercisePhoto(exercise)
+                        if (photo != null) ExerciseThumb(null, exercise.muscleGroup, 44.dp, photo = photo) else MuscleTag(exercise.muscleGroup)
+                    },
                     trailing = {
+                        IconButton(onClick = { if (exercise.photoFileName != null) photoMenuFor = exercise else pickPhotoFor(exercise) }) {
+                            Icon(Icons.Rounded.AddAPhoto, contentDescription = "Foto del ejercicio", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         IconButton(onClick = { deleting = exercise }) {
                             Icon(Icons.Rounded.DeleteOutline, contentDescription = "Eliminar", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -461,6 +541,19 @@ fun CustomExercisesScreen(onBack: () -> Unit) {
             editingId = exercise.id,
             onDismiss = { editing = null },
             onConfirm = { name, type, group -> viewModel.update(exercise, exercise.copy(name = name, type = type, muscleGroup = group ?: exercise.muscleGroup)) },
+        )
+    }
+    photoMenuFor?.let { exercise ->
+        AlertDialog(
+            onDismissRequest = { photoMenuFor = null },
+            title = { Text("Foto de ${exercise.name}") },
+            text = { Text("Puedes cambiarla por otra de tu galería o quitarla.") },
+            confirmButton = { TextButton(onClick = { photoMenuFor = null; pickPhotoFor(exercise) }) { Text("Cambiar") } },
+            dismissButton = {
+                TextButton(onClick = { photoMenuFor = null; viewModel.removePhoto(exercise) }) {
+                    Text("Quitar", color = MaterialTheme.colorScheme.error)
+                }
+            },
         )
     }
     deleting?.let { exercise ->

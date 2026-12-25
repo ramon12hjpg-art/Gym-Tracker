@@ -66,6 +66,10 @@ Probar una migración con datos reales: en el **emulador**, instalar la versión
 el respaldo del teléfono (`run-as ... cp` a `databases/`), instalar la nueva con `install -r` y
 revisar conteos con sqlite (con la app detenida).
 
+**Las pruebas instrumentadas borran datos de la app del dispositivo donde corren** (`BackupManagerTest`
+borra `filesDir/photos` y reemplaza ajustes). Si probaste una migración con datos reales en el
+emulador, corre las pruebas instrumentadas después de revisar todo, o vuelve a copiar el respaldo.
+
 **Pruebas instrumentadas con el teléfono conectado:** `connectedDebugAndroidTest` corre en *todos*
 los dispositivos conectados. Si el teléfono está conectado, ejecútalas a mano solo en el emulador:
 

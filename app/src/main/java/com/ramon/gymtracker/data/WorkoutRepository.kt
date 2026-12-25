@@ -32,6 +32,11 @@ class WorkoutRepository(private val db: GymDatabase) {
         workoutId
     }
 
+    /** Nuevo orden de los ejercicios de un entrenamiento (ids de workout_exercises). */
+    suspend fun reorderExercises(workoutExerciseIds: List<Long>) = db.withTransaction {
+        workoutExerciseIds.forEachIndexed { i, id -> workoutDao.updateExercisePosition(id, i) }
+    }
+
     suspend fun addExercise(workoutId: Long, exercise: ExerciseEntity): Long = db.withTransaction {
         addExerciseInternal(workoutId, exercise, workoutDao.maxExercisePosition(workoutId) + 1)
     }

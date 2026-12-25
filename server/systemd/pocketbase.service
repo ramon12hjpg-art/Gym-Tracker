@@ -1,0 +1,21 @@
+[Unit]
+Description=PocketBase de Gym Tracker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pocketbase
+Group=pocketbase
+WorkingDirectory=/opt/pocketbase
+# Solo localhost: a internet sale por Tailscale Funnel, nunca abriendo puertos del módem.
+ExecStart=/opt/pocketbase/pocketbase serve --http=127.0.0.1:8090
+Restart=always
+RestartSec=5
+LimitNOFILE=4096
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

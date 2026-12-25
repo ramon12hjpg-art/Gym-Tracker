@@ -1,0 +1,9 @@
+[Unit]
+Description=Respaldo diario de PocketBase a las 4:00
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

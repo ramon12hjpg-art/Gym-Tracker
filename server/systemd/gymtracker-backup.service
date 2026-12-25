@@ -1,0 +1,6 @@
+[Unit]
+Description=Respaldo diario de PocketBase (Gym Tracker)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gymtracker-backup

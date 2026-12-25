@@ -1,0 +1,30 @@
+# Red social — diseño (borrador, etapas 3 a 5)
+
+Nada de esto está en la app todavía. Servidor: PocketBase en la laptop (`server/README.md`).
+
+## Principios
+- **Local primero.** Room sigue siendo la fuente de verdad; la app funciona sin cuenta ni señal.
+- **Nada se comparte por defecto.** Cada publicación es una decisión explícita del usuario.
+- **Fotos de progreso y medidas corporales nunca se suben** salvo que el usuario lo elija una por una.
+- **Cola de envío:** lo publicado sin señal (o con la laptop apagada) se guarda en Room y se
+  envía después. Esto sí requiere una tabla nueva en Room con su migración.
+- Iniciar sesión con Google es **opcional** (OAuth2 de PocketBase con Google).
+
+## Colecciones de PocketBase
+| Colección | Campos principales | Quién puede leer |
+|---|---|---|
+| `users` (auth) | `username` (único), `name`, `avatar` | Usuarios con sesión (para buscar por nombre de usuario) |
+| `friendships` | `from`, `to` (users), `status` = pending/accepted | Solo `from` y `to` |
+| `posts` | `author`, `kind` (workout/record/streak), `summary` (JSON: grupos, duración, series, volumen, mejores series), `created` | El autor y sus amigos aceptados |
+| `reactions` | `post`, `user`, `type` (fuerte/fuego/aplauso; sin emojis) | Igual que el post |
+| `comments` | `post`, `user`, `text` (máx. 500) | Igual que el post |
+| `challenges` | `title`, `metric` (days/volume/streak), `starts`, `ends`, `members` | Miembros |
+
+Reglas: solo el dueño crea, edita o borra lo suyo; `friendships` pasa a `accepted` solo por `to`.
+El `summary` de un post es el mismo resumen que la tarjeta de compartir (`domain/ShareCards.kt`),
+así el muro y la imagen muestran lo mismo. Las reglas exactas se escriben y prueban en la laptop.
+
+## En la app (cuando se haga)
+- Dependencias nuevas: solo un cliente HTTP (Ktor o OkHttp) y el permiso `INTERNET`.
+- Ajustes: "Cuenta" (iniciar/cerrar sesión, nombre de usuario) y "Qué compartir".
+- Pestaña "Amigos": muro, solicitudes, tabla del grupo.

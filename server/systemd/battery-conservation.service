@@ -1,0 +1,11 @@
+[Unit]
+Description=Modo conservación de batería Lenovo (carga hasta ~60 %)
+ConditionPathExistsGlob=/sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for f in /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode; do echo 1 > "$f"; done'
+RemainAfterExit=true
+
+[Install]
+WantedBy=multi-user.target

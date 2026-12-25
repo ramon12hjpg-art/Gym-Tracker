@@ -1,5 +1,10 @@
 package com.ramon.gymtracker.ui.history
 
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.IconButton
+import com.ramon.gymtracker.domain.ShareCards
+import com.ramon.gymtracker.domain.formatLong
+import com.ramon.gymtracker.ui.share.ShareCardDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -92,6 +97,7 @@ fun RecordsScreen(onBack: () -> Unit) {
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<PersonalRecordEntity?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf<PersonalRecordEntity?>(null) }
 
     Scaffold(
         topBar = { GymTopBar("Récords personales", onBack = onBack) },
@@ -148,6 +154,9 @@ fun RecordsScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        IconButton(onClick = { sharing = record }) {
+                            Icon(Icons.Rounded.Share, contentDescription = "Compartir récord", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                     HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -156,6 +165,18 @@ fun RecordsScreen(onBack: () -> Unit) {
     }
 
     val unit = state?.unit ?: WeightUnit.KG
+    sharing?.let { record ->
+        ShareCardDialog(
+            ShareCards.record(
+                dateLabel = LocalDate.ofEpochDay(record.date).formatLong(),
+                exerciseName = record.exerciseName,
+                valueLabel = (if (record.weightKg > 0) "${unit.format(record.weightKg)} × " else "") + "${record.reps} reps",
+                note = record.note,
+                streak = 0,
+            ),
+            onDismiss = { sharing = null },
+        )
+    }
     if (creating || editing != null) {
         RecordDialog(
             initial = editing,

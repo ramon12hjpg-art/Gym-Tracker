@@ -1,5 +1,10 @@
 package com.ramon.gymtracker
 
+import android.content.Intent
+import android.net.Uri
+import androidx.lifecycle.lifecycleScope
+import com.ramon.gymtracker.data.readRoutineText
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
@@ -40,6 +45,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         val settingsRepository = (application as GymTrackerApp).container.settingsRepository
+        if (savedInstanceState == null) receiveRoutine(intent)
         setContent {
             GymTrackerTheme {
                 val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
@@ -66,6 +72,25 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receiveRoutine(intent)
+    }
+
+    /** Rutina abierta o compartida desde otra app: se lee ya (el permiso del archivo es temporal). */
+    private fun receiveRoutine(intent: Intent?) {
+        val uri = when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            else -> null
+        } ?: return
+        val container = (application as GymTrackerApp).container
+        lifecycleScope.launch {
+            container.pendingRoutine.value = readRoutineText(this@MainActivity, uri)
+                ?: "" // vacío: la pantalla avisa que no es una rutina válida
         }
     }
 

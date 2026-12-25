@@ -121,6 +121,10 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | `PhotoViewerViewModel` | `ui/progress/Photos.kt` |
 | `PhotoCameraViewModel` (cámara de fotos de progreso) | `ui/progress/PhotoCamera.kt` |
 | Bloqueo de la app (`AppLock`, `LockScreen`; lo usa `MainActivity`) | `ui/lock/AppLock.kt` |
+| Tarjetas para compartir: contenido (`ShareCards`) y dibujo/envío (`ShareCardRenderer`, `ShareCardDialog`) | `domain/ShareCards.kt`, `ui/share/ShareCardImage.kt` |
+| Rutina por archivo: formato y enlace (`RoutineShare`), lectura e importación en transacción | `domain/RoutineShare.kt`, `data/RoutineImport.kt` |
+| Rutina recibida de otra app (`AppContainer.pendingRoutine`; `MainActivity` la lee, "Editar rutina" la muestra) | `MainActivity.kt`, `ui/training/RoutineEditScreen.kt` |
+| `FileProvider` (solo `cache/share`) | `AndroidManifest.xml`, `res/xml/file_paths.xml` |
 | `SettingsViewModel`, `CustomExercisesViewModel` | `ui/settings/SettingsScreens.kt` |
 
 ## Almacenamiento

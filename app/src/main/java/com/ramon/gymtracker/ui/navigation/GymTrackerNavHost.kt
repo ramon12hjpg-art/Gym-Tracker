@@ -1,5 +1,8 @@
 package com.ramon.gymtracker.ui.navigation
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import com.ramon.gymtracker.ui.appContainer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
@@ -44,6 +47,13 @@ import com.ramon.gymtracker.ui.training.TrainingScreen
 fun GymTrackerNavHost(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val pendingRoutine by appContainer().pendingRoutine.collectAsState()
+    LaunchedEffect(pendingRoutine != null) {
+        // Abre "Editar rutina", que muestra la confirmación de importar.
+        if (pendingRoutine != null && currentDestination?.hasRoute(RoutineEditRoute::class) != true) {
+            navController.navigate(RoutineEditRoute) { launchSingleTop = true }
+        }
+    }
     val showBottomBar = topLevelDestinations.any { dest ->
         currentDestination?.hierarchy?.any { it.hasRoute(dest.route::class) } == true
     }

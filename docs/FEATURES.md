@@ -36,6 +36,7 @@ que se agregue o cambie una funcionalidad.
   - Hoy se marca con borde; los días futuros aparecen apagados.
 - Días entrenados esta semana (debajo del calendario).
 - Último entrenamiento, que lleva a su detalle.
+- **Compartir racha** (botón junto al saludo): tarjeta de imagen con la racha, la mejor racha y la semana.
 
 ## Rutina (pestaña Entrenar)
 - Semana en lista: día, grupos musculares y número de ejercicios; hoy resaltado en verde.
@@ -43,6 +44,11 @@ que se agregue o cambie una funcionalidad.
 - Detalle del día con foto y equipo de cada ejercicio.
 - Selector de ejercicios por grupo con búsqueda; los elegidos aparecen arriba.
 - Ejercicios personalizados.
+- **Compartir rutina** (Editar rutina semanal): archivo `.json` por el menú del sistema.
+- **Importar rutina**: eligiendo el archivo o abriéndolo desde WhatsApp/Archivos. Enlaza con los
+  ejercicios propios (clave del catálogo o nombre sin acentos), crea como personalizados los que
+  falten, vuelve a mostrar los archivados que use y pide confirmación antes de reemplazar la rutina.
+  No toca historial, récords ni objetivos.
 
 ## Catálogo de ejercicios
 - **187 ejercicios** con barra, mancuernas, máquinas, poleas, Smith, barra Z y peso corporal.
@@ -113,12 +119,15 @@ que se agregue o cambie una funcionalidad.
   - Cada ejercicio con su foto y la etiqueta de superserie.
   - Series con número o tipo, peso, repeticiones y etapas de drop o rest-pause.
 - Eliminar un entrenamiento con confirmación. Los registros antiguos nunca se borran solos.
+- **Compartir entrenamiento**: tarjeta de imagen (1080×1350) con grupos, datos, la mejor serie de
+  cada ejercicio (hasta 6) y la racha, con vista previa antes de enviar.
 
 ## Récords personales
 - Se registran **a mano**: ejercicio, peso, repeticiones, fecha y nota opcional.
 - Se pueden editar y eliminar.
 - Agrupados por ejercicio.
 - No se generan ni duplican automáticamente a partir del historial.
+- Botón para compartir cada récord como tarjeta de imagen.
 
 ## Progreso
 - **Cuerpo**:

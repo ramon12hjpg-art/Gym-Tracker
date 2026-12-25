@@ -1,5 +1,6 @@
 package com.ramon.gymtracker
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.app.Application
 import android.content.Context
 import com.ramon.gymtracker.data.BackupManager
@@ -26,6 +27,8 @@ class AppContainer(context: Context) {
     val anatomy = Anatomy(context)
     val restTimer = RestTimer()
     val backupManager = BackupManager(context, database, settingsRepository, photoStorage, catalog)
+    /** Texto de una rutina recibida de otra app, hasta que la pantalla de rutina la procese. */
+    val pendingRoutine = MutableStateFlow<String?>(null)
 }
 
 class GymTrackerApp : Application() {

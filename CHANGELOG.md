@@ -6,6 +6,33 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+### Agregado
+- Carpeta `server/` con los scripts para la laptop servidor (Ubuntu Server + PocketBase): instalación
+  como servicio, respaldo diario al disco duro con 30 días, tapa cerrada sin suspender, batería en
+  modo conservación. Aún sin probar en la laptop. Diseño de datos de la red social en `docs/SOCIAL.md`.
+
+## [1.4.0] — 2026-12-25
+
+### Agregado
+- Tarjetas para compartir como imagen (1080×1350, con el estilo de la app) por WhatsApp, Instagram,
+  etc., con vista previa antes de enviar:
+  - **Entrenamiento** (botón compartir en su detalle, también al terminar): grupos, duración,
+    ejercicios, series, volumen, la mejor serie de cada ejercicio y la racha.
+  - **Racha** (botón junto al saludo en Inicio): días de racha, mejor racha, semana y días de la semana.
+  - **Récord** (botón en cada récord).
+- Compartir e importar la rutina (Editar rutina semanal, botones arriba):
+  - Se comparte como archivo `.json` con nombres y claves del catálogo, no con ids del teléfono.
+  - Se importa eligiendo el archivo o abriéndolo directo desde WhatsApp o Archivos.
+  - Al importar enlaza cada ejercicio con los tuyos (por catálogo o por nombre), crea como
+    personalizados los que no tengas y pide confirmación antes de reemplazar la rutina. El
+    historial, los récords y los objetivos no cambian.
+- Sin dependencias nuevas ni cambios en la base de datos. Los archivos temporales para compartir van
+  en `cache/share` y se exponen solo con un `FileProvider` limitado a esa carpeta.
+
+### Cambiado
+- La app abre en una sola ventana (`singleTask`) para que un archivo abierto desde otra app llegue a
+  la sesión que ya está abierta.
+
 ## [1.3.0] — 2026-12-25
 
 ### Agregado

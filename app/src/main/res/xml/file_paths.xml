@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo la carpeta temporal de compartir; nunca expone la base de datos ni las fotos. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

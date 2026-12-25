@@ -1,5 +1,12 @@
 package com.ramon.gymtracker.ui.history
 
+import androidx.compose.material.icons.rounded.Share
+import com.ramon.gymtracker.data.observeWeekPlan
+import com.ramon.gymtracker.domain.ShareCard
+import com.ramon.gymtracker.domain.ShareCards
+import com.ramon.gymtracker.domain.ShareExerciseLine
+import com.ramon.gymtracker.domain.TrainingStats
+import com.ramon.gymtracker.ui.share.ShareCardDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -387,17 +394,34 @@ private fun HistoryRow(summary: WorkoutSummary, onClick: () -> Unit) {
 
 // ---------------- Detalle (solo lectura) ----------------
 
-data class WorkoutDetailUiState(val workout: WorkoutWithExercises?, val unit: WeightUnit, val catalogKeys: Map<Long, String?>)
+data class WorkoutDetailUiState(
+    val workout: WorkoutWithExercises?,
+    val unit: WeightUnit,
+    val catalogKeys: Map<Long, String?>,
+    val streak: Int = 0,
+)
 
 class WorkoutDetailViewModel(savedState: SavedStateHandle, private val container: AppContainer) : ViewModel() {
     private val workoutId = savedState.toRoute<WorkoutDetailRoute>().workoutId
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    /** Racha actual, para la tarjeta de compartir (misma regla que Inicio). */
+    private val streak = combine(
+        container.database.workoutDao().observeFinishedSummaries(),
+        container.database.routineDao().observeWeekPlan(),
+    ) { all, plan ->
+        TrainingStats.currentStreak(
+            all.map { it.startedAt.toLocalDate() }.toSet(),
+            plan.filterNot { it.isRestDay }.map { it.dayOfWeek }.toSet(),
+            LocalDate.now(),
+        )
+    }
+
     val uiState: StateFlow<WorkoutDetailUiState?> = container.database.workoutDao().observeWorkout(workoutId)
         .flatMapLatest { w ->
             val ids = w?.exercises?.map { it.exercise.exerciseId }.orEmpty()
-            combine(container.database.exerciseDao().observeByIds(ids), container.settingsRepository.settings) { lib, s ->
-                WorkoutDetailUiState(w, s.weightUnit, lib.associate { it.id to it.catalogKey })
+            combine(container.database.exerciseDao().observeByIds(ids), container.settingsRepository.settings, streak) { lib, s, st ->
+                WorkoutDetailUiState(w, s.weightUnit, lib.associate { it.id to it.catalogKey }, st)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -416,10 +440,14 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val catalog = appContainer().catalog
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var showShare by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             GymTopBar("Entrenamiento", onBack = onBack, actions = {
+                if (state?.workout?.workout?.finishedAt != null) {
+                    IconButton(onClick = { showShare = true }) { Icon(Icons.Rounded.Share, contentDescription = "Compartir entrenamiento") }
+                }
                 if (state?.workout != null) {
                     IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, contentDescription = "Eliminar entrenamiento") }
                 }
@@ -500,6 +528,10 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
         }
     }
 
+    val shareState = state
+    if (showShare && shareState?.workout != null) {
+        ShareCardDialog(workoutShareCard(shareState), onDismiss = { showShare = false })
+    }
     if (confirmDelete) {
         ConfirmDialog(
             title = "Eliminar entrenamiento",
@@ -510,6 +542,33 @@ fun WorkoutDetailScreen(onBack: () -> Unit) {
             onDismiss = { confirmDelete = false },
         )
     }
+}
+
+/** Tarjeta de compartir del entrenamiento: grupos, datos y la mejor serie de cada ejercicio. */
+private fun workoutShareCard(s: WorkoutDetailUiState): ShareCard {
+    val detail = s.workout!!
+    val w = detail.workout
+    val working = detail.exercises.flatMap { it.sets }.filter { it.type.isWorking }
+    val volumeKg = working.sumOf { it.weightKg * it.reps.coerceAtLeast(0) } +
+        detail.exercises.flatMap { it.segments }.sumOf { it.weightKg * it.reps }
+    val lines = detail.sortedExercises.map { item ->
+        val isTime = item.exercise.exerciseType == ExerciseType.TIME
+        val best = item.sets.filter { it.type.isWorking && (it.reps > 0 || it.weightKg > 0) }
+            .maxWithOrNull(compareBy({ it.weightKg }, { it.reps }))
+        ShareExerciseLine(
+            name = item.exercise.exerciseName,
+            group = item.exercise.muscleGroup.displayName,
+            best = best?.let { setSummaryWithUnit(it.weightKg, it.reps, s.unit, isTime) } ?: "",
+        )
+    }
+    return ShareCards.workout(
+        dateLabel = w.startedAt.toLocalDate().formatLong(),
+        durationMillis = w.finishedAt?.let { it - w.startedAt },
+        exercises = lines,
+        workingSets = working.size,
+        volumeLabel = if (volumeKg > 0) s.unit.format(volumeKg) else null,
+        streak = s.streak,
+    )
 }
 
 @Composable

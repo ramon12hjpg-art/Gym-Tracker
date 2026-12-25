@@ -1,6 +1,9 @@
 package com.ramon.gymtracker.domain
 
+import com.ramon.gymtracker.data.DayPlan
 import com.ramon.gymtracker.data.db.CompletedSetRow
+import com.ramon.gymtracker.data.db.ExerciseEntity
+import com.ramon.gymtracker.data.model.MuscleGroup
 import com.ramon.gymtracker.data.model.ExerciseType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -180,5 +183,83 @@ class ExerciseNamesTest {
         assertTrue(ExerciseNames.same("Press inclinado en máquina", "press  inclinado en maquina "))
         assertTrue(ExerciseNames.same("Jalón al pecho", "JALON AL PECHO"))
         assertTrue(!ExerciseNames.same("Sentadilla", "Sentadilla hack"))
+    }
+}
+
+class RoutineShareTest {
+    private fun ex(id: Long, name: String, group: MuscleGroup, key: String? = null, archived: Boolean = false) =
+        ExerciseEntity(id = id, name = name, muscleGroup = group, catalogKey = key, isArchived = archived)
+
+    private val library = listOf(
+        ex(1, "Press de banca", MuscleGroup.PECHO, key = "Barbell_Bench_Press"),
+        ex(2, "Sentadilla", MuscleGroup.CUADRICEPS),
+        ex(3, "Curl martillo", MuscleGroup.BICEPS, archived = true),
+    )
+
+    private val week = (1..7).map { day ->
+        when (day) {
+            1 -> DayPlan(1, listOf(MuscleGroup.PECHO), listOf(library[0]))
+            3 -> DayPlan(3, listOf(MuscleGroup.CUADRICEPS), listOf(library[1]))
+            else -> DayPlan(day, emptyList(), emptyList())
+        }
+    }
+
+    @Test
+    fun `una rutina exportada se vuelve a leer igual`() {
+        val text = RoutineShare.encode(RoutineShare.fromWeek(week, "Ramón"))
+        val back = RoutineShare.decode(text)!!
+        assertEquals("Ramón", back.author)
+        assertEquals(listOf("PECHO"), back.days.first { it.day == 1 }.groups)
+        assertEquals("Barbell_Bench_Press", back.days.first { it.day == 1 }.exercises.single().key)
+    }
+
+    @Test
+    fun `un archivo que no es rutina se rechaza`() {
+        assertNull(RoutineShare.decode("{\"hola\": 1}"))
+        assertNull(RoutineShare.decode("no es json"))
+        assertNull(RoutineShare.decode(""))
+    }
+
+    @Test
+    fun `enlaza por clave, por nombre y crea los que faltan`() {
+        val shared = SharedRoutine(days = listOf(
+            SharedDay(1, listOf("PECHO"), listOf(
+                SharedExercise("Bench press", "PECHO", key = "Barbell_Bench_Press"), // otra traducción, misma clave
+                SharedExercise("SENTADILLA", "CUADRICEPS"),                               // por nombre; agrega el grupo
+                SharedExercise("Curl martillo", "BICEPS"),                            // archivado: se reutiliza
+                SharedExercise("Remo pendlay", "ESPALDA"),                            // no existe: nuevo
+                SharedExercise("Remo Pendlay", "ESPALDA"),                            // repetido: se ignora
+                SharedExercise("Raro", "GRUPO_DESCONOCIDO"),                          // grupo desconocido: se ignora
+            )),
+            SharedDay(9, listOf("PECHO")),                                            // día inválido: se ignora
+        ))
+        val plan = RoutineShare.plan(shared, library)
+        val monday = plan.days.first { it.day == 1 }
+        assertEquals(4, monday.exercises.size)
+        assertEquals(1L, (monday.exercises[0] as ImportedExercise.Existing).exercise.id)
+        assertEquals(2L, (monday.exercises[1] as ImportedExercise.Existing).exercise.id)
+        assertTrue(MuscleGroup.CUADRICEPS in monday.groups && MuscleGroup.ESPALDA in monday.groups)
+        assertEquals(listOf("Remo pendlay"), plan.newExercises.map { it.name })
+        assertEquals(listOf(3L), plan.restored.map { it.id })
+        assertEquals(1, plan.trainingDays)
+        assertEquals(7, plan.days.size)
+    }
+}
+
+class ShareCardsTest {
+    @Test
+    fun `la tarjeta del entrenamiento resume grupos y recorta la lista`() {
+        val lines = (1..8).map { ShareExerciseLine("Ejercicio $it", if (it % 2 == 0) "Pecho" else "Tríceps", "60 kg × 8") }
+        val card = ShareCards.workout("lunes, 21 de diciembre", 3_600_000, lines, 24, "5000 kg", 3)
+        assertEquals("Tríceps · Pecho", card.title)
+        assertEquals(ShareCards.MAX_ROWS, card.rows.size)
+        assertEquals(2, card.moreRows)
+        assertEquals("3 días de racha", card.footer)
+        assertEquals(listOf("Duración", "Ejercicios", "Series", "Volumen"), card.stats.map { it.label })
+    }
+
+    @Test
+    fun `sin racha no hay pie`() {
+        assertNull(ShareCards.workout("hoy", null, emptyList(), 0, null, 0).footer)
     }
 }

@@ -74,7 +74,13 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - **Plantillas de calentamiento**: generar automáticamente las series de aproximación según el peso
   de trabajo.
 
-## Función social (propuesta del 2026-12-24, pendiente de decisión)
+## Función social (etapa 1 hecha en la 1.4.0; servidor decidido el 2026-12-25)
+
+**Estado:** tarjetas para compartir y rutina por archivo listas (1.4.0). El usuario decidió alojar
+el servidor en su laptop Lenovo con Ubuntu Server + PocketBase y Tailscale Funnel (`server/`,
+`docs/SOCIAL.md`). Siguiente: el usuario instala Ubuntu; luego se prueba `server/setup.sh`.
+Pendiente de etapa 1: código QR para la rutina (necesitaría una librería; por ahora solo archivo),
+retos por código y tarjeta del récord sin probar en pantalla (el emulador no tenía récords).
 
 El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso hacerlo en dos etapas.
 
@@ -84,10 +90,10 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 - Compartir la rutina como archivo o código QR, que un amigo importa con los ejercicios del catálogo.
 - Retos por código (p. ej. 4 entrenamientos por semana en un mes), cada quien con su avance.
 
-**Etapa 2, con servidor** (Firebase o Supabase, plan gratis):
+**Etapa 2, con servidor** (PocketBase en la laptop del usuario):
 - Inicio de sesión con Google como primer paso (decidido el 2026-12-25: se hace junto con el
   servidor, no antes). Debe ser opcional: la app y los datos locales siguen funcionando sin cuenta
-  ni señal. Requiere proyecto de Firebase con la huella SHA de la llave y permiso de internet.
+  ni señal. Con PocketBase: OAuth2 de Google (proyecto de Google Cloud) y permiso de internet.
 - Cuentas, amigos por usuario o QR, muro con reacciones y comentarios.
 - Tabla del grupo (racha, días del mes, volumen), retos con fecha límite y récords comparados.
 

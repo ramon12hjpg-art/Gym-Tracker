@@ -8,6 +8,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Share
+import com.ramon.gymtracker.domain.ShareCard
+import com.ramon.gymtracker.domain.ShareCards
+import com.ramon.gymtracker.domain.ShareDayState
+import com.ramon.gymtracker.domain.ShareWeekDay
+import com.ramon.gymtracker.ui.share.ShareCardDialog
 import androidx.compose.ui.unit.sp
 import com.ramon.gymtracker.ui.theme.Amber
 import androidx.compose.foundation.layout.Arrangement
@@ -130,21 +136,55 @@ fun DashboardScreen(
 @Composable
 private fun Header(state: DashboardUiState) {
     val userName = state.userName
+    var showShare by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp)) {
         Text(
             LocalDate.now().formatLong().uppercase(SpanishLocale),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-            if (userName.isNullOrBlank()) "Gym Tracker" else "Hola, $userName",
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (userName.isNullOrBlank()) "Gym Tracker" else "Hola, $userName",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { showShare = true }) {
+                Icon(Icons.Rounded.Share, contentDescription = "Compartir racha", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         Spacer(Modifier.height(16.dp))
         StreakRow(state)
         Spacer(Modifier.height(16.dp))
         WeekRow(state.week)
     }
+    if (showShare) {
+        ShareCardDialog(streakShareCard(state), onDismiss = { showShare = false })
+    }
+}
+
+private val weekLetters = listOf("L", "M", "M", "J", "V", "S", "D")
+
+private fun streakShareCard(state: DashboardUiState): ShareCard {
+    val today = LocalDate.now()
+    return ShareCards.streak(
+        dateLabel = today.formatLong(),
+        streak = state.streak,
+        bestStreak = state.bestStreak,
+        daysThisWeek = state.daysTrainedThisWeek,
+        scheduledPerWeek = state.scheduledDaysPerWeek,
+        week = state.week.mapIndexed { i, day ->
+            ShareWeekDay(
+                letter = weekLetters[i],
+                state = when {
+                    day.trained -> ShareDayState.TRAINED
+                    day.scheduled -> ShareDayState.SCHEDULED
+                    else -> ShareDayState.REST
+                },
+                isToday = day.date == today,
+            )
+        },
+    )
 }
 
 /** Racha: número grande, fuego, qué sigue hoy y avance hacia la mejor racha. */

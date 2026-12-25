@@ -11,8 +11,9 @@ guarda lo que cada persona decida publicar. El diseño de datos está en `docs/S
 | Acceso desde internet | Tailscale Funnel (HTTPS, sin abrir puertos del módem) |
 
 ## 1. Instalar Ubuntu Server (lo hace el usuario)
-Guía corta en la conversación del 2026-12-25: USB con Rufus, instalar **en el SSD**, marcar
-"Install OpenSSH server", nombre de equipo `gymserver`. No elegir el disco de 1 TB.
+Guía paso a paso en [`INSTALAR-UBUNTU.md`](INSTALAR-UBUNTU.md): respaldo previo, USB con Rufus,
+instalar **en el SSD** sin cifrado, marcar "Install OpenSSH server", nombre de equipo `gymserver`.
+No elegir el disco de 1 TB.
 
 ## 2. Acceso por SSH desde la PC (con llave, sin compartir contraseñas)
 En la PC (PowerShell): `ssh-keygen -t ed25519` y luego

@@ -43,7 +43,8 @@ struct SettingsView: View {
                 Toggle("Recordatorio de entrenamiento", isOn: $reminderOn)
                     .onChange(of: reminderOn) { _, on in
                         Task {
-                            if on && !(await WorkoutReminder.requestPermission()) {
+                            let allowed = on ? await WorkoutReminder.requestPermission() : true
+                            if !allowed {
                                 reminderOn = false
                                 message = "Activa las notificaciones de Gym Tracker en Ajustes del iPhone para recibir el recordatorio."
                             }

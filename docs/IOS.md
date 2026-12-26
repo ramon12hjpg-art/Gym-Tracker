@@ -15,6 +15,17 @@ verdad para los ejercicios.
    `https://github.com/ramon12hjpg-art/Gym-Tracker/releases/download/ios-latest/GymTracker.ipa`
 4. Si falla la compilación, los errores salen como anotaciones del trabajo (se leen sin sesión).
 
+## Instalación para cualquier persona
+
+Ver la sección "Instalar en iPhone" del `README.md`. Scripts:
+- `tools/ios/preparar-windows.ps1`: una vez por laptop con Windows (WSL + Ubuntu, usbipd-win,
+  usbmuxd, xtool). Probado en la PC del autor.
+- `tools/ios/instalar-iphone.ps1`: descarga la última IPA de Releases y la instala (`-Ipa` para un
+  archivo propio). Sin iPhone conectado se detiene con un aviso claro.
+- `tools/ios/instalar-iphone.sh`: macOS y Linux (requiere xtool; en Linux también usbmuxd).
+
+Cada persona firma con su propio Apple ID; no se comparte ningún certificado.
+
 ## Cómo se instala por cable (Windows)
 
 Preparado en la PC: WSL con Ubuntu, `usbipd-win` (pasa el USB a WSL), `usbmuxd`/`libimobiledevice`

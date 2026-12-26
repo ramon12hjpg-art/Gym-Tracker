@@ -10,6 +10,9 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.1.0 en `ios/` (Swift/SwiftUI, aparte de Android): catálogo, rutina, entrenamiento
   e historial. GitHub Actions compila la IPA y `tools/ios/instalar-iphone.ps1` la instala por cable
   con xtool. Ver `docs/IOS.md`. La app de Android no cambia.
+- Instalación de la app de iPhone para cualquier persona que clone el repositorio: scripts para
+  Windows (`preparar-windows.ps1`, `instalar-iphone.ps1`) y macOS/Linux (`instalar-iphone.sh`);
+  cada quien firma con su propio Apple ID. Guía en el README.
 
 ## [1.20.0] — 2026-12-26
 

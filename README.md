@@ -1,6 +1,6 @@
 # Gym Tracker
 
-App Android para registrar tus entrenamientos, tu rutina semanal y tu progreso físico.
+App para Android (y versión para iPhone) para registrar tus entrenamientos, tu rutina semanal y tu progreso físico.
 Funciona **100% sin conexión**: no tiene login ni servidores y no necesita internet. Todos tus datos se quedan en tu teléfono.
 
 ## Funciones
@@ -48,6 +48,52 @@ Desde la terminal también puedes compilarla e instalarla:
 ./gradlew assembleDebug        # genera app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug         # instala en el dispositivo conectado
 ```
+
+## Instalar en iPhone (desde tu laptop, por cable)
+
+También hay una versión para iPhone (carpeta `ios/`, en Swift). No necesitas Mac: GitHub la compila
+y tu laptop la firma con **tu propio Apple ID** y la instala por cable.
+
+**Necesitas:** un iPhone con iOS 17 o superior, su cable, un Apple ID (sirve uno gratuito) y una
+laptop con Windows 10/11, macOS o Linux.
+
+### Windows
+
+```powershell
+git clone https://github.com/ramon12hjpg-art/Gym-Tracker.git
+cd Gym-Tracker
+powershell -ExecutionPolicy Bypass -File tools\ios\preparar-windows.ps1
+```
+
+`preparar-windows.ps1` se corre una sola vez: instala WSL con Ubuntu, usbipd-win y xtool. Si pide
+reiniciar o crear un usuario de Ubuntu, hazlo y vuelve a correrlo. Después, con el iPhone conectado
+y desbloqueado:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\ios\instalar-iphone.ps1
+```
+
+### macOS o Linux
+
+```bash
+git clone https://github.com/ramon12hjpg-art/Gym-Tracker.git
+cd Gym-Tracker
+brew install xtool-org/tap/xtool     # macOS. En Linux: ver docs/IOS.md
+bash tools/ios/instalar-iphone.sh
+```
+
+### La primera vez
+
+1. En el iPhone toca **Confiar en esta computadora** al conectarlo.
+2. El script te pide iniciar sesión en xtool con tu Apple ID. Si no pagas el programa de
+   desarrollador de Apple elige **1 (Password)**. xtool usa accesos no oficiales de Apple en ese modo,
+   así que puedes usar un Apple ID secundario.
+3. En el iPhone: **Ajustes › General › VPN y gestión de dispositivos** y confía en tu Apple ID. Si
+   aparece, activa **Ajustes › Privacidad y seguridad › Modo de desarrollador**.
+
+Con un Apple ID gratuito la app deja de abrir a los **7 días** (límite de Apple): vuelve a correr el
+script de instalar para renovarla; tus datos se conservan. Para pasar tus datos de Android, exporta un
+respaldo ZIP en la app de Android e impórtalo en **Ajustes** de la app de iPhone.
 
 ## Pruebas
 

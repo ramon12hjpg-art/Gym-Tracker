@@ -1,6 +1,8 @@
 # Red social — diseño (borrador, etapas 3 a 5)
 
-Nada de esto está en la app todavía. Servidor: PocketBase en la laptop (`server/README.md`).
+Servidor: PocketBase en la laptop (`server/README.md`). **Etapa 3a hecha (1.7.0):** cuentas con
+correo y contraseña (`server/pb_migrations/1766700000_cuentas_users.js`, `data/AccountRepository.kt`).
+Pendiente: Google (3b), amigos y muro (4), competir (5).
 
 ## Principios
 - **Local primero.** Room sigue siendo la fuente de verdad; la app funciona sin cuenta ni señal.
@@ -25,6 +27,10 @@ El `summary` de un post es el mismo resumen que la tarjeta de compartir (`domain
 así el muro y la imagen muestran lo mismo. Las reglas exactas se escriben y prueban en la laptop.
 
 ## En la app (cuando se haga)
-- Dependencias nuevas: solo un cliente HTTP (Ktor o OkHttp) y el permiso `INTERNET`.
+- Sin dependencias nuevas: `HttpURLConnection` de Android y kotlinx.serialization (ya estaba), más el
+  permiso `INTERNET`.
+- `users` (3a): `username` único con patrón `^[a-z0-9_.]+$` (3–20), login con correo o usuario,
+  lectura solo con sesión, correo oculto. Ajustes del servidor: límite de peticiones,
+  `X-Forwarded-For` como proxy de confianza y panel de administrador solo desde `127.0.0.1`.
 - Ajustes: "Cuenta" (iniciar/cerrar sesión, nombre de usuario) y "Qué compartir".
 - Pestaña "Amigos": muro, solicitudes, tabla del grupo.

@@ -6,6 +6,18 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.7.0] — 2026-12-26
+
+### Agregado
+- **Cuenta opcional** (Ajustes › Cuenta), primer paso de la red social: crear cuenta con correo,
+  nombre de usuario y nombre visible; iniciar sesión con correo o usuario; editarla, cerrar sesión y
+  eliminarla del servidor. La app sigue funcionando igual sin cuenta y sin internet; entrenamientos,
+  fotos y medidas no se suben. La sesión no entra en ningún respaldo.
+- Permiso de internet (solo HTTPS; texto plano únicamente hacia el emulador/localhost para pruebas).
+- Servidor: migración `server/pb_migrations/1766700000_cuentas_users.js` (nombre de usuario único,
+  reglas de lectura, límite de peticiones y panel de administrador solo desde la laptop). `setup.sh`
+  respalda la base y aplica las migraciones al correrlo.
+
 ### Agregado
 - Carpeta `server/` con los scripts para la laptop servidor (Ubuntu Server + PocketBase): instalación
   como servicio, respaldo diario al disco duro con 30 días, tapa cerrada sin suspender, batería en

@@ -1,11 +1,12 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.1.0 (versionCode 3, base de datos versión 2). Actualiza este archivo cada vez
+Estado de la versión 1.7.0 (versionCode 12, base de datos versión 4). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 ## General
-- App **100% offline**: sin login ni servidores. Solo usa el permiso de vibración (no se le pide al
-  usuario) para avisar el fin del descanso.
+- App **local primero**: todo funciona sin internet y sin cuenta. Desde la 1.7.0 hay una **cuenta
+  opcional** en el servidor propio (ver Ajustes › Cuenta); entrenamientos, fotos y medidas siguen
+  guardados solo en el teléfono.
 - Diseño oscuro y plano:
   - Negro de fondo, superficies gris oscuro y texto blanco.
   - Verde para el progreso y las acciones principales; morado y azul como acentos.
@@ -176,6 +177,16 @@ que se agregue o cambie una funcionalidad.
   - Cuenta solo series marcadas de entrenamientos terminados, sin calentamiento.
 
 ## Ajustes
+- **Cuenta (opcional, 1.7.0)** en el servidor propio (PocketBase en la laptop):
+  - Crear cuenta con correo, nombre de usuario único (`@usuario`: minúsculas, números, punto y guion
+    bajo; 3 a 20) y nombre visible opcional. Iniciar sesión con correo o nombre de usuario.
+  - Editar nombre de usuario y nombre, cerrar sesión (solo en el teléfono) y eliminar la cuenta del
+    servidor (los datos del teléfono no se tocan).
+  - Mensajes de error en español (nombre ocupado, correo repetido, contraseña corta, sin conexión,
+    demasiados intentos). La sesión se renueva al abrir la pantalla.
+  - Dirección del servidor editable (por defecto `https://gymserver.tailff5fa0.ts.net`).
+  - La sesión no entra en el respaldo automático ni en el ZIP. Aún no hay recuperación de contraseña
+    por correo (el servidor no tiene correo configurado).
 - Nombre y unidad de peso (kg o lb; todo se guarda en kg).
 - Descanso entre series, aviso de descanso en segundo plano y pantalla encendida.
 - **Recordatorio de entrenamiento** (apagado por defecto) con hora elegible: notificación los días con

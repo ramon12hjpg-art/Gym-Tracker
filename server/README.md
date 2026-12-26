@@ -76,5 +76,8 @@ Hecho el 2026-12-25 (pasos 1 a 4):
 - Tailscale 1.106.6 conectado a la cuenta del usuario: `gymserver`, `100.107.224.71`. Desactivar
   "key expiry" de `gymserver` en login.tailscale.com/admin/machines.
 
-Pendiente: `tailscale funnel --bg 8090` hasta que la app use el servidor (etapa 3), para no exponer
-el panel de PocketBase a internet sin necesidad (`tailscale funnel status` hoy: sin configuración).
+Etapa 3a (app 1.7.0): migración de cuentas en `pb_migrations/`. Para aplicarla en la laptop:
+`scp -r server USUARIO@IP:~/` y `cd ~/server && sudo PB_VERSION=0.40.6 ./setup.sh` (respalda antes y
+reinicia PocketBase). Luego `sudo tailscale funnel --bg 8090` → `https://gymserver.tailff5fa0.ts.net`.
+El panel de administrador queda bloqueado desde internet (`superuserIPs` = 127.0.0.1); se usa con el
+túnel SSH.

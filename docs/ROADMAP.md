@@ -73,6 +73,10 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - [x] Foto propia de ejercicios personalizados (1.6.0).
 - [x] Comparar dos fotos de progreso lado a lado (1.6.1; elegir cuáles en 1.6.2).
 - [x] Subir varias fotos de progreso a la vez, con la fecha de la foto (1.6.2).
+- [x] Cuenta opcional con correo y contraseña (1.7.0, etapa 3a de la red social).
+- [ ] Recuperar contraseña por correo: requiere configurar SMTP en PocketBase.
+- [ ] Iniciar sesión con Google (etapa 3b): proyecto en Google Cloud + OAuth2 de PocketBase.
+- [ ] Amigos y muro (etapa 4): tabla nueva en Room para la cola de envíos, con migración.
 
 ## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)
 

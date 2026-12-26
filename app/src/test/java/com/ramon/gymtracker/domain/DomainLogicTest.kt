@@ -377,3 +377,51 @@ class PhotoCompareTest {
         assertEquals("120 días (4 meses)", PhotoCompare.daysLabel(0, 120))
     }
 }
+
+class AccountRulesTest {
+    @Test
+    fun usernameIsNormalizedAndValidated() {
+        assertEquals("ramon_12", AccountRules.normalizeUsername("  Ramon_12 "))
+        assertNull(AccountRules.usernameError("ramon.gym_1"))
+        assertEquals("Mínimo 3 caracteres", AccountRules.usernameError("ab"))
+        assertEquals("Máximo 20 caracteres", AccountRules.usernameError("a".repeat(21)))
+        assertEquals("Solo letras sin acento, números, punto y guion bajo", AccountRules.usernameError("ramón"))
+        assertEquals("Solo letras sin acento, números, punto y guion bajo", AccountRules.usernameError("ra mon"))
+    }
+
+    @Test
+    fun emailAndPasswordChecks() {
+        assertNull(AccountRules.emailError("ramon@example.com"))
+        assertEquals("Correo no válido", AccountRules.emailError("ramon@example"))
+        assertEquals("Correo no válido", AccountRules.emailError("@example.com"))
+        assertEquals("Correo no válido", AccountRules.emailError("a@b@c.com"))
+        assertNull(AccountRules.passwordError("12345678"))
+        assertEquals("Mínimo 8 caracteres", AccountRules.passwordError("1234567"))
+    }
+
+    @Test
+    fun serverUrlIsNormalized() {
+        assertEquals("https://gymserver.tailff5fa0.ts.net", AccountRules.normalizeServerUrl("gymserver.tailff5fa0.ts.net/"))
+        assertEquals("http://10.0.2.2:8091", AccountRules.normalizeServerUrl(" http://10.0.2.2:8091 "))
+        assertNull(AccountRules.normalizeServerUrl(""))
+        assertNull(AccountRules.normalizeServerUrl("no es url"))
+        assertNull(AccountRules.normalizeServerUrl("gymserver"))
+    }
+
+    @Test
+    fun serverErrorsAreTranslated() {
+        assertEquals(
+            "Ese nombre de usuario ya está ocupado",
+            accountErrorMessage(400, mapOf("username" to "validation_not_unique"), AccountAction.REGISTER),
+        )
+        assertEquals(
+            "Ya hay una cuenta con ese correo",
+            accountErrorMessage(400, mapOf("email" to "validation_not_unique"), AccountAction.REGISTER),
+        )
+        assertEquals("Usuario, correo o contraseña incorrectos", accountErrorMessage(400, emptyMap(), AccountAction.LOGIN))
+        assertEquals("Tu sesión expiró. Vuelve a iniciar sesión.", accountErrorMessage(401, emptyMap(), AccountAction.REFRESH))
+        assertTrue(accountErrorMessage(0, emptyMap(), AccountAction.LOGIN).startsWith("No se pudo conectar"))
+        assertTrue(accountErrorMessage(429, emptyMap(), AccountAction.LOGIN).startsWith("Demasiados intentos"))
+        assertTrue(accountErrorMessage(502, emptyMap(), AccountAction.UPDATE).startsWith("El servidor tuvo un problema"))
+    }
+}

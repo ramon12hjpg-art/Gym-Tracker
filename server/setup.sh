@@ -33,13 +33,25 @@ if [[ ! -x "$PB_DIR/pocketbase" ]] || ! "$PB_DIR/pocketbase" --version | grep -q
 fi
 chown -R pocketbase:pocketbase "$PB_DIR"
 
+echo "== Reglas y colecciones (migraciones de PocketBase)"
+# Se aplican solas al arrancar el servicio. Antes se respalda lo que haya, si el disco está montado.
+if ls "$HERE"/pb_migrations/*.js &>/dev/null; then
+  if [[ -f "$PB_DIR/pb_data/data.db" ]] && mountpoint -q /mnt/respaldos && [[ -x /usr/local/bin/gymtracker-backup ]]; then
+    /usr/local/bin/gymtracker-backup
+  fi
+  mkdir -p "$PB_DIR/pb_migrations"
+  install -m 644 "$HERE"/pb_migrations/*.js "$PB_DIR/pb_migrations/"
+  chown -R pocketbase:pocketbase "$PB_DIR/pb_migrations"
+fi
+
 echo "== Servicio (arranca solo al prender la laptop; escucha solo en esta máquina)"
 install -m 644 "$HERE/systemd/pocketbase.service" /etc/systemd/system/pocketbase.service
 install -m 755 "$HERE/backup.sh" /usr/local/bin/gymtracker-backup
 install -m 644 "$HERE/systemd/gymtracker-backup.service" /etc/systemd/system/
 install -m 644 "$HERE/systemd/gymtracker-backup.timer" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now pocketbase
+systemctl enable pocketbase
+systemctl restart pocketbase   # aplica migraciones nuevas
 systemctl enable --now gymtracker-backup.timer
 
 echo "== No suspender al cerrar la tapa"

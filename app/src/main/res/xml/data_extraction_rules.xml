@@ -6,6 +6,9 @@
     por completo. Por eso solo se incluyen la base de datos (entrenamientos, rutina, registros,
     objetivos) y los ajustes. Las fotos quedan fuera: se respaldan con el ZIP manual de Ajustes.
 
+    La sesión de la cuenta (datastore/account.preferences_pb) nunca sale del teléfono: al restaurar
+    o cambiar de teléfono hay que volver a iniciar sesión.
+
     Transferencia entre dispositivos (cable o Wi-Fi al cambiar de teléfono): no tiene ese límite,
     así que se copia todo, fotos incluidas.
 -->
@@ -13,9 +16,11 @@
     <cloud-backup>
         <include domain="database" path="." />
         <include domain="file" path="datastore/" />
+        <exclude domain="file" path="datastore/account.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
         <include domain="file" path="." />
+        <exclude domain="file" path="datastore/account.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>

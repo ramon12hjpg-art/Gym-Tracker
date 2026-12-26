@@ -36,6 +36,7 @@ import com.ramon.gymtracker.ui.progress.PhotoCameraScreen
 import com.ramon.gymtracker.ui.progress.PhotoCompareScreen
 import com.ramon.gymtracker.ui.progress.PhotoViewerScreen
 import com.ramon.gymtracker.ui.progress.ProgressScreen
+import com.ramon.gymtracker.ui.settings.AccountScreen
 import com.ramon.gymtracker.ui.settings.CustomExercisesScreen
 import com.ramon.gymtracker.ui.settings.SettingsScreen
 import com.ramon.gymtracker.ui.training.ActiveWorkoutScreen
@@ -122,6 +123,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                     SettingsScreen(
                         onEditRoutine = { navController.navigate(RoutineEditRoute) },
                         onManageCustomExercises = { navController.navigate(CustomExercisesRoute) },
+                        onOpenAccount = { navController.navigate(AccountRoute) },
                     )
                 }
                 composable<RoutineEditRoute> {
@@ -196,6 +198,9 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                 }
                 composable<CustomExercisesRoute> {
                     CustomExercisesScreen(onBack = navController::popBackStack)
+                }
+                composable<AccountRoute> {
+                    AccountScreen(onBack = navController::popBackStack)
                 }
             }
         }

@@ -5,6 +5,7 @@ import com.ramon.gymtracker.data.RestNotifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import android.app.Application
 import android.content.Context
+import com.ramon.gymtracker.data.AccountRepository
 import com.ramon.gymtracker.data.BackupManager
 import com.ramon.gymtracker.data.PhotoStorage
 import com.ramon.gymtracker.data.RestTimer
@@ -23,6 +24,8 @@ import kotlinx.coroutines.launch
 class AppContainer(context: Context) {
     val database: GymDatabase = GymDatabase.create(context)
     val settingsRepository = SettingsRepository(context)
+    /** Cuenta opcional en el servidor propio (etapa 3a). */
+    val accountRepository = AccountRepository(context)
     val workoutRepository = WorkoutRepository(database)
     val photoStorage = PhotoStorage(context)
     val catalog = ExerciseCatalog(context)

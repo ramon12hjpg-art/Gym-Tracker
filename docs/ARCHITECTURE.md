@@ -40,6 +40,7 @@ com.ramon.gymtracker
 │   ├── TrainingReminder.kt    Alarma diaria del recordatorio + receptor (alarma, reinicio, actualización)
 │   ├── WorkoutRepository.kt   Operaciones de varios pasos sobre entrenamientos
 │   ├── SettingsRepository.kt  Nombre y unidad (DataStore)
+│   ├── AccountRepository.kt   Cuenta opcional en PocketBase (HttpURLConnection + DataStore `account`)
 │   ├── PhotoStorage.kt        Copia/compresión de fotos en filesDir/photos
 │   ├── BackupManager.kt       Exportar/importar ZIP (data.json + photos/)
 │   └── RoutinePlan.kt         DayPlan y observeWeekPlan() (los 7 días)
@@ -84,7 +85,7 @@ Room / DataStore ──Flow──▶ ViewModel (combine + stateIn) ──StateFl
 ### Inyección de dependencias
 
 `AppContainer` (en `GymTrackerApp.kt`) crea una sola instancia de: `GymDatabase`,
-`SettingsRepository`, `WorkoutRepository`, `PhotoStorage`, `ExerciseCatalog`, `Anatomy`, `RestTimer` y
+`SettingsRepository`, `AccountRepository`, `WorkoutRepository`, `PhotoStorage`, `ExerciseCatalog`, `Anatomy`, `RestTimer` y
 `BackupManager`. Desde un composable se accede con `appContainer()` (solo para objetos de lectura como
 el catálogo). Las pantallas obtienen su
 ViewModel con:
@@ -107,7 +108,7 @@ aparece solo en las 5 secciones principales.
 | Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute`, `ExerciseSessionRoute(workoutExerciseId, editWorkoutId?)` |
 | Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `EditWorkoutRoute(workoutId)`, `RecordsRoute` |
 | Progreso | `ProgressRoute` | `PhotoViewerRoute(id)`, `PhotoCompareRoute(first, second)`, `ExerciseProgressRoute(exerciseId)` |
-| Ajustes | `SettingsRoute` | `CustomExercisesRoute` |
+| Ajustes | `SettingsRoute` | `CustomExercisesRoute`, `AccountRoute` |
 
 Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute` y se quita de la pila.
 
@@ -133,6 +134,7 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | Rutina recibida de otra app (`AppContainer.pendingRoutine`; `MainActivity` la lee, "Editar rutina" la muestra) | `MainActivity.kt`, `ui/training/RoutineEditScreen.kt` |
 | `FileProvider` (solo `cache/share`) | `AndroidManifest.xml`, `res/xml/file_paths.xml` |
 | `SettingsViewModel`, `CustomExercisesViewModel` | `ui/settings/SettingsScreens.kt` |
+| `AccountViewModel` (cuenta: entrar, crear, editar, cerrar, eliminar; reglas en `domain/Account.kt`) | `ui/settings/AccountScreen.kt` |
 
 ## Almacenamiento
 
@@ -140,6 +142,8 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 |---|---|
 | Datos | Room, archivo `gym_tracker.db` (ver `DATABASE.md`) |
 | Nombre y unidad | DataStore `settings` (`user_name`, `weight_unit`) |
+| Sesión de la cuenta | DataStore `account` (token, id, usuario, correo, nombre, servidor). Excluido del respaldo automático y del ZIP |
+| Red | Permiso `INTERNET`; solo HTTPS salvo `10.0.2.2`/`localhost` para pruebas (`res/xml/network_security_config.xml`) |
 | Fotos | `filesDir/photos/<uuid>.jpg`, máx. 2048 px, JPEG calidad 88 |
 | Respaldo | ZIP elegido por el usuario mediante Storage Access Framework |
 

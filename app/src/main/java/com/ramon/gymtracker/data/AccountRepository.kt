@@ -1,0 +1,222 @@
+package com.ramon.gymtracker.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.ramon.gymtracker.domain.AccountAction
+import com.ramon.gymtracker.domain.AccountRules
+import com.ramon.gymtracker.domain.accountErrorMessage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/**
+ * Archivo aparte de los ajustes: guarda la sesión (token). Está excluido del respaldo automático
+ * de Android y del ZIP manual (ver `data_extraction_rules.xml`), para que nunca salga del teléfono.
+ */
+private val Context.accountStore by preferencesDataStore(name = "account")
+
+/** Cuenta con sesión iniciada. El token nunca se muestra en pantalla. */
+data class AccountSession(
+    val userId: String,
+    val username: String,
+    val email: String,
+    val name: String,
+)
+
+data class AccountState(
+    val serverUrl: String = AccountRules.DEFAULT_SERVER_URL,
+    val session: AccountSession? = null,
+)
+
+/** Error del servidor ya traducido al español. */
+class AccountException(message: String, val sessionExpired: Boolean = false) : Exception(message)
+
+/**
+ * Cuenta opcional en el servidor de PocketBase (etapa 3a). La app funciona igual sin cuenta.
+ * Usa el cliente HTTP de Android y kotlinx.serialization (sin dependencias nuevas).
+ */
+class AccountRepository(private val context: Context) {
+
+    private val serverUrlKey = stringPreferencesKey("server_url")
+    private val tokenKey = stringPreferencesKey("token")
+    private val userIdKey = stringPreferencesKey("user_id")
+    private val usernameKey = stringPreferencesKey("username")
+    private val emailKey = stringPreferencesKey("email")
+    private val nameKey = stringPreferencesKey("name")
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    val state: Flow<AccountState> = context.accountStore.data.map { prefs ->
+        AccountState(
+            serverUrl = prefs[serverUrlKey] ?: AccountRules.DEFAULT_SERVER_URL,
+            session = sessionFrom(prefs),
+        )
+    }
+
+    private fun sessionFrom(prefs: Preferences): AccountSession? {
+        if (prefs[tokenKey].isNullOrEmpty()) return null
+        return AccountSession(
+            userId = prefs[userIdKey] ?: return null,
+            username = prefs[usernameKey].orEmpty(),
+            email = prefs[emailKey].orEmpty(),
+            name = prefs[nameKey].orEmpty(),
+        )
+    }
+
+    suspend fun setServerUrl(url: String) {
+        val normalized = AccountRules.normalizeServerUrl(url) ?: throw AccountException("Dirección no válida")
+        context.accountStore.edit { it[serverUrlKey] = normalized }
+    }
+
+    suspend fun register(email: String, password: String, username: String, name: String) {
+        val body = buildJsonObject {
+            put("email", email.trim())
+            put("password", password)
+            put("passwordConfirm", password)
+            put("username", AccountRules.normalizeUsername(username))
+            put("name", name.trim())
+        }
+        request("POST", "/api/collections/users/records", body, AccountAction.REGISTER, auth = false)
+        login(email, password)
+    }
+
+    suspend fun login(identity: String, password: String) {
+        val body = buildJsonObject {
+            put("identity", identity.trim().let { if ('@' in it) it else AccountRules.normalizeUsername(it) })
+            put("password", password)
+        }
+        saveAuth(request("POST", "/api/collections/users/auth-with-password", body, AccountAction.LOGIN, auth = false))
+    }
+
+    /**
+     * Renueva el token y trae los datos actuales de la cuenta. Si el servidor dice que la sesión ya
+     * no vale, la cierra en el teléfono. Sin conexión, deja todo como estaba.
+     */
+    suspend fun refresh() {
+        if (currentToken() == null) return
+        try {
+            saveAuth(request("POST", "/api/collections/users/auth-refresh", null, AccountAction.REFRESH, auth = true))
+        } catch (e: AccountException) {
+            if (e.sessionExpired) logout()
+            throw e
+        }
+    }
+
+    suspend fun updateProfile(username: String, name: String) {
+        val session = state.first().session ?: throw AccountException("No has iniciado sesión")
+        val body = buildJsonObject {
+            put("username", AccountRules.normalizeUsername(username))
+            put("name", name.trim())
+        }
+        val record = request("PATCH", "/api/collections/users/records/${enc(session.userId)}", body, AccountAction.UPDATE, auth = true)
+        saveRecord(record)
+    }
+
+    /** Borra la cuenta en el servidor (solo la cuenta; los datos del teléfono no se tocan). */
+    suspend fun deleteAccount() {
+        val session = state.first().session ?: throw AccountException("No has iniciado sesión")
+        request("DELETE", "/api/collections/users/records/${enc(session.userId)}", null, AccountAction.DELETE, auth = true)
+        logout()
+    }
+
+    /** Cierra la sesión solo en este teléfono. */
+    suspend fun logout() {
+        context.accountStore.edit { prefs ->
+            listOf(tokenKey, userIdKey, usernameKey, emailKey, nameKey).forEach { prefs.remove(it) }
+        }
+    }
+
+    private suspend fun currentToken(): String? = context.accountStore.data.first()[tokenKey]?.ifEmpty { null }
+
+    private suspend fun saveAuth(response: JsonObject) {
+        val token = response["token"]?.jsonPrimitive?.contentOrNull
+            ?: throw AccountException("Respuesta inesperada del servidor")
+        val record = response["record"]?.jsonObject ?: throw AccountException("Respuesta inesperada del servidor")
+        context.accountStore.edit { it[tokenKey] = token }
+        saveRecord(record)
+    }
+
+    private suspend fun saveRecord(record: JsonObject) {
+        fun field(name: String) = record[name]?.jsonPrimitive?.contentOrNull.orEmpty()
+        context.accountStore.edit { prefs ->
+            prefs[userIdKey] = field("id")
+            prefs[usernameKey] = field("username")
+            // El correo solo viene cuando la respuesta es del propio dueño; si no viene, se conserva.
+            field("email").takeIf { it.isNotEmpty() }?.let { prefs[emailKey] = it }
+            prefs[nameKey] = field("name")
+        }
+    }
+
+    private suspend fun request(
+        method: String,
+        path: String,
+        body: JsonObject?,
+        action: AccountAction,
+        auth: Boolean,
+    ): JsonObject = withContext(Dispatchers.IO) {
+        val base = state.first().serverUrl
+        val token = if (auth) currentToken() ?: throw AccountException("No has iniciado sesión", sessionExpired = true) else null
+        val connection = try {
+            (URL(base + path).openConnection() as HttpURLConnection).apply {
+                requestMethod = method
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                setRequestProperty("Accept", "application/json")
+                token?.let { setRequestProperty("Authorization", it) }
+                if (body != null) {
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                }
+            }
+        } catch (e: IOException) {
+            throw AccountException(accountErrorMessage(0, emptyMap(), action))
+        }
+        try {
+            val status = try { connection.responseCode } catch (e: IOException) {
+                throw AccountException(accountErrorMessage(0, emptyMap(), action))
+            }
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val parsed = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
+            if (status in 200..299) return@withContext parsed ?: JsonObject(emptyMap())
+            val codes = parsed?.get("data")?.let { data ->
+                runCatching {
+                    data.jsonObject.mapNotNull { (field, value) ->
+                        value.jsonObject["code"]?.jsonPrimitive?.contentOrNull?.let { field to it }
+                    }.toMap()
+                }.getOrNull()
+            }.orEmpty()
+            throw AccountException(
+                accountErrorMessage(status, codes, action),
+                sessionExpired = auth && (status == 401 || status == 403 || status == 404),
+            )
+        } catch (e: IOException) {
+            throw AccountException(accountErrorMessage(0, emptyMap(), action))
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun enc(value: String) = URLEncoder.encode(value, "UTF-8")
+
+    private companion object {
+        const val TIMEOUT_MS = 15_000
+    }
+}

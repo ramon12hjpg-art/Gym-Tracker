@@ -157,7 +157,8 @@ Importar sigue este orden seguro:
 
 **Respaldo automático de Android** (`res/xml/data_extraction_rules.xml`):
 - La nube incluye la base de datos y `files/datastore/` (ajustes), pero no las fotos, por el límite de
-  25 MB.
+  25 MB. Se excluye `datastore/account.preferences_pb` (sesión de la cuenta, 1.7.0) en la nube y en
+  la transferencia entre teléfonos.
 - La transferencia entre dispositivos incluye todo.
 - Si creas archivos nuevos en `filesDir` que deban respaldarse, agrégalos a esas reglas.
 

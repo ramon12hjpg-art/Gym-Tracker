@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.CloudUpload
@@ -79,6 +80,7 @@ import com.ramon.gymtracker.data.db.ExerciseDao
 import com.ramon.gymtracker.data.db.ExerciseEntity
 import com.ramon.gymtracker.data.db.RoutineDao
 import com.ramon.gymtracker.domain.WeightUnit
+import com.ramon.gymtracker.ui.appContainer
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.ConfirmDialog
 import com.ramon.gymtracker.ui.components.EmptyState
@@ -142,8 +144,9 @@ class SettingsViewModel(
 }
 
 @Composable
-fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Unit) {
+fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Unit, onOpenAccount: () -> Unit) {
     val viewModel = appViewModel { c, _ -> SettingsViewModel(c.settingsRepository, c.backupManager) }
+    val account by appContainer().accountRepository.state.collectAsStateWithLifecycle(initialValue = null)
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -175,6 +178,19 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
             contentPadding = ScreenPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { SectionTitle("Cuenta") }
+            item {
+                GymCard {
+                    val session = account?.session
+                    ListRowCompact(
+                        Icons.Rounded.AccountCircle,
+                        Purple,
+                        if (session == null) "Cuenta" else "@${session.username}",
+                        if (session == null) "Opcional: para amigos y compartir" else "Sesión iniciada",
+                        onClick = onOpenAccount,
+                    )
+                }
+            }
             item { SectionTitle("Preferencias") }
             item {
                 GymCard {
@@ -349,7 +365,8 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
             text = {
                 Text(
                     "Versión ${appVersion()}\n\nRegistra tu rutina, entrenamientos, progreso corporal y fotos. " +
-                        "Funciona sin internet: todos tus datos se guardan únicamente en este dispositivo.\n\n" +
+                        "Funciona sin internet: tus entrenamientos, fotos y medidas se guardan únicamente en este dispositivo. " +
+                        "La cuenta es opcional y solo envía al servidor tu correo, nombre de usuario y nombre.\n\n" +
                         "Esta app no ofrece recomendaciones médicas.\n\n" +
                         "Créditos:\n" +
                         "• Fotos e información de ejercicios: free-exercise-db (dominio público).\n" +

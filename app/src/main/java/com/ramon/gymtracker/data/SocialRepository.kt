@@ -1,6 +1,8 @@
 package com.ramon.gymtracker.data
 
 import com.ramon.gymtracker.domain.AccountAction
+import com.ramon.gymtracker.domain.ChallengeMetric
+import com.ramon.gymtracker.domain.Challenges
 import com.ramon.gymtracker.domain.Recommendations
 import com.ramon.gymtracker.domain.RoutineShare
 import com.ramon.gymtracker.domain.SharedRoutine
@@ -15,6 +17,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -47,7 +50,31 @@ data class FeedPost(
     /** Id de mi "me gusta", o null si no le he dado. */
     val myLikeId: String? = null,
     val isMine: Boolean = false,
+    val comments: Int = 0,
 )
+
+data class PostComment(val id: String, val user: SocialUser?, val text: String, val created: String, val canDelete: Boolean)
+
+enum class NoticeType { FOLLOW, LIKE, COMMENT }
+
+/** Aviso armado con follows, likes y comments que me apuntan (parte 3). [created] es el texto de PocketBase. */
+data class Notice(val type: NoticeType, val user: SocialUser?, val postId: String?, val text: String, val created: String)
+
+data class Challenge(
+    val id: String,
+    val creatorId: String,
+    val title: String,
+    val metric: ChallengeMetric?,
+    val target: Double,
+    val starts: java.time.LocalDate,
+    val ends: java.time.LocalDate,
+    val code: String,
+)
+
+data class ChallengeMember(val id: String, val user: SocialUser?, val value: Double)
+
+/** Un reto en el que estoy, con mi registro de participante. */
+data class MyChallenge(val challenge: Challenge, val memberId: String, val myValue: Double)
 
 /** Rutina publicada. [routine] solo viene al abrir el detalle (en las listas es null). */
 data class PublishedRoutine(
@@ -233,6 +260,121 @@ class SocialRepository(private val account: AccountRepository) {
             post.copy(myLikeId = like(post.id), likes = post.likes + 1)
         }
 
+    suspend fun post(id: String): FeedPost? = listPosts("id = '${safeId(id)}'", perPage = 1).firstOrNull()
+
+    // ---- Comentarios (parte 3) ----
+
+    suspend fun comments(post: FeedPost): List<PostComment> {
+        val me = myId()
+        return get(
+            "/api/collections/comments/records",
+            "filter" to "post = '${safeId(post.id)}'", "sort" to "created", "perPage" to "200",
+            "expand" to "user", "fields" to "id,user,text,created,expand.user.id,expand.user.username,expand.user.name",
+        ).items().map {
+            val userId = it.str("user")
+            PostComment(it.str("id"), it.expandedUser("user"), it.str("text"), it.str("created"), canDelete = userId == me || post.isMine)
+        }
+    }
+
+    suspend fun addComment(postId: String, text: String) {
+        val body = buildJsonObject {
+            put("post", postId)
+            put("user", myId())
+            put("text", text.trim().take(SocialRules.COMMENT_MAX))
+        }
+        account.request("POST", "/api/collections/comments/records", body, AccountAction.SOCIAL, auth = true)
+    }
+
+    suspend fun deleteComment(id: String) {
+        try {
+            account.request("DELETE", "/api/collections/comments/records/${enc(id)}", null, AccountAction.SOCIAL, auth = true)
+        } catch (e: AccountException) {
+            if (e.status != 404) throw e
+        }
+    }
+
+    // ---- Avisos (parte 3) ----
+
+    /** Últimos avisos: quién me siguió, me dio me gusta o comentó. Lo mío no cuenta. */
+    suspend fun notices(): List<Notice> {
+        val me = myId()
+        val follows = get(
+            "/api/collections/follows/records",
+            "filter" to "following = '$me'", "sort" to "-created", "perPage" to "20",
+            "expand" to "follower", "fields" to "created,expand.follower.id,expand.follower.username,expand.follower.name",
+        ).items().map { Notice(NoticeType.FOLLOW, it.expandedUser("follower"), null, "", it.str("created")) }
+        val likes = get(
+            "/api/collections/likes/records",
+            "filter" to "post.author = '$me' && user != '$me'", "sort" to "-created", "perPage" to "20",
+            "expand" to "user", "fields" to "post,created,expand.user.id,expand.user.username,expand.user.name",
+        ).items().map { Notice(NoticeType.LIKE, it.expandedUser("user"), it.str("post"), "", it.str("created")) }
+        val comments = get(
+            "/api/collections/comments/records",
+            "filter" to "post.author = '$me' && user != '$me'", "sort" to "-created", "perPage" to "20",
+            "expand" to "user", "fields" to "post,text,created,expand.user.id,expand.user.username,expand.user.name",
+        ).items().map { Notice(NoticeType.COMMENT, it.expandedUser("user"), it.str("post"), it.str("text"), it.str("created")) }
+        return (follows + likes + comments).sortedByDescending { it.created }.take(40)
+    }
+
+    // ---- Retos (parte 3) ----
+
+    suspend fun createChallenge(title: String, metric: ChallengeMetric, target: Double, starts: String, ends: String, code: String): String {
+        val body = buildJsonObject {
+            put("creator", myId())
+            put("title", title.trim())
+            put("metric", metric.key)
+            put("target", target)
+            put("starts", starts)
+            put("ends", ends)
+            put("code", code)
+        }
+        return account.request("POST", "/api/collections/challenges/records", body, AccountAction.SOCIAL, auth = true).str("id")
+    }
+
+    suspend fun challengeByCode(code: String): Challenge? = get(
+        "/api/collections/challenges/records",
+        "filter" to "code = '${Challenges.normalizeCode(code)}'", "perPage" to "1",
+    ).items().firstOrNull()?.toChallenge()
+
+    suspend fun challenge(id: String): Challenge = get("/api/collections/challenges/records/${enc(id)}").toChallenge()
+
+    suspend fun joinChallenge(challengeId: String, value: Double): String {
+        val body = buildJsonObject {
+            put("challenge", challengeId)
+            put("user", myId())
+            put("value", value)
+        }
+        return account.request("POST", "/api/collections/challenge_members/records", body, AccountAction.SOCIAL, auth = true).str("id")
+    }
+
+    suspend fun updateChallengeValue(memberId: String, value: Double) {
+        val body = buildJsonObject { put("value", value) }
+        account.request("PATCH", "/api/collections/challenge_members/records/${enc(memberId)}", body, AccountAction.SOCIAL, auth = true)
+    }
+
+    suspend fun leaveChallenge(memberId: String) {
+        account.request("DELETE", "/api/collections/challenge_members/records/${enc(memberId)}", null, AccountAction.SOCIAL, auth = true)
+    }
+
+    suspend fun deleteChallenge(id: String) {
+        account.request("DELETE", "/api/collections/challenges/records/${enc(id)}", null, AccountAction.SOCIAL, auth = true)
+    }
+
+    suspend fun myChallenges(): List<MyChallenge> = get(
+        "/api/collections/challenge_members/records",
+        "filter" to "user = '${myId()}'", "sort" to "-created", "perPage" to "50", "expand" to "challenge",
+    ).items().mapNotNull { item ->
+        val challenge = item["expand"]?.jsonObject?.get("challenge")?.jsonObject?.toChallenge() ?: return@mapNotNull null
+        MyChallenge(challenge, item.str("id"), item.num("value"))
+    }
+
+    /** Tabla del reto, de mayor a menor avance. */
+    suspend fun challengeMembers(challengeId: String): List<ChallengeMember> = get(
+        "/api/collections/challenge_members/records",
+        "filter" to "challenge = '${safeId(challengeId)}'", "sort" to "-value,created", "perPage" to "200",
+        "expand" to "user", "fields" to "id,value,expand.user.id,expand.user.username,expand.user.name",
+    ).items().map { ChallengeMember(it.str("id"), it.expandedUser("user"), it.num("value")) }
+
     private suspend fun listPosts(filter: String, perPage: Int): List<FeedPost> {
         val me = myId()
         val posts = get(
@@ -257,9 +399,18 @@ class SocialRepository(private val account: AccountRepository) {
             "filter" to posts.joinToString(" || ") { "post = '${safeId(it.id)}'" },
             "perPage" to "500", "fields" to "id,post,user",
         ).items()
+        val comments = get(
+            "/api/collections/comments/records",
+            "filter" to posts.joinToString(" || ") { "post = '${safeId(it.id)}'" },
+            "perPage" to "500", "fields" to "post",
+        ).items().groupingBy { it.str("post") }.eachCount()
         return posts.map { post ->
             val mine = likes.filter { it.str("post") == post.id }
-            post.copy(likes = mine.size, myLikeId = mine.firstOrNull { it.str("user") == me }?.str("id"))
+            post.copy(
+                likes = mine.size,
+                myLikeId = mine.firstOrNull { it.str("user") == me }?.str("id"),
+                comments = comments[post.id] ?: 0,
+            )
         }
     }
 
@@ -282,6 +433,22 @@ class SocialRepository(private val account: AccountRepository) {
         (this["items"] as? JsonArray)?.map { it.jsonObject }.orEmpty()
 
     private fun JsonObject.str(name: String): String = this[name]?.jsonPrimitive?.contentOrNull.orEmpty()
+
+    private fun JsonObject.expandedUser(field: String): SocialUser? =
+        this["expand"]?.jsonObject?.get(field)?.jsonObject?.toUser()
+
+    private fun JsonObject.num(name: String): Double = this[name]?.jsonPrimitive?.doubleOrNull ?: 0.0
+
+    private fun JsonObject.toChallenge() = Challenge(
+        id = str("id"),
+        creatorId = str("creator"),
+        title = str("title"),
+        metric = ChallengeMetric.fromKey(str("metric")),
+        target = num("target"),
+        starts = runCatching { java.time.LocalDate.parse(str("starts")) }.getOrDefault(java.time.LocalDate.MIN),
+        ends = runCatching { java.time.LocalDate.parse(str("ends")) }.getOrDefault(java.time.LocalDate.MIN),
+        code = str("code"),
+    )
 
     private fun JsonObject.toUser() = SocialUser(str("id"), str("username"), str("name"), str("bio"))
 

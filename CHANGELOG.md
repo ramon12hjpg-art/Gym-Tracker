@@ -6,6 +6,30 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.11.0] — 2026-12-26
+
+Etapa 4, parte 3 de la red social. Sin cambios en la base de datos del teléfono (sigue en la versión 5).
+
+### Agregado
+- **Comentarios** en los entrenamientos compartidos (hasta 500 caracteres). El botón "Comentar" /
+  "N comentarios" de cada tarjeta abre el entrenamiento con sus comentarios. Puede comentar cualquier
+  persona con cuenta; cada quien borra los suyos y el dueño del entrenamiento puede borrar cualquiera.
+- **Avisos** dentro de la app: campana en el Feed con el número de nuevos (seguidores, me gusta y
+  comentarios en mis entrenamientos). Tocar un aviso abre el perfil o el entrenamiento. Se revisan al
+  abrir o actualizar el Feed; no hay notificaciones con la app cerrada.
+- **Retos** por código (desde el Feed): días entrenados o volumen, este mes / próximo mes / 4 semanas,
+  meta opcional. Código de 6 caracteres para compartir; tabla con barra de avance. El teléfono calcula
+  el avance con sus entrenamientos y solo sube el número; se actualiza al abrir la app y las pantallas
+  de retos. Quien lo creó lo puede eliminar; los demás pueden salir.
+- Servidor: migración `1767000000_comentarios_y_retos.js` (colecciones `comments`, `challenges` y
+  `challenge_members`), aplicada con respaldo previo `2026-12-25_2242`. Política de privacidad
+  actualizada.
+
+### Corregido
+- Si la cuenta ya no existe en el servidor (por ejemplo, se borró desde otro teléfono), Perfil y Feed
+  cierran la sesión y ofrecen iniciar sesión otra vez, en lugar de quedarse en "Ya no existe en el
+  servidor".
+
 ## [1.10.0] — 2026-12-26
 
 Etapa 4, parte 2 de la red social. **La base de datos del teléfono pasa a la versión 5** (tabla nueva

@@ -96,6 +96,10 @@ en una dirección pública y responden 404.
 (`posts`, `likes`) y política de privacidad actualizada, con respaldo previo `2026-12-25_2215`.
 Probado con dos cuentas de prueba que después se borraron.
 
+**Etapa 4, parte 3 (app 1.11.0), aplicada el 2026-12-26:** `1767000000_comentarios_y_retos.js`
+(`comments`, `challenges`, `challenge_members`) y política de privacidad actualizada, con respaldo
+previo `2026-12-25_2242`. Probado con dos cuentas de prueba que después se borraron.
+
 **Google (app 1.8.0, aplicado el 2026-12-25):** `pb_hooks/google.pb.js` en `/opt/pocketbase/pb_hooks`
 (respaldo previo `2026-12-25_2052`). Lleva el ID de cliente web de Google Cloud; si se cambia, hay
 que cambiarlo también en la app (`AccountRules.GOOGLE_WEB_CLIENT_ID`).

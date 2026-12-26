@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.10.0 (versionCode 16, base de datos versión 5). Actualiza este archivo cada vez
+Estado de la versión 1.11.0 (versionCode 17, base de datos versión 5). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 ## General
@@ -194,6 +194,18 @@ que se agregue o cambie una funcionalidad.
   abrir la app o el Feed. Sin sesión, el botón lleva a iniciar sesión.
 - **Me gusta**: uno por persona y entrenamiento; tocar otra vez lo quita. En el perfil de cada
   persona salen sus entrenamientos compartidos y los propios se pueden quitar.
+- **Comentarios (1.11.0)**: "Comentar" / "N comentarios" en cada entrenamiento abre su pantalla con
+  los comentarios y un campo para escribir (hasta 500). Borran el autor del comentario y el dueño del
+  entrenamiento, con confirmación.
+- **Avisos (1.11.0)**: campana en el Feed con un contador de nuevos; la pantalla Avisos lista quién me
+  siguió, dio me gusta o comentó (los últimos 40) y marca "Nuevo" lo no visto. Al abrirla todo queda
+  visto (ajuste local `notices_seen_at`). Solo dentro de la app, sin notificaciones push.
+- **Retos (1.11.0)**: desde el Feed. Crear (nombre, días entrenados o volumen, fechas: este mes,
+  próximo mes o 4 semanas desde hoy, meta opcional en días o en la unidad de peso) o unirse con un
+  código de 6 caracteres. El detalle muestra fechas, días restantes, código (botón compartir), meta y la
+  tabla ordenada con barra de avance. El avance lo calcula el teléfono (días distintos con
+  entrenamiento terminado, o kilos de series efectivas dentro de las fechas) y sube solo el número.
+  El creador puede eliminarlo; los demás, salir.
 - **Detalle de rutina**: autor, descripción, ejercicios por día y "Copiar a mi rutina", que abre la
   confirmación de importar y reemplaza la semana. Copiar una rutina ajena suma una copia.
 - **Rutinas recomendadas**: cuestionario de objetivo, experiencia, días (2 a 6) y sexo, guardado solo

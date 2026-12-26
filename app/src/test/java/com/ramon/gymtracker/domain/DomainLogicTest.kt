@@ -529,3 +529,45 @@ class WorkoutPostsTest {
         assertEquals(WorkoutPosts.NOTE_MAX, WorkoutPosts.cleanNote("x".repeat(400)).length)
     }
 }
+
+class ChallengesTest {
+    private val zone = java.time.ZoneId.of("America/Mexico_City")
+    private fun at(day: java.time.LocalDate, hour: Int) = day.atTime(hour, 0).atZone(zone).toInstant().toEpochMilli()
+
+    @Test
+    fun progressCountsDistinctDaysOnlyInsideDates() {
+        val d1 = java.time.LocalDate.of(2026, 12, 1)
+        val workouts = listOf(
+            WorkoutVolumePoint(at(d1, 7), 1000.0),
+            WorkoutVolumePoint(at(d1, 19), 500.0), // mismo día: cuenta una vez
+            WorkoutVolumePoint(at(d1.plusDays(5), 23), 800.0), // 23:00 local sigue siendo ese día
+            WorkoutVolumePoint(at(d1.minusDays(1), 10), 9999.0), // antes del reto
+            WorkoutVolumePoint(at(java.time.LocalDate.of(2027, 1, 1), 0), 9999.0), // después
+        )
+        val ends = java.time.LocalDate.of(2026, 12, 31)
+        assertEquals(2.0, Challenges.progress(ChallengeMetric.DAYS, workouts, d1, ends, zone), 0.0)
+        assertEquals(2300.0, Challenges.progress(ChallengeMetric.VOLUME, workouts, d1, ends, zone), 0.0)
+    }
+
+    @Test
+    fun codesAreSixCharsWithoutAmbiguousLetters() {
+        val code = Challenges.newCode(kotlin.random.Random(7))
+        assertEquals(6, code.length)
+        assertEquals(true, code.none { it in "01IO" })
+        assertEquals("AB12CD", Challenges.normalizeCode(" ab-12 cd!x"))
+    }
+
+    @Test
+    fun periodsAndStatus() {
+        val today = java.time.LocalDate.of(2026, 2, 10)
+        assertEquals(java.time.LocalDate.of(2026, 2, 1) to java.time.LocalDate.of(2026, 2, 28), Challenges.dates(ChallengePeriod.THIS_MONTH, today))
+        assertEquals(java.time.LocalDate.of(2026, 3, 1) to java.time.LocalDate.of(2026, 3, 31), Challenges.dates(ChallengePeriod.NEXT_MONTH, today))
+        assertEquals(today to today.plusDays(27), Challenges.dates(ChallengePeriod.FOUR_WEEKS, today))
+        assertEquals(ChallengeStatus.UPCOMING, Challenges.status(today.plusDays(1), today.plusDays(5), today))
+        assertEquals(ChallengeStatus.ACTIVE, Challenges.status(today, today, today))
+        assertEquals(ChallengeStatus.FINISHED, Challenges.status(today.minusDays(5), today.minusDays(1), today))
+        assertEquals(1, Challenges.daysLeft(today, today))
+        assertEquals(null, Challenges.titleError("Diciembre"))
+        assertEquals(true, Challenges.titleError("ab") != null)
+    }
+}

@@ -323,3 +323,6 @@ data class RoutineExerciseDetail(
     val position: Int,
     @Embedded val exercise: ExerciseEntity,
 )
+
+/** Fila de [WorkoutDao.volumesBetween] (no es una tabla). */
+data class WorkoutVolumeRow(val startedAt: Long, val volumeKg: Double)

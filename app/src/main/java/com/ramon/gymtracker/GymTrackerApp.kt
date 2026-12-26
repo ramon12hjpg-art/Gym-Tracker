@@ -7,6 +7,7 @@ import android.app.Application
 import android.content.Context
 import com.ramon.gymtracker.data.AccountRepository
 import com.ramon.gymtracker.data.BackupManager
+import com.ramon.gymtracker.data.ChallengeRepository
 import com.ramon.gymtracker.data.PhotoStorage
 import com.ramon.gymtracker.data.RestTimer
 import com.ramon.gymtracker.data.SettingsRepository
@@ -41,6 +42,8 @@ class AppContainer(context: Context) {
     val workoutRepository = WorkoutRepository(database)
     /** Entrenamientos compartidos en el Feed y su cola de envío (etapa 4, parte 2). */
     val workoutPostRepository = WorkoutPostRepository(database, accountRepository, socialRepository)
+    /** Retos por código y su avance (etapa 4, parte 3). */
+    val challengeRepository = ChallengeRepository(database, accountRepository, socialRepository)
     val photoStorage = PhotoStorage(context)
     val catalog = ExerciseCatalog(context)
     val anatomy = Anatomy(context)
@@ -68,7 +71,10 @@ class GymTrackerApp : Application() {
             container.catalog.syncInto(container.database, container.settingsRepository)
         }
         // Lo que se compartió sin señal se envía al abrir la app.
-        appScope.launch { container.workoutPostRepository.sendPending() }
+        appScope.launch {
+            container.workoutPostRepository.sendPending()
+            container.challengeRepository.syncMyProgress()
+        }
     }
 
     private suspend fun seedExerciseLibraryIfEmpty() {

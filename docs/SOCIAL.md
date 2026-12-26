@@ -31,7 +31,19 @@ en el teléfono; el sexo solo cambia el énfasis). Colecciones nuevas en
 En la app, compartir guarda primero en Room (`workout_posts`) y luego envía; los conteos de me gusta
 se calculan en la app con una consulta a `likes` por página del Feed.
 
-Pendiente: parte 3 (comentarios, notificaciones, retos) y competir (5). La tabla de abajo es el borrador original; `friendships` se
+**Parte 3 hecha (1.11.0):** `server/pb_migrations/1767000000_comentarios_y_retos.js`.
+
+| Colección | Campos | Reglas |
+|---|---|---|
+| `comments` | `post` y `user` (borrado en cascada), `text` (1–500), `created` | Leer: con sesión. Crear: solo como `user`. Borrar: el autor del comentario o el autor del post. Sin editar |
+| `challenges` | `creator`, `title` (3–60), `metric` (`dias`/`volumen`), `target`, `starts`/`ends` (`AAAA-MM-DD`), `code` (6, único) | Leer: con sesión. Crear: solo como creador. Borrar: el creador. Sin editar |
+| `challenge_members` | `challenge` y `user` (cascada), `value`, `created`, `updated`; único por par | Leer: con sesión. Crear y borrar: el propio `user`. Editar: solo su `value` |
+
+Los avisos no tienen colección: la app consulta `follows`, `likes` y `comments` que apuntan a mí y
+cuenta como nuevo lo posterior a `notices_seen_at`. El avance de los retos lo calcula la app
+(`domain/Challenges.kt`, `WorkoutDao.volumesBetween`) y lo sube con `ChallengeRepository.syncMyProgress`.
+
+Pendiente: competir (5). La tabla de abajo es el borrador original; `friendships` se
 reemplazó por `follows`.
 
 ## Principios

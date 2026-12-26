@@ -39,6 +39,8 @@ data class UserSettings(
     val reminderMinutes: Int = DEFAULT_REMINDER_MINUTES,
     /** Ya se ofreció una vez crear cuenta o entrar con Google (1.8.0). No va en el respaldo. */
     val accountOfferShown: Boolean = false,
+    /** Fecha (texto de PocketBase) del aviso más nuevo que ya se vio; lo posterior cuenta como no leído. */
+    val noticesSeenAt: String = "",
     /** Cuestionario de recomendaciones (objetivo, nivel, días, sexo); null = sin contestar. Solo local. */
     val trainingProfile: TrainingProfile? = null,
 )
@@ -59,6 +61,7 @@ class SettingsRepository(private val context: Context) {
     private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
     private val reminderMinutesKey = intPreferencesKey("reminder_minutes")
     private val accountOfferShownKey = booleanPreferencesKey("account_offer_shown")
+    private val noticesSeenAtKey = stringPreferencesKey("notices_seen_at")
     private val goalKey = stringPreferencesKey("profile_goal")
     private val levelKey = stringPreferencesKey("profile_level")
     private val daysKey = intPreferencesKey("profile_days")
@@ -77,6 +80,7 @@ class SettingsRepository(private val context: Context) {
             reminderEnabled = prefs[reminderEnabledKey] ?: false,
             reminderMinutes = prefs[reminderMinutesKey] ?: DEFAULT_REMINDER_MINUTES,
             accountOfferShown = prefs[accountOfferShownKey] ?: false,
+            noticesSeenAt = prefs[noticesSeenAtKey] ?: "",
             trainingProfile = run {
                 val goal = TrainingGoal.fromKey(prefs[goalKey]) ?: return@run null
                 val level = TrainingLevel.fromKey(prefs[levelKey]) ?: return@run null
@@ -94,6 +98,10 @@ class SettingsRepository(private val context: Context) {
             it[daysKey] = profile.days.coerceIn(1, 7)
             it[sexKey] = profile.sex.key
         }
+    }
+
+    suspend fun setNoticesSeenAt(created: String) {
+        context.dataStore.edit { it[noticesSeenAtKey] = created }
     }
 
     suspend fun setAccountOfferShown() {

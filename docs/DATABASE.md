@@ -148,6 +148,9 @@ entrenamiento no la borra: lo ya publicado se quita desde el Feed o el perfil.
   `updateSetCompleted`): evitan que una copia vieja sobrescriba otro cambio. No reemplazar por un
   `@Update` de la entidad completa.
 - **Borrar un entrenamiento** borra en cascada sus ejercicios y series.
+- **Volumen por entrenamiento** (`WorkoutDao.volumesBetween`, 1.11.0, para los retos): solo
+  entrenamientos terminados en el rango; suma peso × reps de series efectivas (sin calentamiento ni
+  aproximación). Es una consulta; no cambia el esquema.
 
 ## Respaldo
 

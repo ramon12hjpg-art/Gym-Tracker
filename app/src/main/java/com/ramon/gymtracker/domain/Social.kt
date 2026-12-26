@@ -104,6 +104,7 @@ object SocialRules {
     const val TITLE_MIN = 3
     const val TITLE_MAX = 60
     const val DESCRIPTION_MAX = 500
+    const val COMMENT_MAX = 500
     const val BIO_MAX = 150
 
     fun titleError(title: String): String? = when {

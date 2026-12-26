@@ -84,7 +84,15 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - [x] Etapa 4, parte 2 (1.10.0): compartir entrenamientos en el Feed con cola sin señal
   (`workout_posts`, base v5) y me gusta. La cola se envía al abrir la app o el Feed (sin WorkManager,
   para no agregar dependencias); si la app no se abre, no se envía en segundo plano.
-- [ ] Etapa 4, parte 3: comentarios, notificaciones y retos.
+- [x] Etapa 4, parte 3 (1.11.0): comentarios, avisos dentro de la app (sin push) y retos por código.
+  Los avisos y el avance de los retos se actualizan al abrir la app o el Feed (sin segundo plano).
+  Pendiente posible: fechas libres en los retos (hoy 3 opciones).
+- [ ] Pedido el 2026-12-26 (después de la parte 3; proponer la integración antes de programar):
+  - Perfil más configurable: **foto de perfil** y **publicaciones normales** (texto o foto).
+  - **Figura del cuerpo con rango por músculo**: Bronce, Plata, Oro, Platino, Diamante y Heroico,
+    según peso, estatura, edad, sexo y lo que levanta en cada grupo; comparable con cualquier
+    persona. Reutilizar el mapa anatómico (`Anatomy`). Implica subir datos nuevos (fotos, peso/edad):
+    el usuario decide qué se comparte.
 - [ ] Foto de perfil (hoy es la inicial del nombre).
 - [ ] Moderación: reportar o bloquear usuarios y rutinas si la comunidad crece.
 

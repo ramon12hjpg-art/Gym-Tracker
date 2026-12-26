@@ -279,6 +279,24 @@ interface WorkoutDao {
     )
     fun observeFinishedSummaries(): Flow<List<WorkoutSummary>>
 
+    /**
+     * Volumen de cada entrenamiento terminado en un rango (para los retos): kilos × repeticiones de las
+     * series efectivas más las etapas de drop set / rest-pause, igual que el detalle del entrenamiento.
+     */
+    @Query(
+        """SELECT w.startedAt AS startedAt,
+                  COALESCE((SELECT SUM(s.weightKg * MAX(s.reps, 0)) FROM workout_sets s
+                            JOIN workout_exercises we ON s.workoutExerciseId = we.id
+                            WHERE we.workoutId = w.id AND s.type NOT IN ('WARMUP', 'APPROACH')), 0)
+                + COALESCE((SELECT SUM(g.weightKg * g.reps) FROM set_segments g
+                            JOIN workout_sets s2 ON g.setId = s2.id
+                            JOIN workout_exercises we2 ON s2.workoutExerciseId = we2.id
+                            WHERE we2.workoutId = w.id), 0) AS volumeKg
+           FROM workouts w
+           WHERE w.finishedAt IS NOT NULL AND w.startedAt >= :fromMillis AND w.startedAt < :toMillis"""
+    )
+    suspend fun volumesBetween(fromMillis: Long, toMillis: Long): List<WorkoutVolumeRow>
+
     /** Entrenamientos terminados entre dos instantes (epoch ms, fin exclusivo). */
     @Query(
         """SELECT w.id, w.startedAt, w.finishedAt,

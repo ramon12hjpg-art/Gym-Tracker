@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -55,6 +56,8 @@ fun PostCard(
     onOpenUser: ((String) -> Unit)?,
     onLike: () -> Unit,
     onDelete: (() -> Unit)?,
+    /** Abre los comentarios; null en la propia pantalla de comentarios. */
+    onOpenComments: (() -> Unit)? = null,
 ) {
     var confirmDelete by rememberSaveable(post.id) { mutableStateOf(false) }
     GymCard {
@@ -92,7 +95,8 @@ fun PostCard(
             Text(post.note, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(top = 8.dp))
-        TextButton(onClick = onLike, modifier = Modifier.padding(horizontal = 8.dp)) {
+        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = onLike) {
             val liked = post.myLikeId != null
             Icon(
                 if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -105,6 +109,15 @@ fun PostCard(
                 when (post.likes) { 0 -> "Me gusta"; 1 -> "1 me gusta"; else -> "${post.likes} me gusta" },
                 color = if (liked) Green else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        val commentsLabel = when (post.comments) { 0 -> "Comentar"; 1 -> "1 comentario"; else -> "${post.comments} comentarios" }
+        if (onOpenComments != null) {
+            TextButton(onClick = onOpenComments) {
+                Icon(Icons.Rounded.ChatBubbleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(commentsLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         }
     }
     if (confirmDelete && onDelete != null) {

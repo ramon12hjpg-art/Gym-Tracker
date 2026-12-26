@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.ramon.gymtracker.data.AccountException
 import com.ramon.gymtracker.data.AccountRepository
 import com.ramon.gymtracker.data.PublishedRoutine
 import com.ramon.gymtracker.data.SocialProfile
@@ -123,7 +124,13 @@ class ProfileViewModel(
                     posts = social.postsBy(id),
                 )
             }.onSuccess { _state.value = it }
-                .onFailure { _state.value = _state.value.copy(loading = false, error = it.message) }
+                .onFailure {
+                    _state.value = _state.value.copy(loading = false, error = it.message)
+                    // Sesión vencida, o mi cuenta ya no existe (se borró desde otro teléfono): se revisa la
+                    // sesión y, si no sirve, se cierra para que la pantalla ofrezca iniciar sesión otra vez.
+                    val e = it as? AccountException
+                    if (e != null && (e.sessionExpired || (userId == null && e.status == 404))) runCatching { account.refresh() }
+                }
         }
     }
 
@@ -189,6 +196,7 @@ fun ProfileScreen(
     onLogin: () -> Unit,
     onAccount: () -> Unit,
     onRecommend: () -> Unit,
+    onOpenPost: (String) -> Unit = {},
 ) {
     val viewModel = appViewModel { c, _ -> ProfileViewModel(userId, c.accountRepository, c.socialRepository, c.database, c.workoutPostRepository, c.settingsRepository) }
     val unit by viewModel.unit.collectAsStateWithLifecycle()
@@ -308,6 +316,7 @@ fun ProfileScreen(
                     onOpenUser = null,
                     onLike = { viewModel.toggleLike(post) },
                     onDelete = if (post.isMine) ({ viewModel.deletePost(post) }) else null,
+                    onOpenComments = { onOpenPost(post.id) },
                 )
             }
             if (mine && state.followingUsers.isNotEmpty()) {

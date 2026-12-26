@@ -39,7 +39,11 @@ import com.ramon.gymtracker.ui.progress.ProgressScreen
 import com.ramon.gymtracker.ui.settings.AccountScreen
 import com.ramon.gymtracker.ui.settings.CustomExercisesScreen
 import com.ramon.gymtracker.ui.settings.SettingsScreen
+import com.ramon.gymtracker.ui.social.ChallengeDetailScreen
+import com.ramon.gymtracker.ui.social.ChallengesScreen
 import com.ramon.gymtracker.ui.social.FeedScreen
+import com.ramon.gymtracker.ui.social.NoticesScreen
+import com.ramon.gymtracker.ui.social.PostDetailScreen
 import com.ramon.gymtracker.ui.social.ProfileScreen
 import com.ramon.gymtracker.ui.social.RecommendScreen
 import com.ramon.gymtracker.ui.social.RoutineDetailScreen
@@ -148,6 +152,36 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                         onSearch = { navController.navigate(SearchUsersRoute) },
                         onLogin = { navController.navigate(AccountRoute()) },
                         onRecommend = { navController.navigate(RecommendRoute) },
+                        onOpenPost = { navController.navigate(PostDetailRoute(it)) },
+                        onNotices = { navController.navigate(NoticesRoute) },
+                        onChallenges = { navController.navigate(ChallengesRoute) },
+                    )
+                }
+                composable<PostDetailRoute> { entry ->
+                    PostDetailScreen(
+                        postId = entry.toRoute<PostDetailRoute>().postId,
+                        onBack = navController::popBackStack,
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
+                    )
+                }
+                composable<NoticesRoute> {
+                    NoticesScreen(
+                        onBack = navController::popBackStack,
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
+                        onOpenPost = { navController.navigate(PostDetailRoute(it)) },
+                    )
+                }
+                composable<ChallengesRoute> {
+                    ChallengesScreen(
+                        onBack = navController::popBackStack,
+                        onOpenChallenge = { navController.navigate(ChallengeDetailRoute(it)) },
+                    )
+                }
+                composable<ChallengeDetailRoute> { entry ->
+                    ChallengeDetailScreen(
+                        challengeId = entry.toRoute<ChallengeDetailRoute>().challengeId,
+                        onBack = navController::popBackStack,
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
                     )
                 }
                 composable<ProfileRoute> {
@@ -161,6 +195,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                         onLogin = { navController.navigate(AccountRoute()) },
                         onAccount = { navController.navigate(AccountRoute()) },
                         onRecommend = { navController.navigate(RecommendRoute) },
+                        onOpenPost = { navController.navigate(PostDetailRoute(it)) },
                     )
                 }
                 composable<UserProfileRoute> { entry ->
@@ -174,6 +209,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                         onLogin = { navController.navigate(AccountRoute()) },
                         onAccount = {},
                         onRecommend = {},
+                        onOpenPost = { navController.navigate(PostDetailRoute(it)) },
                     )
                 }
                 composable<RoutineDetailRoute> { entry ->

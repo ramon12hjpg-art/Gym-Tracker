@@ -23,6 +23,10 @@ import kotlin.reflect.KClass
 @Serializable data class RoutineDetailRoute(val remoteId: String? = null, val baseId: String? = null)
 @Serializable object SearchUsersRoute
 @Serializable object RecommendRoute
+@Serializable data class PostDetailRoute(val postId: String)
+@Serializable object NoticesRoute
+@Serializable object ChallengesRoute
+@Serializable data class ChallengeDetailRoute(val challengeId: String)
 
 // Pantallas secundarias
 @Serializable object SettingsRoute

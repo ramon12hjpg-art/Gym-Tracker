@@ -7,7 +7,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import kotlinx.coroutines.flow.combine
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -61,11 +66,13 @@ data class FeedUiState(
     val popular: List<PublishedRoutine> = emptyList(),
     /** Entrenamientos compartidos míos y de quienes sigo (parte 2). */
     val posts: List<FeedPost> = emptyList(),
+    /** Fechas de los avisos recientes, para contar los no leídos (parte 3). */
+    val noticeDates: List<String> = emptyList(),
     val loaded: Boolean = false,
 )
 
 class FeedViewModel(
-    account: AccountRepository,
+    private val account: AccountRepository,
     private val social: SocialRepository,
     private val posts: WorkoutPostRepository,
     settings: SettingsRepository,
@@ -83,6 +90,11 @@ class FeedViewModel(
     private val _state = MutableStateFlow(FeedUiState())
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
 
+    /** Avisos más nuevos que el último visto; baja solo al abrir Avisos. */
+    val unreadNotices: StateFlow<Int> = combine(_state, settings.settings) { s, prefs ->
+        s.noticeDates.count { it > prefs.noticesSeenAt }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     fun refresh() {
         if (_state.value.loading) return
         viewModelScope.launch {
@@ -95,10 +107,14 @@ class FeedViewModel(
                     fromFollowing = social.followingRoutines(following),
                     popular = social.popularRoutines(),
                     posts = social.feedPosts(following),
+                    noticeDates = runCatching { social.notices().map { it.created } }.getOrDefault(emptyList()),
                     loaded = true,
                 )
             }.onSuccess { _state.value = it }
-                .onFailure { _state.value = _state.value.copy(loading = false, error = it.message) }
+                .onFailure {
+                    _state.value = _state.value.copy(loading = false, error = it.message)
+                    if ((it as? com.ramon.gymtracker.data.AccountException)?.sessionExpired == true) runCatching { account.refresh() }
+                }
         }
     }
 
@@ -126,11 +142,15 @@ fun FeedScreen(
     onSearch: () -> Unit,
     onLogin: () -> Unit,
     onRecommend: () -> Unit,
+    onOpenPost: (String) -> Unit,
+    onNotices: () -> Unit,
+    onChallenges: () -> Unit,
 ) {
     val viewModel = appViewModel { c, _ -> FeedViewModel(c.accountRepository, c.socialRepository, c.workoutPostRepository, c.settingsRepository) }
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val unit by viewModel.unit.collectAsStateWithLifecycle()
+    val unread by viewModel.unreadNotices.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.clearMessage() } }
@@ -139,6 +159,11 @@ fun FeedScreen(
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }, topBar = {
         GymTopBar("Feed", actions = {
             if (signedIn == true) {
+                IconButton(onClick = onNotices) {
+                    BadgedBox(badge = { if (unread > 0) Badge { Text(if (unread > 9) "9+" else "$unread") } }) {
+                        Icon(Icons.Rounded.Notifications, contentDescription = if (unread > 0) "Avisos, $unread nuevos" else "Avisos")
+                    }
+                }
                 IconButton(onClick = viewModel::refresh) { Icon(Icons.Rounded.Refresh, contentDescription = "Actualizar") }
                 IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, contentDescription = "Buscar personas") }
             }
@@ -167,6 +192,13 @@ fun FeedScreen(
                             subtitle = "Según tu objetivo, nivel y días por semana",
                             leading = { IconBadge(Icons.Rounded.AutoAwesome, Green) },
                             onClick = onRecommend,
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        ListRow(
+                            title = "Retos",
+                            subtitle = "Compite con tus amigos por días o volumen",
+                            leading = { IconBadge(Icons.Rounded.EmojiEvents, Green) },
+                            onClick = onChallenges,
                         )
                     }
                 }
@@ -198,6 +230,7 @@ fun FeedScreen(
                             onOpenUser = { if (!post.isMine) onOpenUser(it) },
                             onLike = { viewModel.toggleLike(post) },
                             onDelete = if (post.isMine) ({ viewModel.delete(post) }) else null,
+                            onOpenComments = { onOpenPost(post.id) },
                         )
                     }
                     item { SectionTitle("Rutinas de quienes sigues") }

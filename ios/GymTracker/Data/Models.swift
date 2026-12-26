@@ -34,10 +34,16 @@ final class Workout {
     /// Volumen en kg de las series efectivas completadas (peso × repeticiones), con las bajadas de
     /// drop set y las mini series de rest-pause, como Android.
     var volumeKg: Double {
-        exercises.filter { !$0.isTime }.flatMap(\.sets).filter(\.counts).reduce(0) { total, set in
-            total + set.weightKg * Double(max(0, set.reps))
-                + set.segments.reduce(0) { $0 + $1.weightKg * Double(max(0, $1.reps)) }
+        var total = 0.0
+        for exercise in exercises where !exercise.isTime {
+            for set in exercise.sets where set.counts {
+                total += set.weightKg * Double(max(0, set.reps))
+                for segment in set.segments {
+                    total += segment.weightKg * Double(max(0, segment.reps))
+                }
+            }
         }
+        return total
     }
 
     var groupsSummary: String {

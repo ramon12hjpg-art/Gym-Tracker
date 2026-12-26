@@ -66,6 +66,14 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Mapa anatómico (0.11.0)
+
+- `Data/Anatomy.swift` lee el mismo `catalog/anatomy.json` de Android (react-native-body-highlighter,
+  MIT) con un lector propio de trazos SVG (incluye arcos, convertidos a curvas de Bézier) y lo dibuja
+  con `Canvas`, sin dependencias.
+- En el detalle del ejercicio: músculos principales en verde y secundarios en morado.
+- En Rangos: frente y espalda con cada músculo del color de su rango (gris si no tiene).
+
 ## Fotos y rangos (0.10.0)
 
 - Fotos de progreso: modelo `ProgressPhoto` (archivo en Documents/photos, reducido a 2000 px),
@@ -80,7 +88,7 @@ la nota en la guía de instalación de xtool).
   de Cuerpo. "Mostrar mis rangos en mi perfil" sube solo el número de rango de cada músculo.
 - Comparar rangos desde el perfil de otra persona (solo si ella los muestra).
 
-Falta del progreso: el mapa anatómico con los rangos por músculo y el aviso de subida de rango.
+Falta del progreso: el aviso de subida de rango.
 
 ## Objetivos (0.9.0)
 
@@ -154,7 +162,7 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 ## Pendiente (por fases)
 
-1. Mapa anatómico con rangos y aviso de subida de rango.
+1. Aviso de subida de rango.
 2. Tipos de serie, superseries y notas.
 3. Ejercicios propios y archivados.
 4. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).

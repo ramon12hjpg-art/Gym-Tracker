@@ -66,6 +66,21 @@ struct ExerciseDetailView: View {
                         .foregroundStyle(Palette.muted)
                 }
 
+                if !(exercise.primary ?? []).isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        SectionLabel("Músculos")
+                        MuscleMap(primary: exercise.primary ?? [], secondary: exercise.secondary ?? [])
+                            .frame(maxHeight: 260)
+                        HStack(spacing: 14) {
+                            Label("Principal", systemImage: "circle.fill").foregroundStyle(Palette.green)
+                            if !(exercise.secondary ?? []).isEmpty {
+                                Label("Secundario", systemImage: "circle.fill").foregroundStyle(Palette.purple)
+                            }
+                        }
+                        .font(.caption)
+                    }
+                }
+
                 if let steps = exercise.steps, !steps.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         SectionLabel("Cómo hacerlo")

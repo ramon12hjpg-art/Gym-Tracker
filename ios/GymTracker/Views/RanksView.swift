@@ -38,6 +38,20 @@ struct RanksView: View {
             }
 
             if rankBody != nil {
+                if !ranks.isEmpty {
+                    Section {
+                        RankMap(ranks: ranks.mapValues(\.rank))
+                            .frame(maxHeight: 300)
+                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 8) {
+                            ForEach(Rank.allCases, id: \.self) { rank in
+                                Circle().fill(rank.color).frame(width: 9, height: 9)
+                                    .accessibilityLabel(rank.label)
+                            }
+                            Text("Bronce a Heroico").font(.caption).foregroundStyle(Palette.muted)
+                        }
+                    }
+                }
                 Section {
                     ForEach(MuscleRanks.groups, id: \.self) { group in
                         rankRow(group, ranks[group])

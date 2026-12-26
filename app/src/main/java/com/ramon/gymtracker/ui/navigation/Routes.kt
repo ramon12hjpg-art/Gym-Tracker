@@ -25,6 +25,7 @@ import kotlin.reflect.KClass
 @Serializable object RecommendRoute
 @Serializable data class PostDetailRoute(val postId: String)
 @Serializable object NoticesRoute
+@Serializable data class CompareRanksRoute(val userId: String)
 @Serializable object ChallengesRoute
 @Serializable data class ChallengeDetailRoute(val challengeId: String)
 

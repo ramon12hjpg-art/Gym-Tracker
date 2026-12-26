@@ -53,6 +53,11 @@ el archivo se sirve en `/api/files/users/{id}/{archivo}` (no protegido). La app 
 ≤400 KB). `summary` ya no es obligatorio; la regla de crear exige resumen en los entrenamientos y lo
 prohíbe en las publicaciones. La app envía la publicación con `AccountRepository.upload` (multipart).
 
+**Rangos (1.15.0):** `1767300000_rangos.js` agrega `users.ranks` (JSON ≤1 KB, por ejemplo
+`{"PECHO": 2}` con 0 = Bronce … 5 = Heroico). Lo escribe solo el dueño y lo ve quien tiene sesión. La
+app lo llena solo si "Mostrar mis rangos" está activo (`RankRepository.syncShared`, al abrir la app) y lo
+pone en null al apagarlo. El cálculo y los datos corporales se quedan en el teléfono.
+
 Pendiente: competir (5). La tabla de abajo es el borrador original; `friendships` se
 reemplazó por `follows`.
 

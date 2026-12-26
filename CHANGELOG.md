@@ -6,6 +6,30 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.15.0] — 2026-12-26
+
+Rangos por músculo. Sin cambios en la base de datos del teléfono (sigue en la versión 5).
+
+### Agregado
+- **Pestaña "Rangos" en Progreso**: figura del cuerpo (frente y espalda) con cada grupo muscular pintado
+  del color de su rango: Bronce, Plata, Oro, Platino, Diamante o Heroico. Lista por músculo con el
+  ejercicio y la serie que dan el rango y cuánto peso, con las mismas repeticiones, falta para el
+  siguiente.
+  - Estimación local (`domain/MuscleRanks.kt`): mejor serie efectiva de los últimos 90 días por grupo,
+    1RM de Epley, peso llevado a "equivalente con barra" según el equipo y algunas máquinas conocidas,
+    dividido entre el peso corporal y ajustado por peso, estatura, edad y sexo.
+- **"Mostrar mis rangos en mi perfil"** (apagado por defecto): sube solo el número de rango de cada
+  músculo; nunca peso, estatura, edad ni kilos. Se actualiza al abrir la app y al apagarlo se borran
+  del servidor.
+- **Comparar rangos**: en el perfil de quien muestra sus rangos, una pantalla pone su figura junto a la
+  tuya con la tabla por músculo.
+- Servidor: migración `1767300000_rangos.js` (campo `ranks` en `users`, JSON de hasta 1 KB). Política de
+  privacidad actualizada.
+
+### Cambiado
+- Progreso: las pestañas se desplazan de lado para que quepa "Rangos". Las pestañas Ejercicios y Rangos
+  no muestran el botón +.
+
 ## [1.14.0] — 2026-12-26
 
 Publicaciones normales. Sin cambios en la base de datos del teléfono (sigue en la versión 5).

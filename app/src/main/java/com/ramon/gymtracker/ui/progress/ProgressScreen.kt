@@ -43,7 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarHost
@@ -87,7 +87,7 @@ import com.ramon.gymtracker.ui.theme.Blue
 import com.ramon.gymtracker.ui.theme.Green
 import java.time.LocalDate
 
-private val tabs = listOf("Cuerpo", "Objetivos", "Fotos", "Ejercicios")
+private val tabs = listOf("Cuerpo", "Objetivos", "Fotos", "Ejercicios", "Rangos")
 
 private const val MAX_PHOTOS_PER_PICK = 30
 
@@ -123,8 +123,8 @@ fun ProgressScreen(
         topBar = { GymTopBar("Progreso") },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            // La pestaña Ejercicios solo muestra datos: no tiene botón de agregar.
-            if (selectedTab != 3) Box {
+            // Las pestañas Ejercicios y Rangos solo muestran datos: no tienen botón de agregar.
+            if (selectedTab < 3) Box {
                 FloatingActionButton(onClick = {
                     when (selectedTab) {
                         0 -> showBodyDialog = true
@@ -150,7 +150,7 @@ fun ProgressScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background) {
+            PrimaryScrollableTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background, edgePadding = 8.dp) {
                 tabs.forEachIndexed { index, title ->
                     Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(title) })
                 }
@@ -160,7 +160,8 @@ fun ProgressScreen(
                 0 -> BodyTab(state, onAdd = { showBodyDialog = true }, onDelete = viewModel::deleteBodyEntry)
                 1 -> GoalsTab(state, viewModel, onAdd = { showGoalDialog = true })
                 2 -> PhotosTab(state.photos, onTakePhoto = onTakePhoto, onPickPhoto = pickPhoto, onOpenPhoto = onOpenPhoto, onCompare = onComparePhotos)
-                else -> ExercisesTab(exerciseHistory, state.unit, onOpen = onOpenExercise)
+                3 -> ExercisesTab(exerciseHistory, state.unit, onOpen = onOpenExercise)
+                else -> RanksTab()
             }
         }
     }

@@ -185,6 +185,20 @@ que se agregue o cambie una funcionalidad.
     repeticiones máximas o totales, mejor tiempo. Mejor marca, última vez y cambio desde la primera
     sesión; lista de sesiones que abre cada entrenamiento.
   - Cuenta solo series marcadas de entrenamientos terminados, sin calentamiento.
+- **Rangos (1.15.0)**:
+  - Figura de frente y espalda con cada grupo pintado según su rango: Bronce, Plata, Oro, Platino,
+    Diamante o Heroico (sin series en 90 días queda gris). Cardio no tiene rango.
+  - Por músculo: rango, ejercicio y serie que lo dan, y el peso que falta (mismas repeticiones) para
+    el siguiente rango.
+  - Cálculo en el teléfono: mejor serie efectiva (marcada, sin calentamiento ni aproximación, de 1 a 20
+    repeticiones) de los últimos 90 días; 1RM de Epley (hasta 12 reps); equipo convertido a "equivalente
+    con barra" (mancuerna ×1.6 por mano, máquina ×0.75, polea ×0.8, Smith ×0.85; prensa ×0.45 y otras
+    máquinas con su propio factor); en peso corporal cuenta una parte del cuerpo más el lastre.
+    Se divide entre el peso corporal y se ajusta por peso, estatura, edad y sexo (cortes para mujeres
+    ×0.7 en tren superior y ×0.8 en tren inferior). Es una estimación, no una medición.
+  - Necesita sexo, estatura y peso (pantalla "Tus datos").
+  - "Mostrar mis rangos en mi perfil" (requiere cuenta, apagado por defecto): sube solo el rango de
+    cada músculo. Quien lo muestra tiene "Comparar rangos" en su perfil.
 
 ## Red social (1.9.0, requiere cuenta)
 - **Perfil**: inicial como avatar, nombre, @usuario, frase editable (hasta 150), seguidores y

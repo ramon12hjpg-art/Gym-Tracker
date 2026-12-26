@@ -45,6 +45,8 @@ data class UserSettings(
     val sex: Sex? = null,
     /** Año de nacimiento, solo local (para ajustar los rangos por edad). */
     val birthYear: Int? = null,
+    /** "Mostrar mis rangos en mi perfil" (1.15.0): sube solo el rango de cada músculo. */
+    val shareRanks: Boolean = false,
     /** Cuestionario de recomendaciones (objetivo, nivel, días, sexo); null = sin contestar. Solo local. */
     val trainingProfile: TrainingProfile? = null,
 )
@@ -67,6 +69,7 @@ class SettingsRepository(private val context: Context) {
     private val accountOfferShownKey = booleanPreferencesKey("account_offer_shown")
     private val noticesSeenAtKey = stringPreferencesKey("notices_seen_at")
     private val birthYearKey = intPreferencesKey("birth_year")
+    private val shareRanksKey = booleanPreferencesKey("share_ranks")
     private val goalKey = stringPreferencesKey("profile_goal")
     private val levelKey = stringPreferencesKey("profile_level")
     private val daysKey = intPreferencesKey("profile_days")
@@ -88,6 +91,7 @@ class SettingsRepository(private val context: Context) {
             noticesSeenAt = prefs[noticesSeenAtKey] ?: "",
             sex = Sex.fromKey(prefs[sexKey]),
             birthYear = prefs[birthYearKey],
+            shareRanks = prefs[shareRanksKey] ?: false,
             trainingProfile = run {
                 val goal = TrainingGoal.fromKey(prefs[goalKey]) ?: return@run null
                 val level = TrainingLevel.fromKey(prefs[levelKey]) ?: return@run null
@@ -114,6 +118,10 @@ class SettingsRepository(private val context: Context) {
             it[sexKey] = sex.key
             it[birthYearKey] = birthYear
         }
+    }
+
+    suspend fun setShareRanks(enabled: Boolean) {
+        context.dataStore.edit { it[shareRanksKey] = enabled }
     }
 
     suspend fun setNoticesSeenAt(created: String) {

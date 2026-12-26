@@ -326,3 +326,13 @@ data class RoutineExerciseDetail(
 
 /** Fila de [WorkoutDao.volumesBetween] (no es una tabla). */
 data class WorkoutVolumeRow(val startedAt: Long, val volumeKg: Double)
+
+/** Fila de [WorkoutDao.rankSetsSince] (POJO, no es tabla). */
+data class RankSetRow(
+    val muscleGroup: MuscleGroup,
+    val exerciseName: String,
+    val catalogKey: String?,
+    val equipment: String?,
+    val weightKg: Double,
+    val reps: Int,
+)

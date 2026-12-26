@@ -27,6 +27,16 @@ val Blue = Color(0xFF60A5FA)
 val Amber = Color(0xFFFBBF24)
 val Red = Color(0xFFF87171)
 
+/** Colores de los rangos por músculo (1.15.0), de Bronce a Heroico. */
+val RankColors: List<Color> = listOf(
+    Color(0xFFB0793F), // Bronce
+    Color(0xFFB8BEC8), // Plata
+    Color(0xFFE5B83B), // Oro
+    Color(0xFF5ED3C4), // Platino
+    Color(0xFF6AA8FF), // Diamante
+    Color(0xFFF0506E), // Heroico
+)
+
 private val GymColorScheme = darkColorScheme(
     primary = Purple,
     onPrimary = Color(0xFF1A1033),

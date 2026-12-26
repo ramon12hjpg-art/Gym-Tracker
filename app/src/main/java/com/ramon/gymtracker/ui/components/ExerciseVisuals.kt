@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.ramon.gymtracker.ui.theme.RankColors
+import com.ramon.gymtracker.domain.Rank
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -119,6 +121,53 @@ fun MuscleMap(primary: List<String>, secondary: List<String>, modifier: Modifier
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         BodyView(anatomy.front, primarySlugs, secondarySlugs, Modifier.weight(1f))
         BodyView(anatomy.back, primarySlugs, secondarySlugs, Modifier.weight(1f))
+    }
+}
+
+/** Partes del dibujo de cada grupo muscular de la app (para los rangos). */
+val SlugsByGroup: Map<MuscleGroup, List<String>> = mapOf(
+    MuscleGroup.PECHO to listOf("chest"),
+    MuscleGroup.ESPALDA to listOf("upper-back"),
+    MuscleGroup.HOMBROS to listOf("deltoids"),
+    MuscleGroup.BICEPS to listOf("biceps"),
+    MuscleGroup.TRICEPS to listOf("triceps"),
+    MuscleGroup.ANTEBRAZOS to listOf("forearm"),
+    MuscleGroup.TRAPECIO to listOf("trapezius"),
+    MuscleGroup.CUADRICEPS to listOf("quadriceps"),
+    MuscleGroup.FEMORAL to listOf("hamstring"),
+    MuscleGroup.GLUTEOS to listOf("gluteal"),
+    MuscleGroup.ADUCTORES to listOf("adductors"),
+    MuscleGroup.PANTORRILLAS to listOf("calves"),
+    MuscleGroup.ABDOMEN to listOf("abs", "obliques"),
+    MuscleGroup.LUMBAR to listOf("lower-back"),
+)
+
+/** Figura de frente y espalda con cada grupo pintado del color de su rango; sin rango queda gris. */
+@Composable
+fun RankMap(ranks: Map<MuscleGroup, Rank>, modifier: Modifier = Modifier) {
+    val anatomy = appContainer().anatomy
+    val colors = remember(ranks) {
+        ranks.flatMap { (group, rank) -> SlugsByGroup[group].orEmpty().map { it to RankColors[rank.ordinal] } }.toMap()
+    }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        ColoredBodyView(anatomy.front, colors, Modifier.weight(1f))
+        ColoredBodyView(anatomy.back, colors, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ColoredBodyView(side: AnatomySide, colors: Map<String, Color>, modifier: Modifier) {
+    Canvas(modifier.aspectRatio(side.width / side.height)) {
+        val s = size.width / side.width
+        scale(s, pivot = Offset.Zero) {
+            translate(left = -side.offsetX) {
+                side.parts.forEach { (slug, paths) ->
+                    val color = colors[slug] ?: if (slug in HiddenParts) BodyBase.copy(alpha = 0.6f) else BodyBase
+                    paths.forEach { drawPath(it, color) }
+                }
+                drawPath(side.outline, BodyOutline, style = Stroke(width = 2f / s))
+            }
+        }
     }
 }
 

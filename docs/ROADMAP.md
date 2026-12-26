@@ -90,14 +90,10 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - [x] Foto de perfil (1.12.0).
 - [x] Publicaciones con texto y foto (1.14.0).
 - [x] Datos obligatorios (1.13.0): pantalla "Tus datos" con sexo, año, estatura y peso.
-- [ ] Pedido el 2026-12-26, propuesta aceptada: 1.12 foto de perfil (hecha), 1.14 publicaciones con texto y
-  una foto opcional (hechas), 1.15 rangos por músculo (se sube solo el rango y solo si el usuario lo activa;
-  año de nacimiento en Ajustes, solo local).
-  - Perfil más configurable: **foto de perfil** y **publicaciones normales** (texto o foto).
-  - **Figura del cuerpo con rango por músculo**: Bronce, Plata, Oro, Platino, Diamante y Heroico,
-    según peso, estatura, edad, sexo y lo que levanta en cada grupo; comparable con cualquier
-    persona. Reutilizar el mapa anatómico (`Anatomy`). Implica subir datos nuevos (fotos, peso/edad):
-    el usuario decide qué se comparte.
+- [x] Rangos por músculo (1.15.0): figura con Bronce…Heroico, opción de mostrarlos y comparar.
+  Riesgos y pendientes posibles: los cortes y factores por equipo son una estimación propia (ajustar
+  con uso real); ejercicios personalizados sin equipo usan factor 0.8; los rangos compartidos solo se
+  actualizan al abrir la app o al cambiar la opción.
 - [ ] Moderación: reportar o bloquear usuarios y rutinas si la comunidad crece.
 
 ## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)

@@ -96,6 +96,10 @@ en una dirección pública y responden 404.
 (`posts`, `likes`) y política de privacidad actualizada, con respaldo previo `2026-12-25_2215`.
 Probado con dos cuentas de prueba que después se borraron.
 
+**Rangos (app 1.15.0):** `1767300000_rangos.js` (campo `ranks` en `users`) y política de privacidad
+actualizada. Probado en un servidor desechable (el dueño escribe, otro no puede, límite de tamaño,
+vaciar con null).
+
 **Publicaciones (app 1.14.0), aplicada el 2026-12-26:** `1767200000_publicaciones.js` y política de
 privacidad actualizada, con respaldo previo `2026-12-25_2330`. Probado con una cuenta de prueba que
 después se borró.

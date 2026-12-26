@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -216,6 +217,7 @@ fun ProfileScreen(
     onAccount: () -> Unit,
     onRecommend: () -> Unit,
     onOpenPost: (String) -> Unit = {},
+    onCompareRanks: (String) -> Unit = {},
 ) {
     val viewModel = appViewModel { c, _ -> ProfileViewModel(userId, c.accountRepository, c.socialRepository, c.database, c.workoutPostRepository, c.settingsRepository) }
     val unit by viewModel.unit.collectAsStateWithLifecycle()
@@ -299,6 +301,18 @@ fun ProfileScreen(
                         Button(onClick = viewModel::toggleFollow, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Seguir") }
                     } else {
                         OutlinedButton(onClick = viewModel::toggleFollow, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Siguiendo") }
+                    }
+                }
+            }
+            if (!mine && profile.user.ranks.isNotEmpty()) {
+                item {
+                    GymCard {
+                        ListRow(
+                            title = "Comparar rangos",
+                            subtitle = "Tus rangos por músculo contra los de ${profile.user.displayName}",
+                            leading = { IconBadge(Icons.Rounded.EmojiEvents, Green) },
+                            onClick = { onCompareRanks(profile.user.id) },
+                        )
                     }
                 }
             }

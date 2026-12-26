@@ -297,6 +297,22 @@ interface WorkoutDao {
     )
     suspend fun volumesBetween(fromMillis: Long, toMillis: Long): List<WorkoutVolumeRow>
 
+    /**
+     * Series efectivas (marcadas, sin calentamiento ni aproximación, con repeticiones) de ejercicios por
+     * repeticiones en entrenamientos terminados desde [fromMillis]. Para los rangos por músculo (1.15.0).
+     */
+    @Query(
+        """SELECT we.muscleGroup AS muscleGroup, we.exerciseName AS exerciseName, e.catalogKey AS catalogKey,
+                  e.equipment AS equipment, s.weightKg AS weightKg, s.reps AS reps
+           FROM workout_sets s
+           JOIN workout_exercises we ON s.workoutExerciseId = we.id
+           JOIN workouts w ON we.workoutId = w.id
+           LEFT JOIN exercises e ON we.exerciseId = e.id
+           WHERE w.finishedAt IS NOT NULL AND w.startedAt >= :fromMillis AND s.isCompleted = 1 AND s.reps > 0
+             AND s.type NOT IN ('WARMUP', 'APPROACH') AND we.exerciseType = 'REPS'"""
+    )
+    suspend fun rankSetsSince(fromMillis: Long): List<RankSetRow>
+
     /** Entrenamientos terminados entre dos instantes (epoch ms, fin exclusivo). */
     @Query(
         """SELECT w.id, w.startedAt, w.finishedAt,

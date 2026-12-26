@@ -34,6 +34,8 @@ data class SocialUser(
     val bio: String,
     /** Dirección completa de la foto de perfil, o vacío si no tiene (se muestra la inicial). */
     val avatarUrl: String = "",
+    /** Rangos que la persona decidió mostrar ("PECHO" → 0..5); vacío si no los muestra. */
+    val ranks: Map<String, Int> = emptyMap(),
 ) {
     val displayName: String get() = name.ifBlank { "@$username" }
 }
@@ -143,6 +145,15 @@ class SocialRepository(private val account: AccountRepository) {
     /** Sube mi foto de perfil (JPEG ya reducido con [com.ramon.gymtracker.data.AvatarImage]). */
     suspend fun uploadAvatar(jpeg: ByteArray) {
         account.upload("PATCH", "/api/collections/users/records/${enc(myId())}", emptyMap(), "avatar", jpeg, AccountAction.SOCIAL)
+    }
+
+    /** Sube mis rangos (solo el número de rango por grupo) o los quita con null. */
+    suspend fun setRanks(ranks: Map<String, Int>?) {
+        val body = buildJsonObject {
+            if (ranks == null) put("ranks", kotlinx.serialization.json.JsonNull)
+            else put("ranks", buildJsonObject { ranks.forEach { (k, v) -> put(k, v) } })
+        }
+        account.request("PATCH", "/api/collections/users/records/${enc(myId())}", body, AccountAction.SOCIAL, auth = true)
     }
 
     suspend fun removeAvatar() {
@@ -494,7 +505,8 @@ class SocialRepository(private val account: AccountRepository) {
         val id = str("id")
         val file = str("avatar")
         val url = if (file.isEmpty() || id.isEmpty()) "" else "$baseUrl/api/files/users/${enc(id)}/${enc(file)}"
-        return SocialUser(id, str("username"), str("name"), str("bio"), url)
+        val ranks = (this["ranks"] as? JsonObject)?.mapNotNull { (k, v) -> v.jsonPrimitive.intOrNull?.let { k to it } }?.toMap().orEmpty()
+        return SocialUser(id, str("username"), str("name"), str("bio"), url, ranks)
     }
 
     private fun JsonObject.toRoutine(withData: Boolean) = PublishedRoutine(
@@ -516,7 +528,7 @@ class SocialRepository(private val account: AccountRepository) {
     private fun safeId(id: String) = id.filter { it.isLetterOrDigit() }
 
     private companion object {
-        const val USER_FIELDS = "id,username,name,bio,avatar"
+        const val USER_FIELDS = "id,username,name,bio,avatar,ranks"
         const val POST_FIELDS = "id,author,summary,note,created,kind,text,image,expand.author.id,expand.author.username,expand.author.name,expand.author.avatar"
         const val ROUTINE_LIST_FIELDS =
             "id,title,description,goal,level,days,copies,created,author,expand.author.id,expand.author.username,expand.author.name,expand.author.avatar"

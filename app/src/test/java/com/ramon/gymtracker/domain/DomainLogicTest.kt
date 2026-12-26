@@ -594,3 +594,47 @@ class ProfileDataTest {
         assertEquals(31, ProfileData.age(1995, 2026))
     }
 }
+
+class MuscleRanksTest {
+    private val man = RankBody(Sex.MALE, weightKg = 80.0, heightCm = 175.0, age = 30)
+
+    private fun set(group: com.ramon.gymtracker.data.model.MuscleGroup, kg: Double, reps: Int, equipment: String? = "BARRA", key: String? = null) =
+        RankSet(group, "Ejercicio", key, equipment, kg, reps)
+
+    @Test
+    fun referenceManGetsExpectedRanks() {
+        assertEquals(1.0, MuscleRanks.adjustment(man), 1e-9)
+        // 80 kg × 1 rep en banca = 1.0 × peso corporal → Oro (corte 0.9), siguiente Platino a 1.2.
+        val r = MuscleRanks.compute(listOf(set(com.ramon.gymtracker.data.model.MuscleGroup.PECHO, 80.0, 1)), man)
+        val chest = r.getValue(com.ramon.gymtracker.data.model.MuscleGroup.PECHO)
+        assertEquals(Rank.ORO, chest.rank)
+        assertEquals(93.0, chest.nextWeightKg!!, 0.01) // 1.2 × 80 / (1 + 1/30) = 92.9 → 93 (medio kilo hacia arriba)
+    }
+
+    @Test
+    fun machinesAndRepsAreDiscounted() {
+        val g = com.ramon.gymtracker.data.model.MuscleGroup.CUADRICEPS
+        // Prensa 140 × 10 con factor 0.45: 140 × 0.45 × 1.333 / 80 = 1.05 → Plata.
+        val press = MuscleRanks.compute(listOf(set(g, 140.0, 10, "MAQUINA", "leg_press")), man).getValue(g)
+        assertEquals(Rank.PLATA, press.rank)
+        // Más de 20 repeticiones no cuentan; sin series válidas no hay rango.
+        assertEquals(true, MuscleRanks.compute(listOf(set(g, 100.0, 25)), man).isEmpty())
+        // Las repeticiones por encima de 12 cuentan como 12.
+        assertEquals(MuscleRanks.epley(100.0, 12), MuscleRanks.epley(100.0, 18), 1e-9)
+    }
+
+    @Test
+    fun bodyweightWomenAndAge() {
+        val back = com.ramon.gymtracker.data.model.MuscleGroup.ESPALDA
+        // 8 dominadas sin lastre: 80 × 1.267 / 80 = 1.27 → Platino (1.05) pero no Diamante (1.3).
+        assertEquals(Rank.PLATINO, MuscleRanks.compute(listOf(set(back, 0.0, 8, "PESO_CORPORAL")), man).getValue(back).rank)
+        // Mujer de referencia: cortes de tren superior × 0.7.
+        val woman = RankBody(Sex.FEMALE, 62.0, 162.0, 30)
+        assertEquals(0.42, MuscleRanks.cutoffs(com.ramon.gymtracker.data.model.MuscleGroup.PECHO, Sex.FEMALE)[0], 1e-9)
+        assertEquals(1.0, MuscleRanks.adjustment(woman), 1e-9)
+        // A los 50 años la misma fuerza vale 10 % más.
+        assertEquals(1.1, MuscleRanks.adjustment(man.copy(age = 50)), 1e-9)
+        assertEquals(Rank.HEROICO, MuscleRanks.rankFor(5.0, MuscleRanks.cutoffs(back, Sex.MALE)))
+        assertEquals(Rank.BRONCE, MuscleRanks.rankFor(0.1, MuscleRanks.cutoffs(back, Sex.MALE)))
+    }
+}

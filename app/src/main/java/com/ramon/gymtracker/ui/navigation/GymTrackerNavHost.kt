@@ -40,6 +40,7 @@ import com.ramon.gymtracker.ui.settings.AccountScreen
 import com.ramon.gymtracker.ui.settings.CustomExercisesScreen
 import com.ramon.gymtracker.ui.settings.SettingsScreen
 import com.ramon.gymtracker.ui.social.ChallengeDetailScreen
+import com.ramon.gymtracker.ui.social.CompareRanksScreen
 import com.ramon.gymtracker.ui.social.ChallengesScreen
 import com.ramon.gymtracker.ui.social.FeedScreen
 import com.ramon.gymtracker.ui.social.NoticesScreen
@@ -210,7 +211,11 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                         onAccount = {},
                         onRecommend = {},
                         onOpenPost = { navController.navigate(PostDetailRoute(it)) },
+                        onCompareRanks = { navController.navigate(CompareRanksRoute(it)) },
                     )
+                }
+                composable<CompareRanksRoute> { entry ->
+                    CompareRanksScreen(userId = entry.toRoute<CompareRanksRoute>().userId, onBack = navController::popBackStack)
                 }
                 composable<RoutineDetailRoute> { entry ->
                     val route = entry.toRoute<RoutineDetailRoute>()

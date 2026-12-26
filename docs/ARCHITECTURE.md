@@ -145,6 +145,10 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | Entrenamientos compartidos y cola de envío (`WorkoutPostRepository`, tabla `workout_posts`); resumen en `domain/WorkoutPosts.kt`; tarjeta `PostCard` | `data/WorkoutPostRepository.kt`, `ui/social/PostComponents.kt` |
 | Datos personales obligatorios ("Tus datos", `PersonalDataViewModel`; reglas en `domain/ProfileData.kt`) | `ui/settings/PersonalDataDialog.kt` |
 | Publicaciones normales (`NewPostDialog`, `NewPostViewModel`; foto con `PostImage`) | `ui/social/NewPostDialog.kt` |
+| Rangos por músculo: cálculo puro (`MuscleRanks`, `Rank`) | `domain/MuscleRanks.kt` |
+| Rangos: series de 90 días, datos corporales y subida opcional (`RankRepository`) | `data/RankRepository.kt` |
+| Pestaña Rangos de Progreso (`RanksTab`, `RanksViewModel`) y figura coloreada (`RankMap` en `ui/components/ExerciseVisuals.kt`) | `ui/progress/RanksTab.kt` |
+| Comparar rangos con otro perfil (`CompareRanksScreen`, ruta `CompareRanksRoute`) | `ui/social/CompareRanksScreen.kt` |
 | Foto de perfil: preparar el JPEG (`AvatarImage`) y caché de imágenes del servidor (`RemoteImageCache`, en `cacheDir`); subida multipart con `AccountRepository.upload` | `data/AvatarImage.kt` |
 | Retos y su avance (`ChallengeRepository`; lógica en `domain/Challenges.kt`); comentarios y avisos en `SocialRepository` | `data/ChallengeRepository.kt`, `ui/social/ChallengesScreen.kt`, `ui/social/PostDetailScreen.kt`, `ui/social/NoticesScreen.kt` |
 | `FeedViewModel`, `ProfileViewModel`, `SearchUsersViewModel`, `RoutineDetailViewModel`, `RecommendViewModel` | `ui/social/*.kt` |

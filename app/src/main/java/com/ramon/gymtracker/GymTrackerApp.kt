@@ -20,6 +20,7 @@ import com.ramon.gymtracker.data.model.ExerciseLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import com.ramon.gymtracker.data.RankRepository
 import com.ramon.gymtracker.data.RemoteImageCache
 import com.ramon.gymtracker.data.SocialRepository
 import com.ramon.gymtracker.domain.BaseRoutine
@@ -47,6 +48,8 @@ class AppContainer(context: Context) {
     val workoutPostRepository = WorkoutPostRepository(database, accountRepository, socialRepository)
     /** Retos por código y su avance (etapa 4, parte 3). */
     val challengeRepository = ChallengeRepository(database, accountRepository, socialRepository)
+    /** Rangos por músculo (1.15.0). */
+    val rankRepository = RankRepository(database, settingsRepository, accountRepository, socialRepository)
     val photoStorage = PhotoStorage(context)
     val catalog = ExerciseCatalog(context)
     val anatomy = Anatomy(context)
@@ -78,6 +81,7 @@ class GymTrackerApp : Application() {
             runCatching { container.remoteImages.trim() }
             container.workoutPostRepository.sendPending()
             container.challengeRepository.syncMyProgress()
+            container.rankRepository.syncShared()
         }
     }
 

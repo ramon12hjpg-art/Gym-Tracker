@@ -28,6 +28,24 @@ val Blue = Color(0xFF60A5FA)
 val Amber = Color(0xFFFBBF24)
 val Red = Color(0xFFF87171)
 
+/** Figura anatómica: relleno de músculo sin color y contorno (grafito cálido, 1.18.0). */
+val BodyFill = Color(0xFF34312D)
+val BodyLine = Color(0xFF57524B)
+
+/** Celdas del calendario de actividad: día sin entreno y día futuro (1.18.0). */
+val CellEmpty = SurfaceHigh
+val CellFuture = Surface
+
+/** Escala de espacios (1.18.0). Usar estos valores en lugar de números sueltos en código nuevo. */
+object Spacing {
+    val xs = 4.dp
+    val s = 8.dp
+    val m = 12.dp
+    val l = 16.dp
+    val xl = 24.dp
+    val xxl = 32.dp
+}
+
 /** Colores de los rangos por músculo (1.15.0), de Bronce a Heroico. */
 val RankColors: List<Color> = listOf(
     Color(0xFFB0793F), // Bronce
@@ -64,7 +82,7 @@ private val GymColorScheme = darkColorScheme(
     surfaceContainerHigh = SurfaceHigh,
     surfaceContainerHighest = SurfaceHighest,
     // Contorno con contraste de 3:1 sobre el fondo (accesibilidad, 1.16.0).
-    outline = Color(0xFF636370),
+    outline = Color(0xFF6E685F),
     outlineVariant = Color(0xFF2A2825),
     error = Red,
     onError = Color(0xFF3B0A0A),
@@ -87,6 +105,9 @@ private val GymTypography = Typography().run {
 
 /** Estilo para números grandes de estadísticas. */
 val StatNumberStyle = TextStyle(fontFamily = Condensed, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 38.sp, fontFeatureSettings = "tnum")
+
+/** Números medianos (series, listas) con cifras de ancho fijo. */
+val NumericMediumStyle = TextStyle(fontFamily = Condensed, fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, fontFeatureSettings = "tnum")
 
 // Esquinas discretas: la app se apoya en listas y separadores, no en tarjetas muy redondeadas.
 private val GymShapes = Shapes(

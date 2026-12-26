@@ -112,6 +112,28 @@ fun StatCard(
     }
 }
 
+/** Número grande con su unidad pequeña al lado ("61.8 kg"), alineados por la línea base (1.18.0). */
+@Composable
+fun ValueWithUnit(
+    value: String,
+    unit: String?,
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = StatNumberStyle,
+) {
+    Row(modifier) {
+        Text(value, style = style, modifier = Modifier.alignByBaseline())
+        if (!unit.isNullOrBlank()) {
+            Spacer(Modifier.width(com.ramon.gymtracker.ui.theme.Spacing.xs))
+            Text(
+                unit,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline(),
+            )
+        }
+    }
+}
+
 @Composable
 fun IconBadge(icon: ImageVector, accent: Color, size: Int = 36) {
     Box(
@@ -170,8 +192,13 @@ fun EmptyState(
         modifier = modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(40.dp))
-        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier.size(64.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(30.dp))
+        }
+        Spacer(Modifier.height(com.ramon.gymtracker.ui.theme.Spacing.l))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
         Text(

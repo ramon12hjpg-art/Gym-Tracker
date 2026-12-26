@@ -39,8 +39,8 @@ import java.time.format.TextStyle
 
 private val CellSize = 12.dp
 private val CellGap = 3.dp
-private val EmptyCell = Color(0xFF1F1F25)
-private val FutureCell = Color(0xFF141418)
+private val EmptyCell = com.ramon.gymtracker.ui.theme.CellEmpty
+private val FutureCell = com.ramon.gymtracker.ui.theme.CellFuture
 private val LabelStyle = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, lineHeight = 12.sp)
 
 /** Color de cada nivel de intensidad (0 = sin entrenar). */

@@ -6,6 +6,22 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.18.0] — 2026-12-26
+
+Fase 2 de la auditoría de diseño: sistema visual. Sin cambios en la base de datos, el servidor ni las
+funciones.
+
+### Cambiado
+- Los colores que estaban escritos a mano (figura anatómica, celdas del calendario de actividad,
+  punto de rango vacío) pasan al tema con tonos grafito cálido; los contornos también.
+- Números grandes con la unidad pequeña al lado ("61.8 kg", "13.3 %") en Progreso › Cuerpo.
+- Estados vacíos más claros: icono en un círculo y más aire.
+- "Composición corporal" con el mismo estilo de título que las demás secciones de Cuerpo.
+
+### Interno
+- `Theme.kt`: escala de espacios `Spacing`, estilo `NumericMediumStyle` y colores `BodyFill`,
+  `BodyLine`, `CellEmpty`, `CellFuture`. Componente `ValueWithUnit` en `ui/components/Common.kt`.
+
 ## [1.17.0] — 2026-12-26
 
 Nueva identidad visual (autorizada por el usuario, `docs/AUDITORIA-UX.md`). Sin cambios en la base

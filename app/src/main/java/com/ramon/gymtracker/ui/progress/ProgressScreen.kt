@@ -77,6 +77,7 @@ import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.ChartPoint
 import com.ramon.gymtracker.ui.components.ConfirmDialog
 import com.ramon.gymtracker.ui.components.DecimalField
+import com.ramon.gymtracker.ui.components.ValueWithUnit
 import com.ramon.gymtracker.ui.components.EmptyState
 import com.ramon.gymtracker.ui.components.GymCard
 import com.ramon.gymtracker.ui.components.GymTopBar
@@ -219,7 +220,7 @@ private fun MeasurementsChartCard(entries: List<BodyEntryEntity>) {
         val latest = points.last().second
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("${formatNumber(latest, 1)} ${metric.suffix}", style = MaterialTheme.typography.headlineMedium)
+            ValueWithUnit(formatNumber(latest, 1), metric.suffix)
             if (points.size > 1) {
                 val diff = latest - points.first().second
                 Spacer(Modifier.width(10.dp))
@@ -274,7 +275,7 @@ private fun BodyTab(state: ProgressUiState, onAdd: () -> Unit, onDelete: (BodyEn
                     val first = weightEntries.first().weightKg!!
                     Text("Peso actual", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(unit.format(latest), style = MaterialTheme.typography.headlineMedium)
+                        ValueWithUnit(unit.format(latest, withUnit = false), unit.label)
                         if (weightEntries.size > 1) {
                             val diff = latest - first
                             Spacer(Modifier.width(10.dp))
@@ -335,7 +336,7 @@ private fun CompositionCard(state: ProgressUiState) {
     val muscle = state.bodyEntries.firstOrNull { it.muscleMassPercent != null }
     if (bmi == null && fat == null && lean == null && muscle == null) return
     GymCard {
-        Text("COMPOSICIÓN CORPORAL", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Composición corporal", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(4.dp))
         bmi?.let { CompositionLine("IMC", formatNumber(it, 1), BodyComposition.bmiCategory(it)) }
         fat?.let { e -> CompositionLine("Masa de grasa", percentLabel(e.bodyFatPercent!!), kgLabel(e.bodyFatPercent, e.weightKg ?: weight, unit)) }

@@ -152,7 +152,7 @@ fun RanksTab() {
 
 @Composable
 fun RankDot(rank: Rank?, size: Int = 12) {
-    Box(Modifier.size(size.dp).background(rank?.let { RankColors[it.ordinal] } ?: Color(0xFF2E2E36), CircleShape))
+    Box(Modifier.size(size.dp).background(rank?.let { RankColors[it.ordinal] } ?: com.ramon.gymtracker.ui.theme.BodyFill, CircleShape))
 }
 
 @Composable

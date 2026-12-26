@@ -171,8 +171,8 @@ private fun ColoredBodyView(side: AnatomySide, colors: Map<String, Color>, modif
     }
 }
 
-private val BodyBase = Color(0xFF2E2E36)
-private val BodyOutline = Color(0xFF4A4A55)
+private val BodyBase = com.ramon.gymtracker.ui.theme.BodyFill
+private val BodyOutline = com.ramon.gymtracker.ui.theme.BodyLine
 private val HiddenParts = setOf("hair", "head", "hands", "feet", "ankles", "knees")
 
 @Composable

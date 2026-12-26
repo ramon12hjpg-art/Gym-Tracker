@@ -38,8 +38,12 @@ cd ~/server && sudo PB_VERSION=<última versión de github.com/pocketbase/pocket
 ```
 Instala PocketBase (verificando su checksum) como servicio, el respaldo diario, la tapa cerrada sin
 suspender, el modo conservación de batería y actualizaciones de seguridad automáticas.
-Crear el administrador: `sudo -u pocketbase /opt/pocketbase/pocketbase superuser create CORREO`
-(la contraseña la escribe el usuario).
+Crear el administrador desde el navegador de la PC, sin escribir la contraseña en comandos:
+`ssh -L 8090:127.0.0.1:8090 USUARIO@IP`, luego
+`journalctl -u pocketbase --no-pager | grep -o 'http://127.0.0.1:8090/_/#/pbinstall/[^ ]*' | tail -1`
+y abrir ese enlace (si expiró, `sudo systemctl restart pocketbase` genera otro). Antes de correr
+`setup.sh`: `sudo timedatectl set-timezone America/Mexico_City` para que el respaldo sea a las 4:00
+hora local.
 
 ## 5. Tailscale Funnel
 ```bash
@@ -59,5 +63,15 @@ sudo chown -R pocketbase:pocketbase /opt/pocketbase && sudo systemctl start pock
 ```
 
 ## Estado
-Ubuntu instalado y accesible por SSH (paso 1). `setup.sh` aún **no se ha corrido**; escribe su
-propio `gymtracker.conf` para la tapa (repite `tapa.conf`, no estorba).
+Hecho el 2026-12-25 (pasos 1 a 4):
+- Ubuntu Server 26.04.1, usuario `ramon26r40`, Wi-Fi `192.168.1.89`, zona horaria
+  `America/Mexico_City`. Acceso por SSH con la llave de la PC.
+- Disco WDC de 2 TB formateado ext4 con etiqueta `respaldos`, montado en `/mnt/respaldos`
+  (`nofail` en `/etc/fstab`).
+- `setup.sh` con PocketBase 0.40.6: servicio activo, respaldo diario a las 4:00 (probado a mano:
+  `/mnt/respaldos/pocketbase/2026-12-25_1906`), batería en modo conservación, actualizaciones
+  automáticas. Superusuario creado desde el navegador con un túnel
+  (`ssh -L 8090:127.0.0.1:8090 ...` y el enlace `pbinstall` de `journalctl -u pocketbase`).
+
+Pendiente: Tailscale (paso 5). Funnel se activa hasta que la app use el servidor (etapa 3), para no
+exponer el panel de PocketBase a internet sin necesidad.

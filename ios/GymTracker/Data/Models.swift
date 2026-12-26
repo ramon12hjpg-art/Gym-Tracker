@@ -31,9 +31,13 @@ final class Workout {
 
     var orderedExercises: [WorkoutExercise] { exercises.sorted { $0.position < $1.position } }
 
-    /// Volumen en kg de las series completadas (peso × repeticiones).
+    /// Volumen en kg de las series efectivas completadas (peso × repeticiones), con las bajadas de
+    /// drop set y las mini series de rest-pause, como Android.
     var volumeKg: Double {
-        exercises.flatMap(\.sets).filter(\.completed).reduce(0) { $0 + $1.weightKg * Double($1.reps) }
+        exercises.filter { !$0.isTime }.flatMap(\.sets).filter(\.counts).reduce(0) { total, set in
+            total + set.weightKg * Double(max(0, set.reps))
+                + set.segments.reduce(0) { $0 + $1.weightKg * Double(max(0, $1.reps)) }
+        }
     }
 
     var groupsSummary: String {
@@ -51,6 +55,8 @@ final class WorkoutExercise {
     var group: String
     var type: String
     var position: Int
+    /// Ejercicios del mismo entrenamiento con el mismo número forman una superserie.
+    var supersetGroup: Int? = nil
     var workout: Workout?
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
     var sets: [WorkoutSet] = []
@@ -75,14 +81,84 @@ final class WorkoutSet {
     var reps: Int
     var seconds: Int
     var completed: Bool
+    /// Tipo de serie con los mismos nombres que Android (`SetType`): NORMAL, WARMUP, APPROACH, DROP,
+    /// REST_PAUSE, FAILURE, PR.
+    var kind: String = "NORMAL"
     var exercise: WorkoutExercise?
+    /// Bajadas de un drop set o mini series de un rest-pause (la primera etapa es la propia serie).
+    @Relationship(deleteRule: .cascade, inverse: \SetSegment.set)
+    var segments: [SetSegment] = []
 
-    init(position: Int, weightKg: Double = 0, reps: Int = 0, seconds: Int = 0, completed: Bool = false) {
+    init(position: Int, weightKg: Double = 0, reps: Int = 0, seconds: Int = 0, completed: Bool = false, kind: String = "NORMAL") {
         self.position = position
         self.weightKg = weightKg
         self.reps = reps
         self.seconds = seconds
         self.completed = completed
+        self.kind = kind
+    }
+
+    var setKind: SetKind { SetKind(rawValue: kind) ?? .normal }
+    /// Calentamiento y aproximación no son series efectivas.
+    var isWorking: Bool { setKind.isWorking }
+    /// Completada y efectiva: la que cuenta para volumen, récords, rangos y estadísticas.
+    var counts: Bool { completed && isWorking }
+    var orderedSegments: [SetSegment] { segments.sorted { $0.position < $1.position } }
+}
+
+/// Etapa extra de una serie (como `set_segments` de Android).
+@Model
+final class SetSegment {
+    var position: Int
+    var weightKg: Double
+    var reps: Int
+    var set: WorkoutSet?
+
+    init(position: Int, weightKg: Double = 0, reps: Int = 0) {
+        self.position = position
+        self.weightKg = weightKg
+        self.reps = reps
+    }
+}
+
+enum SetKind: String, CaseIterable, Identifiable {
+    case normal = "NORMAL", warmup = "WARMUP", approach = "APPROACH", drop = "DROP"
+    case restPause = "REST_PAUSE", failure = "FAILURE", pr = "PR"
+
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .normal: return "Normal"
+        case .warmup: return "Calentamiento"
+        case .approach: return "Aproximación"
+        case .drop: return "Drop set"
+        case .restPause: return "Rest-pause"
+        case .failure: return "Al fallo"
+        case .pr: return "Récord (PR)"
+        }
+    }
+    var short: String {
+        switch self {
+        case .normal: return ""
+        case .warmup: return "C"
+        case .approach: return "A"
+        case .drop: return "D"
+        case .restPause: return "RP"
+        case .failure: return "F"
+        case .pr: return "PR"
+        }
+    }
+    var isWorking: Bool { self != .warmup && self != .approach }
+    var hasSegments: Bool { self == .drop || self == .restPause }
+
+    /// Etiquetas de una lista de series: calentamiento y aproximación no consumen número ("C", "1", "2D").
+    static func labels(_ kinds: [SetKind]) -> [String] {
+        var number = 0
+        return kinds.map { kind in
+            if !kind.isWorking { return kind.short }
+            number += 1
+            return kind == .normal ? "\(number)" : "\(number)\(kind.short)"
+        }
     }
 }
 
@@ -98,7 +174,9 @@ enum Format {
 
     static func set(_ set: WorkoutSet, isTime: Bool) -> String {
         if isTime { return "\(set.seconds) s" }
-        return set.weightKg > 0 ? "\(kg(set.weightKg)) kg × \(set.reps)" : "\(set.reps) reps"
+        let main = set.weightKg > 0 ? "\(kg(set.weightKg)) kg × \(set.reps)" : "\(set.reps) reps"
+        let extra = set.orderedSegments.filter { $0.reps > 0 }.map { $0.weightKg > 0 ? "\(kg($0.weightKg)) × \($0.reps)" : "\($0.reps)" }
+        return extra.isEmpty ? main : main + " + " + extra.joined(separator: " + ")
     }
 
     static let longDate: DateFormatter = {

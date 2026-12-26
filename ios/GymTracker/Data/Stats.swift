@@ -68,7 +68,7 @@ enum TrainingStats {
     static func setsPerDay(_ workouts: [Workout]) -> [String: Int] {
         var result: [String: Int] = [:]
         for workout in workouts where workout.finishedAt != nil {
-            result[Challenges.text(workout.startedAt), default: 0] += workout.exercises.flatMap(\.sets).filter(\.completed).count
+            result[Challenges.text(workout.startedAt), default: 0] += workout.exercises.flatMap(\.sets).filter(\.counts).count
         }
         return result
     }
@@ -116,7 +116,7 @@ enum Records {
             for exercise in workout.exercises {
                 var record = records[exercise.exerciseKey]
                     ?? ExerciseRecord(key: exercise.exerciseKey, name: exercise.name, group: exercise.group, isTime: exercise.isTime)
-                for set in exercise.sets where set.completed {
+                for set in exercise.sets where set.counts {
                     let amount = exercise.isTime ? set.seconds : set.reps
                     if !exercise.isTime && set.reps > 0 &&
                         (set.weightKg > record.bestKg || (set.weightKg == record.bestKg && set.weightKg > 0 && set.reps > record.repsAtBest)) {
@@ -141,7 +141,7 @@ enum Records {
     static func previousBestKg(key: String, excluding workout: Workout, in workouts: [Workout]) -> Double {
         workouts.filter { $0.finishedAt != nil && $0.persistentModelID != workout.persistentModelID }
             .flatMap(\.exercises).filter { $0.exerciseKey == key }
-            .flatMap(\.sets).filter { $0.completed && $0.reps > 0 }
+            .flatMap(\.sets).filter { $0.counts && $0.reps > 0 }
             .map(\.weightKg).max() ?? 0
     }
 }

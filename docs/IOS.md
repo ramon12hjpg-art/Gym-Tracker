@@ -66,6 +66,20 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Tipos de serie y superseries (0.12.0)
+
+- Al tocar el número de una serie se elige su tipo, con los mismos nombres que Android (`kind`:
+  NORMAL, WARMUP, APPROACH, DROP, REST_PAUSE, FAILURE, PR). Calentamiento (C) y aproximación (A) no
+  consumen número ni cuentan para volumen, récords, rangos, retos ni estadísticas (`WorkoutSet.counts`).
+- Drop set y rest-pause guardan sus etapas en el modelo `SetSegment` (como `set_segments`); cada
+  bajada sugiere un 20 % menos de peso. Las etapas suman al volumen y se ven en el historial.
+- Las series nuevas toman el tipo de la vez pasada.
+- Superseries: "Crear superserie" vincula 2 o más ejercicios (`WorkoutExercise.supersetGroup`). Se
+  muestran juntos con una barra morada; al marcar una serie la lista baja al siguiente del grupo y el
+  descanso empieza al cerrar la ronda. Se puede quitar un ejercicio de la superserie.
+- Las propiedades nuevas tienen valor por defecto: SwiftData migra solo y los datos se conservan.
+- El respaldo de Android trae tipos, etapas y superseries.
+
 ## Mapa anatómico (0.11.0)
 
 - `Data/Anatomy.swift` lee el mismo `catalog/anatomy.json` de Android (react-native-body-highlighter,
@@ -163,7 +177,7 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 ## Pendiente (por fases)
 
 1. Aviso de subida de rango.
-2. Tipos de serie, superseries y notas.
+2. Nota fija del ejercicio, calcular discos y reordenar en el entrenamiento.
 3. Ejercicios propios y archivados.
 4. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 

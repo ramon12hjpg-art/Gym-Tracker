@@ -20,6 +20,7 @@ enum AndroidImport {
         let workouts: [WorkoutDTO]
         let workoutExercises: [WorkoutExerciseDTO]
         let workoutSets: [SetDTO]
+        let setSegments: [SegmentDTO]?
         let bodyEntries: [BodyDTO]?
         let goals: [GoalDTO]?
         let photos: [PhotoDTO]?
@@ -77,8 +78,17 @@ enum AndroidImport {
         let muscleGroup: String
         let exerciseType: String
         let position: Int
+        let supersetGroup: Int?
+    }
+    private struct SegmentDTO: Decodable {
+        let setId: Int64
+        let position: Int
+        let weightKg: Double?
+        let reps: Int?
     }
     private struct SetDTO: Decodable {
+        let id: Int64?
+        let type: String?
         let workoutExerciseId: Int64
         let position: Int
         let weightKg: Double?
@@ -110,6 +120,7 @@ enum AndroidImport {
             return "custom:" + name
         }
 
+        try context.delete(model: SetSegment.self)
         try context.delete(model: WorkoutSet.self)
         try context.delete(model: WorkoutExercise.self)
         try context.delete(model: Workout.self)
@@ -140,23 +151,34 @@ enum AndroidImport {
                 exerciseKey: key(for: dto.exerciseId, fallbackName: dto.exerciseName),
                 name: dto.exerciseName, group: dto.muscleGroup, type: dto.exerciseType, position: dto.position
             )
+            entry.supersetGroup = dto.supersetGroup
             context.insert(entry)
             entry.workout = workout
             entries[dto.id] = entry
         }
 
         var setCount = 0
+        var sets: [Int64: WorkoutSet] = [:]
         for dto in backup.workoutSets {
             guard let entry = entries[dto.workoutExerciseId] else { continue }
             let reps = dto.reps ?? 0
             let set = WorkoutSet(
                 position: dto.position, weightKg: dto.weightKg ?? 0,
                 reps: entry.isTime ? 0 : reps, seconds: entry.isTime ? reps : 0,
-                completed: dto.isCompleted ?? false
+                completed: dto.isCompleted ?? false,
+                kind: SetKind(rawValue: dto.type ?? "")?.rawValue ?? "NORMAL"
             )
             context.insert(set)
             set.exercise = entry
+            if let id = dto.id { sets[id] = set }
             setCount += 1
+        }
+        // Bajadas de drop set y mini series de rest-pause.
+        for dto in backup.setSegments ?? [] {
+            guard let set = sets[dto.setId] else { continue }
+            let segment = SetSegment(position: dto.position, weightKg: dto.weightKg ?? 0, reps: dto.reps ?? 0)
+            context.insert(segment)
+            segment.set = set
         }
 
         // Registros corporales: se reemplazan solo si el respaldo trae alguno. Si hay dos del mismo día se juntan.

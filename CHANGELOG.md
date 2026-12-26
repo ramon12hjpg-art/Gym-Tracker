@@ -28,6 +28,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   por músculo con la misma fórmula que Android, mostrarlos en el perfil y compararlos.
 - App de iPhone 0.11.0: mapa anatómico en el detalle de cada ejercicio y en Rangos (cada músculo del
   color de su rango).
+- App de iPhone 0.12.0: tipos de serie (calentamiento, aproximación, drop set, rest-pause, al fallo,
+  PR) con etapas y superseries; se importan del respaldo de Android.
 
 ## [1.20.0] — 2026-12-26
 

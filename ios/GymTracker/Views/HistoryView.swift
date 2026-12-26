@@ -77,7 +77,7 @@ struct WorkoutDetailView: View {
             Section {
                 HStack(spacing: 24) {
                     stat(Format.duration(from: workout.startedAt, to: workout.finishedAt ?? .now), "Duración")
-                    stat("\(workout.exercises.flatMap(\.sets).filter(\.completed).count)", "Series")
+                    stat("\(workout.exercises.flatMap(\.sets).filter(\.counts).count)", "Series")
                     stat("\(Format.kg(workout.volumeKg)) kg", "Volumen")
                 }
             }
@@ -86,9 +86,11 @@ struct WorkoutDetailView: View {
             }
             ForEach(workout.orderedExercises) { exercise in
                 Section {
-                    ForEach(Array(exercise.orderedSets.filter(\.completed).enumerated()), id: \.element.id) { index, set in
+                    let done = exercise.orderedSets.filter(\.completed)
+                    let labels = SetKind.labels(done.map(\.setKind))
+                    ForEach(Array(done.enumerated()), id: \.element.id) { index, set in
                         HStack {
-                            Text("\(index + 1)").foregroundStyle(Palette.muted).frame(width: 28, alignment: .leading)
+                            Text(labels[index]).foregroundStyle(Palette.muted).frame(width: 34, alignment: .leading)
                             Text(Format.set(set, isTime: exercise.isTime)).monospacedDigit()
                         }
                     }

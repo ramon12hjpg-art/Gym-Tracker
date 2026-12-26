@@ -137,7 +137,7 @@ enum SharedWorkouts {
     /// Resumen del entrenamiento: grupos, duración, series, volumen y la mejor serie de cada ejercicio.
     static func summary(for workout: Workout) -> JSON {
         let exercises = workout.orderedExercises
-        let completed = exercises.flatMap { $0.sets.filter(\.completed) }
+        let completed = exercises.flatMap { $0.sets.filter(\.counts) }
         var groups: [String] = []
         for exercise in exercises {
             let name = MuscleGroups.displayName(exercise.group)
@@ -151,7 +151,7 @@ enum SharedWorkouts {
             "workingSets": completed.count,
             "volumeKg": workout.volumeKg,
             "exercises": exercises.prefix(15).map { exercise -> JSON in
-                let sets = exercise.sets.filter(\.completed)
+                let sets = exercise.sets.filter(\.counts)
                 if exercise.isTime {
                     let best = sets.map(\.seconds).max() ?? 0
                     return ["name": exercise.name, "group": MuscleGroups.displayName(exercise.group), "bestKg": 0.0, "bestReps": best, "isTime": true]

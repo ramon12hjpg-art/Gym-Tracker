@@ -27,7 +27,7 @@ enum WorkoutActions {
         for index in 0..<max(1, sets) {
             let template = index < previous.count ? previous[index] : previous.last
             let set = WorkoutSet(position: index, weightKg: template?.weightKg ?? 0, reps: template?.reps ?? 0,
-                                 seconds: template?.seconds ?? 0)
+                                 seconds: template?.seconds ?? 0, kind: index < previous.count ? previous[index].kind : "NORMAL")
             context.insert(set)
             set.exercise = entry
         }
@@ -37,9 +37,50 @@ enum WorkoutActions {
     static func addSet(to exercise: WorkoutExercise, context: ModelContext) {
         let last = exercise.orderedSets.last
         let set = WorkoutSet(position: (last?.position ?? -1) + 1, weightKg: last?.weightKg ?? 0,
-                             reps: last?.reps ?? 0, seconds: last?.seconds ?? 0)
+                             reps: last?.reps ?? 0, seconds: last?.seconds ?? 0,
+                             kind: last.map { $0.isWorking ? $0.kind : "NORMAL" } ?? "NORMAL")
         context.insert(set)
         set.exercise = exercise
+        save(context)
+    }
+
+    /// Cambia el tipo de una serie. Al pasar a drop set o rest-pause agrega la primera etapa; al
+    /// dejarlo, borra las etapas.
+    static func setKind(_ kind: SetKind, for set: WorkoutSet, context: ModelContext) {
+        set.kind = kind.rawValue
+        if kind.hasSegments {
+            if set.segments.isEmpty { addSegment(to: set, context: context) }
+        } else {
+            for segment in set.segments { context.delete(segment) }
+        }
+        save(context)
+    }
+
+    /// Nueva etapa: en drop set sugiere un 20 % menos de peso que la etapa anterior (múltiplo de 0.5 kg).
+    static func addSegment(to set: WorkoutSet, context: ModelContext) {
+        let last = set.orderedSegments.last
+        let baseWeight = last?.weightKg ?? set.weightKg
+        let weight = set.setKind == .drop ? (baseWeight * 0.8 * 2).rounded() / 2 : baseWeight
+        let segment = SetSegment(position: (last?.position ?? -1) + 1, weightKg: weight, reps: 0)
+        context.insert(segment)
+        segment.set = set
+        save(context)
+    }
+
+    /// Vincula 2 o más ejercicios en una superserie nueva.
+    static func linkSuperset(_ exercises: [WorkoutExercise], in workout: Workout, context: ModelContext) {
+        guard exercises.count >= 2 else { return }
+        let next = (workout.exercises.compactMap(\.supersetGroup).max() ?? 0) + 1
+        for exercise in exercises { exercise.supersetGroup = next }
+        save(context)
+    }
+
+    /// Saca un ejercicio de su superserie; si queda uno solo, la superserie desaparece.
+    static func unlinkSuperset(_ exercise: WorkoutExercise, context: ModelContext) {
+        guard let group = exercise.supersetGroup, let workout = exercise.workout else { return }
+        exercise.supersetGroup = nil
+        let rest = workout.exercises.filter { $0.supersetGroup == group }
+        if rest.count < 2 { rest.forEach { $0.supersetGroup = nil } }
         save(context)
     }
 

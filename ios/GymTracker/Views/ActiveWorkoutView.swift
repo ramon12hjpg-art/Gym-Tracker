@@ -11,6 +11,7 @@ struct ActiveWorkoutView: View {
     @State private var confirmDiscard = false
     @State private var restEnd: Date?
     @State private var record: String?
+    @State private var linking = false
     @Query(filter: #Predicate<Workout> { $0.finishedAt != nil }) private var finished: [Workout]
     @AppStorage("restSeconds") private var restSeconds = 90
 
@@ -18,8 +19,31 @@ struct ActiveWorkoutView: View {
         workout.exercises.filter { !$0.sets.isEmpty && $0.sets.allSatisfy(\.completed) }.count
     }
 
+    /// Ejercicios en orden; los de una superserie van juntos, donde aparece el primero.
+    private var displayed: [WorkoutExercise] {
+        let ordered = workout.orderedExercises
+        var result: [WorkoutExercise] = []
+        var placed = Set<Int>()
+        for exercise in ordered {
+            if let group = exercise.supersetGroup {
+                guard !placed.contains(group) else { continue }
+                placed.insert(group)
+                result += ordered.filter { $0.supersetGroup == group }
+            } else {
+                result.append(exercise)
+            }
+        }
+        return result
+    }
+
+    private func members(of exercise: WorkoutExercise) -> [WorkoutExercise] {
+        guard let group = exercise.supersetGroup else { return [] }
+        return displayed.filter { $0.supersetGroup == group }
+    }
+
     var body: some View {
         NavigationStack {
+          ScrollViewReader { proxy in
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
@@ -34,12 +58,14 @@ struct ActiveWorkoutView: View {
                     .padding(.vertical, 4)
                 }
 
-                ForEach(workout.orderedExercises) { exercise in
+                ForEach(displayed) { exercise in
+                    let sets = exercise.orderedSets
+                    let labels = SetKind.labels(sets.map(\.setKind))
+                    let group = members(of: exercise)
                     Section {
-                        ForEach(Array(exercise.orderedSets.enumerated()), id: \.element.id) { index, set in
-                            SetRow(set: set, number: index + 1, isTime: exercise.isTime) { completed in
-                                restEnd = completed && restSeconds > 0 ? Date.now.addingTimeInterval(Double(restSeconds)) : nil
-                                if completed { checkRecord(set, in: exercise) }
+                        ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
+                            SetRow(set: set, label: labels[index], isTime: exercise.isTime, inSuperset: !group.isEmpty) { completed in
+                                completedSet(set, in: exercise, completed: completed, group: group, proxy: proxy)
                             }
                         }
                         .onDelete { offsets in
@@ -53,21 +79,29 @@ struct ActiveWorkoutView: View {
                             Label("Agregar serie", systemImage: "plus")
                         }
                     } header: {
-                        ExerciseHeader(exercise: exercise) {
+                        ExerciseHeader(exercise: exercise, partners: group.filter { $0 !== exercise }.map(\.name), onUnlink: {
+                            WorkoutActions.unlinkSuperset(exercise, context: context)
+                        }) {
+                            WorkoutActions.unlinkSuperset(exercise, context: context)
                             context.delete(exercise)
                             WorkoutActions.save(context)
                         }
                     }
+                    .id(exercise.persistentModelID)
                 }
 
                 Section {
                     Button { picking = true } label: { Label("Agregar ejercicio", systemImage: "plus.circle") }
+                    if workout.exercises.filter({ $0.supersetGroup == nil }).count >= 2 {
+                        Button { linking = true } label: { Label("Crear superserie", systemImage: "link") }
+                    }
                     Button(role: .destructive) { confirmDiscard = true } label: {
                         Label("Descartar entrenamiento", systemImage: "trash")
                     }
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+          }
             .overlay(alignment: .top) {
                 if let record {
                     Label(record, systemImage: "trophy.fill")
@@ -103,6 +137,11 @@ struct ActiveWorkoutView: View {
                     Button("Listo") { Keyboard.hide() }
                 }
             }
+            .sheet(isPresented: $linking) {
+                SupersetPicker(candidates: displayed.filter { $0.supersetGroup == nil }) { chosen in
+                    WorkoutActions.linkSuperset(chosen, in: workout, context: context)
+                }
+            }
             .sheet(isPresented: $picking) {
                 CatalogPicker { exercise in WorkoutActions.add(exercise, to: workout, context: context) }
             }
@@ -131,12 +170,31 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    /// Marca o desmarca una serie. En una superserie el descanso empieza al cerrar la ronda (último
+    /// ejercicio del grupo) y, si no es el último, la lista baja al siguiente ejercicio del grupo.
+    private func completedSet(_ set: WorkoutSet, in exercise: WorkoutExercise, completed: Bool,
+                              group: [WorkoutExercise], proxy: ScrollViewProxy) {
+        guard completed else {
+            restEnd = nil
+            return
+        }
+        checkRecord(set, in: exercise)
+        let index = group.firstIndex { $0 === exercise }
+        let isLast = index == nil || index == group.count - 1
+        if isLast {
+            restEnd = restSeconds > 0 ? Date.now.addingTimeInterval(Double(restSeconds)) : nil
+        } else if let index {
+            let next = group[index + 1]
+            withAnimation { proxy.scrollTo(next.persistentModelID, anchor: .top) }
+        }
+    }
+
     /// Aviso de récord: la serie supera el mayor peso de entrenamientos anteriores y de las demás series de hoy.
     private func checkRecord(_ set: WorkoutSet, in exercise: WorkoutExercise) {
-        guard !exercise.isTime, set.weightKg > 0, set.reps > 0 else { return }
+        guard !exercise.isTime, set.isWorking, set.weightKg > 0, set.reps > 0 else { return }
         let history = Records.previousBestKg(key: exercise.exerciseKey, excluding: workout, in: finished)
         guard history > 0 else { return }
-        let today = exercise.sets.filter { $0.completed && $0.reps > 0 && $0.persistentModelID != set.persistentModelID }
+        let today = exercise.sets.filter { $0.counts && $0.reps > 0 && $0.persistentModelID != set.persistentModelID }
             .map(\.weightKg).max() ?? 0
         let before = max(history, today)
         guard set.weightKg > before else { return }
@@ -156,17 +214,27 @@ struct ActiveWorkoutView: View {
 
 private struct ExerciseHeader: View {
     let exercise: WorkoutExercise
+    let partners: [String]
+    let onUnlink: () -> Void
     let onRemove: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
             ExerciseThumb(key: exercise.exerciseKey, size: 40)
             VStack(alignment: .leading, spacing: 2) {
+                if !partners.isEmpty {
+                    Label("Superserie con \(partners.joined(separator: ", "))", systemImage: "link")
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.purple).textCase(nil)
+                        .lineLimit(1)
+                }
                 Text(exercise.name).font(.headline).foregroundStyle(.primary).textCase(nil)
                 Text(MuscleGroups.displayName(exercise.group)).font(.caption).foregroundStyle(Palette.muted).textCase(nil)
             }
             Spacer()
             Menu {
+                if exercise.supersetGroup != nil {
+                    Button(action: onUnlink) { Label("Quitar de la superserie", systemImage: "link.badge.plus") }
+                }
                 Button(role: .destructive, action: onRemove) { Label("Quitar ejercicio", systemImage: "minus.circle") }
             } label: {
                 Image(systemName: "ellipsis").frame(width: 44, height: 44)
@@ -180,16 +248,32 @@ private struct ExerciseHeader: View {
 private struct SetRow: View {
     @Environment(\.modelContext) private var context
     @Bindable var set: WorkoutSet
-    let number: Int
+    let label: String
     let isTime: Bool
+    let inSuperset: Bool
     let onToggle: (Bool) -> Void
     @State private var weight = ""
     @State private var amount = ""
     @State private var loaded = false
 
     var body: some View {
+      VStack(alignment: .leading, spacing: 8) {
         HStack(spacing: 10) {
-            Text("\(number)").font(.headline.monospacedDigit()).frame(width: 24)
+            Menu {
+                Picker("Tipo de serie", selection: Binding(get: { set.setKind }, set: { kind in
+                    WorkoutActions.setKind(kind, for: set, context: context)
+                })) {
+                    ForEach(SetKind.allCases) { kind in
+                        Text(kind.short.isEmpty ? kind.label : "\(kind.label) (\(kind.short))").tag(kind)
+                    }
+                }
+            } label: {
+                Text(label)
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(set.isWorking ? (set.setKind == .normal ? Color.primary : Palette.purple) : Palette.muted)
+                    .frame(width: 36, height: 44)
+            }
+            .accessibilityLabel("Serie \(label), \(set.setKind.label). Cambiar tipo")
             if isTime {
                 NumberField(placeholder: "Segundos", text: $amount)
             } else {
@@ -209,10 +293,29 @@ private struct SetRow: View {
                     .frame(width: 48, height: 48)
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(set.completed ? "Serie \(number) completada" : "Marcar serie \(number)")
+            .accessibilityLabel(set.completed ? "Serie \(label) completada" : "Marcar serie \(label)")
             .sensoryFeedback(.success, trigger: set.completed) { _, new in new }
         }
-        .listRowBackground(set.completed ? Palette.green.opacity(0.12) : Palette.surface)
+        if set.setKind.hasSegments && !isTime {
+            ForEach(set.orderedSegments) { segment in
+                SegmentRow(segment: segment)
+            }
+            Button {
+                WorkoutActions.addSegment(to: set, context: context)
+            } label: {
+                Label(set.setKind == .drop ? "Agregar bajada" : "Agregar mini serie", systemImage: "plus")
+                    .font(.subheadline)
+            }
+            .buttonStyle(.borderless)
+            .padding(.leading, 46)
+        }
+      }
+        .listRowBackground(
+            ZStack(alignment: .leading) {
+                set.completed ? Palette.green.opacity(0.12) : Palette.surface
+                if inSuperset { Palette.purple.frame(width: 4) }
+            }
+        )
         .onAppear {
             guard !loaded else { return }
             weight = set.weightKg > 0 ? Format.kg(set.weightKg) : ""
@@ -230,6 +333,92 @@ private struct SetRow: View {
             let value = Int(new) ?? 0
             if isTime { set.seconds = value } else { set.reps = value }
             WorkoutActions.save(context)
+        }
+    }
+}
+
+/// Bajada de un drop set o mini serie de un rest-pause. Se guarda al instante.
+private struct SegmentRow: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var segment: SetSegment
+    @State private var weight = ""
+    @State private var reps = ""
+    @State private var loaded = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.turn.down.right").foregroundStyle(Palette.muted).frame(width: 36)
+            NumberField(placeholder: "kg", text: $weight, decimal: true)
+            Text("×").foregroundStyle(Palette.muted)
+            NumberField(placeholder: "Reps", text: $reps)
+            Button {
+                context.delete(segment)
+                WorkoutActions.save(context)
+            } label: {
+                Image(systemName: "minus.circle").foregroundStyle(Palette.muted).frame(width: 48, height: 40)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Quitar etapa")
+        }
+        .onAppear {
+            guard !loaded else { return }
+            weight = segment.weightKg > 0 ? Format.kg(segment.weightKg) : ""
+            reps = segment.reps > 0 ? String(segment.reps) : ""
+            loaded = true
+        }
+        .onChange(of: weight) { _, new in
+            guard loaded else { return }
+            segment.weightKg = Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0
+            WorkoutActions.save(context)
+        }
+        .onChange(of: reps) { _, new in
+            guard loaded else { return }
+            segment.reps = Int(new) ?? 0
+            WorkoutActions.save(context)
+        }
+    }
+}
+
+/// Elegir 2 o más ejercicios para una superserie.
+private struct SupersetPicker: View {
+    let candidates: [WorkoutExercise]
+    let onConfirm: ([WorkoutExercise]) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var chosen: [PersistentIdentifier] = []
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(candidates) { exercise in
+                        Button {
+                            if let index = chosen.firstIndex(of: exercise.persistentModelID) { chosen.remove(at: index) }
+                            else { chosen.append(exercise.persistentModelID) }
+                        } label: {
+                            HStack {
+                                Text(exercise.name).foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: chosen.contains(exercise.persistentModelID) ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(chosen.contains(exercise.persistentModelID) ? Palette.green : Palette.muted)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Haces una serie de cada uno seguidas; el descanso empieza al terminar la ronda.")
+                }
+            }
+            .navigationTitle("Crear superserie")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Vincular") {
+                        onConfirm(chosen.compactMap { id in candidates.first { $0.persistentModelID == id } })
+                        dismiss()
+                    }
+                    .disabled(chosen.count < 2)
+                }
+            }
         }
     }
 }

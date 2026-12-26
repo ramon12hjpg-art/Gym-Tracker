@@ -9,6 +9,9 @@ struct HomeView: View {
     private var finished: [Workout]
     @Query(sort: \RoutineItem.position) private var routine: [RoutineItem]
     @State private var open: Workout?
+    @Query private var bodyEntries: [BodyEntry]
+    @State private var rankUps: [MuscleRank] = []
+    @State private var showRanks = false
 
     private var todayItems: [RoutineItem] { routine.filter { $0.day == WeekDays.today() } }
 
@@ -57,6 +60,24 @@ struct HomeView: View {
             .background(Palette.background)
             .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(item: $open) { workout in ActiveWorkoutView(workout: workout) }
+            // Al terminar un entrenamiento (o al abrir la app) revisa si subiste de rango.
+            .task(id: "\(finished.count)-\(open == nil)") {
+                guard open == nil else { return }
+                try? await Task.sleep(for: .milliseconds(600))
+                let ups = MuscleRanks.checkRankUps(workouts: finished, entries: bodyEntries)
+                if !ups.isEmpty { rankUps = ups }
+            }
+            .alert(rankUps.count == 1 ? "Subiste de rango" : "Subiste de rango en \(rankUps.count) músculos",
+                   isPresented: Binding(get: { !rankUps.isEmpty }, set: { if !$0 { rankUps = [] } })) {
+                Button("Ver rangos") {
+                    rankUps = []
+                    showRanks = true
+                }
+                Button("Cerrar", role: .cancel) { rankUps = [] }
+            } message: {
+                Text(rankUps.map { "\(MuscleGroups.displayName($0.group)): \($0.rank.label)" }.joined(separator: "\n"))
+            }
+            .navigationDestination(isPresented: $showRanks) { RanksView() }
         }
     }
 

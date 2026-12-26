@@ -66,6 +66,15 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Reordenar, pantalla encendida y subida de rango (0.15.0)
+
+- "Reordenar ejercicios" en el entrenamiento: se arrastran; una superserie se mueve completa.
+- La pantalla no se bloquea mientras el entrenamiento está abierto (Ajustes › Pantalla encendida al
+  entrenar, activado por defecto).
+- Aviso "Subiste de rango" en Inicio al terminar un entrenamiento, con los músculos que subieron y
+  "Ver rangos". Los últimos rangos vistos se guardan en `profile.lastRanks` ("PECHO:2,…"); la primera
+  vez solo se guardan.
+
 ## Nota del ejercicio y discos (0.14.0)
 
 - Nota fija de cada ejercicio (máx. 300 caracteres), del catálogo o propio: se escribe en el
@@ -126,7 +135,7 @@ la nota en la guía de instalación de xtool).
   de Cuerpo. "Mostrar mis rangos en mi perfil" sube solo el número de rango de cada músculo.
 - Comparar rangos desde el perfil de otra persona (solo si ella los muestra).
 
-Falta del progreso: el aviso de subida de rango.
+
 
 ## Objetivos (0.9.0)
 
@@ -200,8 +209,8 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 ## Pendiente (por fases)
 
-1. Aviso de subida de rango.
-2. Reordenar ejercicios en el entrenamiento y pantalla encendida.
+1. Libras, exportar respaldo, recordatorio, Face ID y pantalla "Tus datos".
+2. Aviso de descanso con la app en segundo plano y cámara propia para fotos.
 3. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen

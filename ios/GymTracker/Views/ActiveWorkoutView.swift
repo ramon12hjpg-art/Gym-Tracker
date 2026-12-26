@@ -13,6 +13,8 @@ struct ActiveWorkoutView: View {
     @State private var record: String?
     @State private var linking = false
     @State private var progressFor: WorkoutExercise?
+    @State private var reordering = false
+    @AppStorage("keepScreenOn") private var keepScreenOn = true
     @Query(filter: #Predicate<Workout> { $0.finishedAt != nil }) private var finished: [Workout]
     @AppStorage("restSeconds") private var restSeconds = 90
 
@@ -32,6 +34,19 @@ struct ActiveWorkoutView: View {
                 result += ordered.filter { $0.supersetGroup == group }
             } else {
                 result.append(exercise)
+            }
+        }
+        return result
+    }
+
+    /// Bloques para reordenar: una superserie se mueve completa.
+    private var blocks: [[WorkoutExercise]] {
+        var result: [[WorkoutExercise]] = []
+        for exercise in displayed {
+            if let group = exercise.supersetGroup, let last = result.last, last.first?.supersetGroup == group {
+                result[result.count - 1].append(exercise)
+            } else {
+                result.append([exercise])
             }
         }
         return result
@@ -96,6 +111,9 @@ struct ActiveWorkoutView: View {
 
                 Section {
                     Button { picking = true } label: { Label("Agregar ejercicio", systemImage: "plus.circle") }
+                    if workout.exercises.count >= 2 {
+                        Button { reordering = true } label: { Label("Reordenar ejercicios", systemImage: "arrow.up.arrow.down") }
+                    }
                     if workout.exercises.filter({ $0.supersetGroup == nil }).count >= 2 {
                         Button { linking = true } label: { Label("Crear superserie", systemImage: "link") }
                     }
@@ -144,6 +162,14 @@ struct ActiveWorkoutView: View {
             .navigationDestination(item: $progressFor) { exercise in
                 ExerciseProgressView(key: exercise.exerciseKey, name: exercise.name, isTime: exercise.isTime)
             }
+            .sheet(isPresented: $reordering) {
+                ReorderExercisesView(blocks: blocks) { ordered in
+                    for (index, exercise) in ordered.flatMap({ $0 }).enumerated() { exercise.position = index }
+                    WorkoutActions.save(context)
+                }
+            }
+            .onAppear { UIApplication.shared.isIdleTimerDisabled = keepScreenOn }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
             .sheet(isPresented: $linking) {
                 SupersetPicker(candidates: displayed.filter { $0.supersetGroup == nil }) { chosen in
                     WorkoutActions.linkSuperset(chosen, in: workout, context: context)
@@ -405,6 +431,48 @@ private struct SegmentRow: View {
             guard loaded else { return }
             segment.reps = Int(new) ?? 0
             WorkoutActions.save(context)
+        }
+    }
+}
+
+/// Reordenar arrastrando; las superseries se mueven juntas.
+private struct ReorderExercisesView: View {
+    @State var blocks: [[WorkoutExercise]]
+    let onSave: ([[WorkoutExercise]]) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    init(blocks: [[WorkoutExercise]], onSave: @escaping ([[WorkoutExercise]]) -> Void) {
+        _blocks = State(initialValue: blocks)
+        self.onSave = onSave
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(Array(blocks.enumerated()), id: \.element.first!.persistentModelID) { _, block in
+                    VStack(alignment: .leading, spacing: 4) {
+                        if block.count > 1 {
+                            Label("Superserie", systemImage: "link").font(.caption.weight(.semibold)).foregroundStyle(Palette.purple)
+                        }
+                        ForEach(block) { exercise in
+                            Text(exercise.name)
+                        }
+                    }
+                }
+                .onMove { blocks.move(fromOffsets: $0, toOffset: $1) }
+            }
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle("Reordenar ejercicios")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Guardar") {
+                        onSave(blocks)
+                        dismiss()
+                    }
+                }
+            }
         }
     }
 }

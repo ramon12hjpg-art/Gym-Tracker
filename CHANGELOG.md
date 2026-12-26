@@ -33,6 +33,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.13.0: gráfica de progreso por ejercicio y ejercicios propios (crear, editar,
   archivar, foto); se importan del respaldo de Android.
 - App de iPhone 0.14.0: nota fija del ejercicio y calculadora de discos; se importan del respaldo.
+- App de iPhone 0.15.0: reordenar ejercicios en el entrenamiento, pantalla encendida al entrenar y
+  aviso de subida de rango.
 
 ## [1.20.0] — 2026-12-26
 

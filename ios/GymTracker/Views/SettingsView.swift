@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var choosingFile = false
     @State private var message: String?
     @AppStorage("restSeconds") private var restSeconds = 90
+    @AppStorage("keepScreenOn") private var keepScreenOn = true
 
     var body: some View {
         List {
@@ -23,10 +24,11 @@ struct SettingsView: View {
             Section {
                 Stepper(restSeconds == 0 ? "Sin descanso" : "Descanso: \(restSeconds / 60):\(String(format: "%02d", restSeconds % 60))",
                         value: $restSeconds, in: 0...600, step: 15)
+                Toggle("Pantalla encendida al entrenar", isOn: $keepScreenOn)
             } header: {
                 Text("Entrenamiento")
             } footer: {
-                Text("Al marcar una serie empieza la cuenta del descanso.")
+                Text("Al marcar una serie empieza la cuenta del descanso. Con la pantalla encendida el iPhone no se bloquea mientras tienes abierto el entrenamiento.")
             }
             Section("Acerca de") {
                 LabeledContent("Versión", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")

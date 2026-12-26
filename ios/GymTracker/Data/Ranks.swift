@@ -169,6 +169,41 @@ enum MuscleRanks {
         }
     }
 
+    /// Rangos guardados para detectar subidas: "ESPALDA:3,PECHO:2" (como Android 1.20.0).
+    static func encode(_ ranks: [String: MuscleRank]) -> String {
+        ranks.keys.sorted().map { "\($0):\(ranks[$0]!.rank.rawValue)" }.joined(separator: ",")
+    }
+
+    static func decode(_ text: String) -> [String: Int] {
+        var result: [String: Int] = [:]
+        for part in text.split(separator: ",") {
+            let pieces = part.split(separator: ":")
+            if pieces.count == 2, let value = Int(pieces[1].trimmingCharacters(in: .whitespaces)) {
+                result[pieces[0].trimmingCharacters(in: .whitespaces)] = value
+            }
+        }
+        return result
+    }
+
+    /// Grupos que subieron respecto a los anteriores, del rango más alto al más bajo. Sin registro
+    /// anterior no hay subidas; un grupo que antes no tenía rango tampoco cuenta.
+    static func rankUps(previous: [String: Int]?, current: [String: MuscleRank]) -> [MuscleRank] {
+        guard let previous else { return [] }
+        return current.values
+            .filter { rank in previous[rank.group].map { rank.rank.rawValue > $0 } ?? false }
+            .sorted { $0.rank.rawValue > $1.rank.rawValue }
+    }
+
+    /// Compara con los últimos rangos vistos, guarda los actuales y devuelve las subidas.
+    static func checkRankUps(workouts: [Workout], entries: [BodyEntry]) -> [MuscleRank] {
+        guard let body = RankProfile.body(entries: entries) else { return [] }
+        let current = compute(sets(from: workouts), body: body)
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: RankProfile.lastKey).map(decode)
+        defaults.set(encode(current), forKey: RankProfile.lastKey)
+        return rankUps(previous: previous, current: current)
+    }
+
     /// Lo que se sube al perfil: solo el rango de cada grupo ("PECHO" → 2).
     static func shareable(_ ranks: [String: MuscleRank]) -> [String: Int] { ranks.mapValues { $0.rank.rawValue } }
 }
@@ -178,6 +213,7 @@ enum RankProfile {
     static let sexKey = "profile.sex"            // "hombre" | "mujer"
     static let birthYearKey = "profile.birthYear" // 0 = sin dato
     static let shareKey = "profile.shareRanks"
+    static let lastKey = "profile.lastRanks"
 
     static func body(entries: [BodyEntry]) -> RankBody? {
         let sex = UserDefaults.standard.string(forKey: sexKey) ?? ""

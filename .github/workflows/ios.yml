@@ -1,0 +1,61 @@
+# Compila la app de iPhone (carpeta ios/) en una Mac de GitHub y publica el .ipa sin firmar.
+# La firma y la instalación por cable se hacen en la PC con xtool (ver docs/IOS.md).
+name: iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "app/src/main/assets/catalog/**"
+      - "app/src/main/assets/exercises/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Compilar
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project GymTracker.xcodeproj -scheme GymTracker \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -200
+
+      - name: Empaquetar IPA
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/GymTracker.app Payload/
+          zip -qry GymTracker.ipa Payload
+          ls -l GymTracker.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GymTracker-ipa
+          path: ios/GymTracker.ipa
+
+      - name: Publicar en Releases (ios-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest ios/GymTracker.ipa --prerelease \
+            --title "iOS: última compilación" \
+            --notes "IPA sin firmar de la app de iPhone (commit ${GITHUB_SHA::7}). Se firma e instala por cable con xtool; ver docs/IOS.md."

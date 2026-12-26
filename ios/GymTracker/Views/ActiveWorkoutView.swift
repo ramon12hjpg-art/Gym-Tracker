@@ -1,0 +1,190 @@
+import SwiftUI
+import SwiftData
+
+/// Entrenamiento en curso. Cada cambio se guarda al instante; cerrar no lo termina.
+struct ActiveWorkoutView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var workout: Workout
+    @State private var picking = false
+    @State private var confirmFinish = false
+    @State private var confirmDiscard = false
+
+    private var completedExercises: Int {
+        workout.exercises.filter { !$0.sets.isEmpty && $0.sets.allSatisfy(\.completed) }.count
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+                            Text(elapsed(at: timeline.date)).font(.statNumber)
+                        }
+                        Text("\(completedExercises) de \(workout.exercises.count) ejercicios completados")
+                            .foregroundStyle(Palette.muted)
+                        ProgressView(value: Double(completedExercises), total: Double(max(1, workout.exercises.count)))
+                            .tint(Palette.green)
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                ForEach(workout.orderedExercises) { exercise in
+                    Section {
+                        ForEach(Array(exercise.orderedSets.enumerated()), id: \.element.id) { index, set in
+                            SetRow(set: set, number: index + 1, isTime: exercise.isTime)
+                        }
+                        .onDelete { offsets in
+                            let sets = exercise.orderedSets
+                            for index in offsets { context.delete(sets[index]) }
+                            WorkoutActions.save(context)
+                        }
+                        Button {
+                            WorkoutActions.addSet(to: exercise, context: context)
+                        } label: {
+                            Label("Agregar serie", systemImage: "plus")
+                        }
+                    } header: {
+                        ExerciseHeader(exercise: exercise) {
+                            context.delete(exercise)
+                            WorkoutActions.save(context)
+                        }
+                    }
+                }
+
+                Section {
+                    Button { picking = true } label: { Label("Agregar ejercicio", systemImage: "plus.circle") }
+                    Button(role: .destructive) { confirmDiscard = true } label: {
+                        Label("Descartar entrenamiento", systemImage: "trash")
+                    }
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle("Entrenamiento")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "chevron.down") }
+                        .accessibilityLabel("Cerrar (el entrenamiento sigue en curso)")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Finalizar") { confirmFinish = true }.bold()
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Listo") { Keyboard.hide() }
+                }
+            }
+            .sheet(isPresented: $picking) {
+                CatalogPicker { exercise in WorkoutActions.add(exercise, to: workout, context: context) }
+            }
+            .alert("Finalizar entrenamiento", isPresented: $confirmFinish) {
+                Button("Cancelar", role: .cancel) {}
+                Button("Finalizar") {
+                    WorkoutActions.finish(workout, context: context)
+                    dismiss()
+                }
+            } message: {
+                Text("Se guardará en tu historial.")
+            }
+            .alert("Descartar entrenamiento", isPresented: $confirmDiscard) {
+                Button("Cancelar", role: .cancel) {}
+                Button("Descartar", role: .destructive) {
+                    // Se borra después de cerrar la pantalla, para que nada lea el entrenamiento ya eliminado.
+                    let target = workout
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        WorkoutActions.delete(target, context: context)
+                    }
+                }
+            } message: {
+                Text("Se eliminará el entrenamiento en curso y sus series. Esta acción no se puede deshacer.")
+            }
+        }
+    }
+
+    private func elapsed(at date: Date) -> String {
+        let seconds = max(0, Int(date.timeIntervalSince(workout.startedAt)))
+        let h = seconds / 3600, m = (seconds % 3600) / 60, s = seconds % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
+    }
+}
+
+private struct ExerciseHeader: View {
+    let exercise: WorkoutExercise
+    let onRemove: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ExerciseThumb(key: exercise.exerciseKey, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(exercise.name).font(.headline).foregroundStyle(.primary).textCase(nil)
+                Text(MuscleGroups.displayName(exercise.group)).font(.caption).foregroundStyle(Palette.muted).textCase(nil)
+            }
+            Spacer()
+            Menu {
+                Button(role: .destructive, action: onRemove) { Label("Quitar ejercicio", systemImage: "minus.circle") }
+            } label: {
+                Image(systemName: "ellipsis").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("Opciones de \(exercise.name)")
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+private struct SetRow: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var set: WorkoutSet
+    let number: Int
+    let isTime: Bool
+    @State private var weight = ""
+    @State private var amount = ""
+    @State private var loaded = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text("\(number)").font(.headline.monospacedDigit()).frame(width: 24)
+            if isTime {
+                NumberField(placeholder: "Segundos", text: $amount)
+            } else {
+                NumberField(placeholder: "kg", text: $weight, decimal: true)
+                Text("×").foregroundStyle(Palette.muted)
+                NumberField(placeholder: "Reps", text: $amount)
+            }
+            Button {
+                Keyboard.hide()
+                set.completed.toggle()
+                WorkoutActions.save(context)
+            } label: {
+                Image(systemName: set.completed ? "checkmark.circle.fill" : "circle")
+                    .font(.title)
+                    .foregroundStyle(set.completed ? Palette.green : Palette.muted)
+                    .frame(width: 48, height: 48)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(set.completed ? "Serie \(number) completada" : "Marcar serie \(number)")
+            .sensoryFeedback(.success, trigger: set.completed) { _, new in new }
+        }
+        .listRowBackground(set.completed ? Palette.green.opacity(0.12) : Palette.surface)
+        .onAppear {
+            guard !loaded else { return }
+            weight = set.weightKg > 0 ? Format.kg(set.weightKg) : ""
+            let value = isTime ? set.seconds : set.reps
+            amount = value > 0 ? String(value) : ""
+            loaded = true
+        }
+        .onChange(of: weight) { _, new in
+            guard loaded else { return }
+            set.weightKg = Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0
+            WorkoutActions.save(context)
+        }
+        .onChange(of: amount) { _, new in
+            guard loaded else { return }
+            let value = Int(new) ?? 0
+            if isTime { set.seconds = value } else { set.reps = value }
+            WorkoutActions.save(context)
+        }
+    }
+}

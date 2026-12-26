@@ -346,7 +346,7 @@ fun NumberCell(
         value = text,
         onValueChange = { new -> if (new.matches(pattern)) { text = new; onValue(new) } },
         singleLine = true,
-        textStyle = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
+        textStyle = MaterialTheme.typography.titleLarge.copy(fontFamily = com.ramon.gymtracker.ui.theme.Condensed, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         keyboardOptions = KeyboardOptions(
             keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number,
@@ -438,7 +438,7 @@ fun RestTimerBar(rest: RestState?, onAdjust: (Int) -> Unit, onStop: () -> Unit) 
                     Text("Descanso", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         "%d:%02d".format(remaining / 60, remaining % 60),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = com.ramon.gymtracker.ui.theme.StatNumberStyle,
                         fontWeight = FontWeight.Bold,
                     )
                 }

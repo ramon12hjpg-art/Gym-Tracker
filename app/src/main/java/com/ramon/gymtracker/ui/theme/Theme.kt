@@ -8,6 +8,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -15,12 +16,12 @@ import com.ramon.gymtracker.data.model.BodyRegion
 import com.ramon.gymtracker.data.model.MuscleGroup
 
 // Paleta
-val Background = Color(0xFF0B0B0D)
-val Surface = Color(0xFF141417)
-val SurfaceHigh = Color(0xFF1F1F24)
-val SurfaceHighest = Color(0xFF2A2A31)
+val Background = Color(0xFF121110)
+val Surface = Color(0xFF1B1A18)
+val SurfaceHigh = Color(0xFF262421)
+val SurfaceHighest = Color(0xFF322F2B)
 val TextPrimary = Color(0xFFFFFFFF)
-val TextSecondary = Color(0xFFA0A0A8)
+val TextSecondary = Color(0xFFAAA49A)
 val Purple = Color(0xFFA78BFA)
 val Green = Color(0xFF4ADE80)
 val Blue = Color(0xFF60A5FA)
@@ -38,10 +39,11 @@ val RankColors: List<Color> = listOf(
 )
 
 private val GymColorScheme = darkColorScheme(
-    primary = Purple,
-    onPrimary = Color(0xFF1A1033),
-    primaryContainer = Color(0xFF3B2F63),
-    onPrimaryContainer = Color(0xFFE6DEFF),
+    // Propuesta de identidad: el verde de acción es el único acento de marca.
+    primary = Green,
+    onPrimary = Color(0xFF05250F),
+    primaryContainer = Color(0xFF1C3A26),
+    onPrimaryContainer = Color(0xFFC8F7D6),
     secondary = Green,
     onSecondary = Color(0xFF05250F),
     secondaryContainer = Color(0xFF1C4A2B),
@@ -63,16 +65,19 @@ private val GymColorScheme = darkColorScheme(
     surfaceContainerHighest = SurfaceHighest,
     // Contorno con contraste de 3:1 sobre el fondo (accesibilidad, 1.16.0).
     outline = Color(0xFF636370),
-    outlineVariant = Color(0xFF232329),
+    outlineVariant = Color(0xFF2A2825),
     error = Red,
     onError = Color(0xFF3B0A0A),
 )
 
+/** Letra condensada del sistema para títulos y números (propuesta de identidad; no se descarga nada). */
+val Condensed = FontFamily(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD))
+
 private val GymTypography = Typography().run {
     copy(
-        headlineLarge = headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
-        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = (-0.4).sp),
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.2).sp),
+        headlineLarge = headlineLarge.copy(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 34.sp),
+        headlineMedium = headlineMedium.copy(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 30.sp),
+        headlineSmall = headlineSmall.copy(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 26.sp),
         labelMedium = labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
         titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
         titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -81,7 +86,7 @@ private val GymTypography = Typography().run {
 }
 
 /** Estilo para números grandes de estadísticas. */
-val StatNumberStyle = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
+val StatNumberStyle = TextStyle(fontFamily = Condensed, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 38.sp, fontFeatureSettings = "tnum")
 
 // Esquinas discretas: la app se apoya en listas y separadores, no en tarjetas muy redondeadas.
 private val GymShapes = Shapes(

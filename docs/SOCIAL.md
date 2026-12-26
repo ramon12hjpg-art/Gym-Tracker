@@ -7,7 +7,23 @@ Proyecto de Google Cloud "Gym Tracker" (ID de cliente web en `AccountRules.GOOGL
 Publicada **En producción** el 2026-12-25 (cualquiera con Google puede entrar; solo pide correo y
 nombre, sin revisión de Google). Marca: página principal `https://gymserver.tailff5fa0.ts.net`,
 privacidad `/privacidad.html` (`server/pb_public/`), dominio autorizado `tailff5fa0.ts.net`, sin logo
-(un logo exige verificación). Pendiente: amigos y muro (4), competir (5).
+(un logo exige verificación).
+
+**Etapa 4, parte 1 hecha (1.9.0):** decisiones del usuario (2026-12-25): 4 pestañas (Inicio, Entreno,
+Feed, Perfil), relación "Seguir" de un solo lado, copiar una rutina reemplaza la semana con
+confirmación, y recomendaciones con rutinas base de la app más las de la comunidad (respuestas solo
+en el teléfono; el sexo solo cambia el énfasis). Colecciones nuevas en
+`server/pb_migrations/1766800000_seguir_y_rutinas.js`:
+
+| Colección | Campos | Reglas |
+|---|---|---|
+| `users.bio` | texto, máx. 150 | Igual que `users` |
+| `follows` | `follower`, `following` (users, borrado en cascada), `created`; único por par | Leer: con sesión. Crear: solo como `follower` y no a uno mismo. Borrar: el `follower`. Sin editar |
+| `routines` | `author`, `title` (3–60), `description` (≤500), `goal`, `level`, `days` (1–7), `data` (JSON de rutina, ≤64 KB), `copies` | Leer: con sesión. Crear/editar/borrar: el autor; `copies` solo lo cambia `POST /api/gym/routines/{id}/copy` (`pb_hooks/rutinas.pb.js`), que no cuenta copias del propio autor |
+
+Pendiente: parte 2 (entrenamientos en el Feed y "me gusta", con cola en Room), parte 3 (comentarios,
+notificaciones, retos) y competir (5). La tabla de abajo es el borrador original; `friendships` se
+reemplazó por `follows`.
 
 ## Principios
 - **Local primero.** Room sigue siendo la fuente de verdad; la app funciona sin cuenta ni señal.

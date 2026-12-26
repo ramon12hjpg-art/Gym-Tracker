@@ -1,0 +1,177 @@
+package com.ramon.gymtracker.ui.social
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.ramon.gymtracker.data.AccountRepository
+import com.ramon.gymtracker.data.PublishedRoutine
+import com.ramon.gymtracker.data.SocialRepository
+import com.ramon.gymtracker.data.SocialUser
+import com.ramon.gymtracker.ui.appViewModel
+import com.ramon.gymtracker.ui.components.GymCard
+import com.ramon.gymtracker.ui.components.GymTopBar
+import com.ramon.gymtracker.ui.components.IconBadge
+import com.ramon.gymtracker.ui.components.ListRow
+import com.ramon.gymtracker.ui.components.ScreenPadding
+import com.ramon.gymtracker.ui.components.SectionTitle
+import com.ramon.gymtracker.ui.theme.Green
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class FeedUiState(
+    val loading: Boolean = false,
+    val error: String? = null,
+    val following: List<SocialUser> = emptyList(),
+    val fromFollowing: List<PublishedRoutine> = emptyList(),
+    val popular: List<PublishedRoutine> = emptyList(),
+    val loaded: Boolean = false,
+)
+
+class FeedViewModel(account: AccountRepository, private val social: SocialRepository) : ViewModel() {
+    /** null = todavía no se sabe; luego si hay sesión. */
+    val signedIn: StateFlow<Boolean?> = account.state.map { it.session != null }.distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _state = MutableStateFlow(FeedUiState())
+    val state: StateFlow<FeedUiState> = _state.asStateFlow()
+
+    fun refresh() {
+        if (_state.value.loading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loading = true, error = null)
+            runCatching {
+                val following = social.followingUsers()
+                FeedUiState(
+                    following = following,
+                    fromFollowing = social.followingRoutines(following),
+                    popular = social.popularRoutines(),
+                    loaded = true,
+                )
+            }.onSuccess { _state.value = it }
+                .onFailure { _state.value = _state.value.copy(loading = false, error = it.message) }
+        }
+    }
+}
+
+@Composable
+fun FeedScreen(
+    onOpenRoutine: (String) -> Unit,
+    onOpenUser: (String) -> Unit,
+    onSearch: () -> Unit,
+    onLogin: () -> Unit,
+    onRecommend: () -> Unit,
+) {
+    val viewModel = appViewModel { c, _ -> FeedViewModel(c.accountRepository, c.socialRepository) }
+    val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(signedIn) { if (signedIn == true) viewModel.refresh() }
+
+    Scaffold(topBar = {
+        GymTopBar("Feed", actions = {
+            if (signedIn == true) {
+                IconButton(onClick = viewModel::refresh) { Icon(Icons.Rounded.Refresh, contentDescription = "Actualizar") }
+                IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, contentDescription = "Buscar personas") }
+            }
+        })
+    }) { padding ->
+        when (signedIn) {
+            null -> Unit
+            false -> LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+                item {
+                    LoginPrompt(
+                        "Con una cuenta puedes seguir a otras personas, ver las rutinas que publican y copiarlas.",
+                        onLogin = onLogin,
+                        onRecommend = onRecommend,
+                    )
+                }
+            }
+            true -> LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = ScreenPadding,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item {
+                    GymCard {
+                        ListRow(
+                            title = "Rutinas recomendadas para ti",
+                            subtitle = "Según tu objetivo, nivel y días por semana",
+                            leading = { IconBadge(Icons.Rounded.AutoAwesome, Green) },
+                            onClick = onRecommend,
+                        )
+                    }
+                }
+                state.error?.let { error ->
+                    item {
+                        GymCard {
+                            SmallNote(error)
+                            TextButton(onClick = viewModel::refresh, modifier = Modifier.padding(start = 8.dp)) { Text("Reintentar") }
+                        }
+                    }
+                }
+                if (state.loading && !state.loaded) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
+                if (state.loaded) {
+                    item { SectionTitle("De quienes sigues") }
+                    item {
+                        GymCard {
+                            when {
+                                state.following.isEmpty() -> {
+                                    SmallNote("Aún no sigues a nadie. Busca a tus amigos por su @usuario o nombre.")
+                                    TextButton(onClick = onSearch, modifier = Modifier.padding(start = 8.dp)) { Text("Buscar personas") }
+                                }
+                                state.fromFollowing.isEmpty() ->
+                                    SmallNote("Las ${state.following.size} personas que sigues todavía no publican rutinas.")
+                                else -> RoutineList(state.fromFollowing, showAuthor = true, onOpenRoutine)
+                            }
+                        }
+                    }
+                    item { SectionTitle("Más copiadas") }
+                    item {
+                        GymCard {
+                            if (state.popular.isEmpty()) {
+                                SmallNote("Nadie ha publicado rutinas todavía. Sé el primero desde tu Perfil.")
+                            } else {
+                                RoutineList(state.popular, showAuthor = true, onOpenRoutine)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RoutineList(routines: List<PublishedRoutine>, showAuthor: Boolean, onOpen: (String) -> Unit) {
+    routines.forEachIndexed { index, routine ->
+        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        PublishedRoutineRow(routine, showAuthor) { onOpen(routine.id) }
+    }
+}

@@ -88,6 +88,10 @@ aparece la IP real como `userIP`), así que el límite de peticiones y el bloque
 del cliente. Ya llegan escaneos automáticos de bots (p. ej. `/storage/logs/laravel.log`): es normal
 en una dirección pública y responden 404.
 
+**Etapa 4, parte 1 (app 1.9.0), aplicada el 2026-12-26:** `1766800000_seguir_y_rutinas.js` (bio,
+`follows`, `routines`) y `pb_hooks/rutinas.pb.js` (contador de copias), con respaldo previo
+`2026-12-25_2144`. Probado con dos cuentas de prueba que después se borraron.
+
 **Google (app 1.8.0, aplicado el 2026-12-25):** `pb_hooks/google.pb.js` en `/opt/pocketbase/pb_hooks`
 (respaldo previo `2026-12-25_2052`). Lleva el ID de cliente web de Google Cloud; si se cambia, hay
 que cambiarlo también en la app (`AccountRules.GOOGLE_WEB_CLIENT_ID`).

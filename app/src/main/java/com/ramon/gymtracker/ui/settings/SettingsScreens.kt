@@ -144,7 +144,12 @@ class SettingsViewModel(
 }
 
 @Composable
-fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Unit, onOpenAccount: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onEditRoutine: () -> Unit,
+    onManageCustomExercises: () -> Unit,
+    onOpenAccount: () -> Unit,
+) {
     val viewModel = appViewModel { c, _ -> SettingsViewModel(c.settingsRepository, c.backupManager) }
     val account by appContainer().accountRepository.state.collectAsStateWithLifecycle(initialValue = null)
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -171,7 +176,7 @@ fun SettingsScreen(onEditRoutine: () -> Unit, onManageCustomExercises: () -> Uni
         message?.let { snackbarHostState.showSnackbar(it); viewModel.messageShown() }
     }
 
-    Scaffold(topBar = { GymTopBar("Ajustes") }, snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+    Scaffold(topBar = { GymTopBar("Ajustes", onBack = onBack) }, snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         val s = settings ?: return@Scaffold
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

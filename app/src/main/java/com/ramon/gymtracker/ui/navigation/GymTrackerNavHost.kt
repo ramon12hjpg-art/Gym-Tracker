@@ -39,6 +39,11 @@ import com.ramon.gymtracker.ui.progress.ProgressScreen
 import com.ramon.gymtracker.ui.settings.AccountScreen
 import com.ramon.gymtracker.ui.settings.CustomExercisesScreen
 import com.ramon.gymtracker.ui.settings.SettingsScreen
+import com.ramon.gymtracker.ui.social.FeedScreen
+import com.ramon.gymtracker.ui.social.ProfileScreen
+import com.ramon.gymtracker.ui.social.RecommendScreen
+import com.ramon.gymtracker.ui.social.RoutineDetailScreen
+import com.ramon.gymtracker.ui.social.SearchUsersScreen
 import com.ramon.gymtracker.ui.training.ActiveWorkoutScreen
 import com.ramon.gymtracker.ui.training.DayDetailScreen
 import com.ramon.gymtracker.ui.training.ExercisePickerScreen
@@ -57,9 +62,10 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
             navController.navigate(RoutineEditRoute) { launchSingleTop = true }
         }
     }
-    val showBottomBar = topLevelDestinations.any { dest ->
-        currentDestination?.hierarchy?.any { it.hasRoute(dest.route::class) } == true
-    }
+    fun isOn(routes: List<kotlin.reflect.KClass<*>>) =
+        currentDestination?.hierarchy?.any { d -> routes.any { d.hasRoute(it) } } == true
+    val showBottomBar = topLevelDestinations.any { isOn(it.routes) }
+    val settings by appContainer().settingsRepository.settings.collectAsState(initial = null)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -67,7 +73,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
             if (showBottomBar) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     topLevelDestinations.forEach { dest ->
-                        val selected = currentDestination?.hierarchy?.any { it.hasRoute(dest.route::class) } == true
+                        val selected = isOn(dest.routes)
                         NavigationBarItem(
                             selected = selected,
                             onClick = { navController.navigateToTopLevel(dest.route) },
@@ -100,28 +106,101 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                     )
                 }
                 composable<TrainingRoute> {
-                    TrainingScreen(
-                        onOpenDay = { navController.navigate(DayDetailRoute(it)) },
-                        onEditRoutine = { navController.navigate(RoutineEditRoute) },
-                        onOpenActiveWorkout = { navController.navigate(ActiveWorkoutRoute) },
-                    )
+                    androidx.compose.foundation.layout.Column {
+                        TrainingTabs(TrainingRoute, navController)
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                            TrainingScreen(
+                                onOpenDay = { navController.navigate(DayDetailRoute(it)) },
+                                onEditRoutine = { navController.navigate(RoutineEditRoute) },
+                                onOpenActiveWorkout = { navController.navigate(ActiveWorkoutRoute) },
+                            )
+                        }
+                    }
                 }
                 composable<HistoryRoute> {
-                    HistoryScreen(
-                        onOpenWorkout = { navController.navigate(WorkoutDetailRoute(it)) },
-                        onOpenRecords = { navController.navigate(RecordsRoute) },
-                    )
+                    androidx.compose.foundation.layout.Column {
+                        TrainingTabs(HistoryRoute, navController)
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                            HistoryScreen(
+                                onOpenWorkout = { navController.navigate(WorkoutDetailRoute(it)) },
+                                onOpenRecords = { navController.navigate(RecordsRoute) },
+                            )
+                        }
+                    }
                 }
                 composable<ProgressRoute> {
-                    ProgressScreen(
-                        onOpenPhoto = { navController.navigate(PhotoViewerRoute(it)) },
-                        onComparePhotos = { first, second -> navController.navigate(PhotoCompareRoute(first, second)) },
-                        onTakePhoto = { navController.navigate(PhotoCameraRoute) },
-                        onOpenExercise = { navController.navigate(ExerciseProgressRoute(it)) },
+                    androidx.compose.foundation.layout.Column {
+                        TrainingTabs(ProgressRoute, navController)
+                        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                            ProgressScreen(
+                                onOpenPhoto = { navController.navigate(PhotoViewerRoute(it)) },
+                                onComparePhotos = { first, second -> navController.navigate(PhotoCompareRoute(first, second)) },
+                                onTakePhoto = { navController.navigate(PhotoCameraRoute) },
+                                onOpenExercise = { navController.navigate(ExerciseProgressRoute(it)) },
+                            )
+                        }
+                    }
+                }
+                composable<FeedRoute> {
+                    FeedScreen(
+                        onOpenRoutine = { navController.navigate(RoutineDetailRoute(remoteId = it)) },
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
+                        onSearch = { navController.navigate(SearchUsersRoute) },
+                        onLogin = { navController.navigate(AccountRoute()) },
+                        onRecommend = { navController.navigate(RecommendRoute) },
+                    )
+                }
+                composable<ProfileRoute> {
+                    ProfileScreen(
+                        userId = null,
+                        onBack = null,
+                        onOpenRoutine = { navController.navigate(RoutineDetailRoute(remoteId = it)) },
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
+                        onSettings = { navController.navigate(SettingsRoute) },
+                        onSearch = { navController.navigate(SearchUsersRoute) },
+                        onLogin = { navController.navigate(AccountRoute()) },
+                        onAccount = { navController.navigate(AccountRoute()) },
+                        onRecommend = { navController.navigate(RecommendRoute) },
+                    )
+                }
+                composable<UserProfileRoute> { entry ->
+                    ProfileScreen(
+                        userId = entry.toRoute<UserProfileRoute>().userId,
+                        onBack = navController::popBackStack,
+                        onOpenRoutine = { navController.navigate(RoutineDetailRoute(remoteId = it)) },
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
+                        onSettings = {},
+                        onSearch = {},
+                        onLogin = { navController.navigate(AccountRoute()) },
+                        onAccount = {},
+                        onRecommend = {},
+                    )
+                }
+                composable<RoutineDetailRoute> { entry ->
+                    val route = entry.toRoute<RoutineDetailRoute>()
+                    RoutineDetailScreen(
+                        remoteId = route.remoteId,
+                        baseId = route.baseId,
+                        onBack = navController::popBackStack,
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
+                    )
+                }
+                composable<SearchUsersRoute> {
+                    SearchUsersScreen(
+                        onBack = navController::popBackStack,
+                        onOpenUser = { navController.navigate(UserProfileRoute(it)) },
+                    )
+                }
+                composable<RecommendRoute> {
+                    RecommendScreen(
+                        onBack = navController::popBackStack,
+                        onOpenBase = { navController.navigate(RoutineDetailRoute(baseId = it)) },
+                        onOpenRoutine = { navController.navigate(RoutineDetailRoute(remoteId = it)) },
                     )
                 }
                 composable<SettingsRoute> {
                     SettingsScreen(
+                        onBack = navController::popBackStack,
                         onEditRoutine = { navController.navigate(RoutineEditRoute) },
                         onManageCustomExercises = { navController.navigate(CustomExercisesRoute) },
                         onOpenAccount = { navController.navigate(AccountRoute()) },
@@ -201,9 +280,36 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                     CustomExercisesScreen(onBack = navController::popBackStack)
                 }
                 composable<AccountRoute> { entry ->
-                    AccountScreen(onBack = navController::popBackStack, startGoogle = entry.toRoute<AccountRoute>().startGoogle)
+                    AccountScreen(
+                        onBack = navController::popBackStack,
+                        startGoogle = entry.toRoute<AccountRoute>().startGoogle,
+                        // Al iniciar sesión por primera vez se ofrecen rutinas según objetivo y nivel.
+                        onLoggedIn = {
+                            if (settings?.trainingProfile == null) {
+                                navController.navigate(RecommendRoute) { popUpTo<AccountRoute> { inclusive = true } }
+                            }
+                        },
+                    )
                 }
             }
+        }
+    }
+}
+
+/** Pestañas Entrenar / Historial / Progreso arriba de cada una de esas pantallas. */
+@Composable
+private fun TrainingTabs(current: Any, navController: NavHostController) {
+    androidx.compose.material3.PrimaryTabRow(
+        selectedTabIndex = trainingTabs.indexOfFirst { it.first == current },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) {
+        trainingTabs.forEach { (route, label) ->
+            androidx.compose.material3.Tab(
+                selected = route == current,
+                onClick = { if (route != current) navController.navigateToTopLevel(route) },
+                text = { Text(label) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

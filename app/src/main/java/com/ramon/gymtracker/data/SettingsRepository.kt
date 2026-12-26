@@ -1,5 +1,9 @@
 package com.ramon.gymtracker.data
 
+import com.ramon.gymtracker.domain.Sex
+import com.ramon.gymtracker.domain.TrainingGoal
+import com.ramon.gymtracker.domain.TrainingLevel
+import com.ramon.gymtracker.domain.TrainingProfile
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -35,6 +39,8 @@ data class UserSettings(
     val reminderMinutes: Int = DEFAULT_REMINDER_MINUTES,
     /** Ya se ofreció una vez crear cuenta o entrar con Google (1.8.0). No va en el respaldo. */
     val accountOfferShown: Boolean = false,
+    /** Cuestionario de recomendaciones (objetivo, nivel, días, sexo); null = sin contestar. Solo local. */
+    val trainingProfile: TrainingProfile? = null,
 )
 
 const val DEFAULT_REST_SECONDS = 90
@@ -53,6 +59,10 @@ class SettingsRepository(private val context: Context) {
     private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
     private val reminderMinutesKey = intPreferencesKey("reminder_minutes")
     private val accountOfferShownKey = booleanPreferencesKey("account_offer_shown")
+    private val goalKey = stringPreferencesKey("profile_goal")
+    private val levelKey = stringPreferencesKey("profile_level")
+    private val daysKey = intPreferencesKey("profile_days")
+    private val sexKey = stringPreferencesKey("profile_sex")
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
@@ -67,10 +77,24 @@ class SettingsRepository(private val context: Context) {
             reminderEnabled = prefs[reminderEnabledKey] ?: false,
             reminderMinutes = prefs[reminderMinutesKey] ?: DEFAULT_REMINDER_MINUTES,
             accountOfferShown = prefs[accountOfferShownKey] ?: false,
+            trainingProfile = run {
+                val goal = TrainingGoal.fromKey(prefs[goalKey]) ?: return@run null
+                val level = TrainingLevel.fromKey(prefs[levelKey]) ?: return@run null
+                TrainingProfile(goal, level, (prefs[daysKey] ?: 3).coerceIn(1, 7), Sex.fromKey(prefs[sexKey]) ?: Sex.UNSPECIFIED)
+            },
         )
     }
 
     suspend fun current(): UserSettings = settings.first()
+
+    suspend fun setTrainingProfile(profile: TrainingProfile) {
+        context.dataStore.edit {
+            it[goalKey] = profile.goal.key
+            it[levelKey] = profile.level.key
+            it[daysKey] = profile.days.coerceIn(1, 7)
+            it[sexKey] = profile.sex.key
+        }
+    }
 
     suspend fun setAccountOfferShown() {
         context.dataStore.edit { it[accountOfferShownKey] = true }

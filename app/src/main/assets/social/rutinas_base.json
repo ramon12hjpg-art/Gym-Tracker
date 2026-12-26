@@ -1,0 +1,1665 @@
+{
+ "version": 1,
+ "routines": [
+  {
+   "id": "cuerpo_completo_3",
+   "title": "Cuerpo completo 3 días",
+   "description": "Para empezar: todo el cuerpo en cada sesión, con ejercicios básicos. 3 series de 10 a 12 repeticiones, descansando 1 a 2 minutos. Sube el peso cuando completes todas las series.",
+   "goal": "musculo",
+   "level": "principiante",
+   "emphasis": "general",
+   "days": 3,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "CUADRICEPS",
+       "PECHO",
+       "ESPALDA",
+       "HOMBROS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Prensa",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_press"
+       },
+       {
+        "name": "Press de banca con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "dumbbell_bench_press"
+       },
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Elevaciones laterales",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "side_lateral_raise"
+       },
+       {
+        "name": "Plancha",
+        "group": "ABDOMEN",
+        "type": "TIME",
+        "key": "plank"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 3,
+      "groups": [
+       "CUADRICEPS",
+       "ESPALDA",
+       "HOMBROS",
+       "FEMORAL",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla goblet",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "goblet_squat"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Press con mancuernas sentado",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "seated_dumbbell_press"
+       },
+       {
+        "name": "Curl femoral acostado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "lying_leg_curls"
+       },
+       {
+        "name": "Crunch",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "crunches"
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 5,
+      "groups": [
+       "FEMORAL",
+       "PECHO",
+       "ESPALDA",
+       "BICEPS",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Peso muerto rumano con mancuernas",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "stiff_legged_dumbbell_deadlift"
+       },
+       {
+        "name": "Press en máquina",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "machine_bench_press"
+       },
+       {
+        "name": "Remo con mancuerna",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "one_arm_dumbbell_row"
+       },
+       {
+        "name": "Curl con mancuernas",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "dumbbell_bicep_curl"
+       },
+       {
+        "name": "Extensión en polea",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "triceps_pushdown"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "gluteo_pierna_3",
+   "title": "Glúteo y pierna 3 días (principiante)",
+   "description": "Cuerpo completo con más trabajo de glúteo y pierna. 3 series de 10 a 15 repeticiones. Ideal si tu prioridad es la parte baja del cuerpo.",
+   "goal": "musculo",
+   "level": "principiante",
+   "emphasis": "pierna_gluteo",
+   "days": 3,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "GLUTEOS",
+       "CUADRICEPS",
+       "FEMORAL",
+       "ESPALDA",
+       "HOMBROS"
+      ],
+      "exercises": [
+       {
+        "name": "Hip thrust",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "barbell_hip_thrust"
+       },
+       {
+        "name": "Prensa",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_press"
+       },
+       {
+        "name": "Curl femoral sentado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "seated_leg_curl"
+       },
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Elevaciones laterales",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "side_lateral_raise"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 3,
+      "groups": [
+       "CUADRICEPS",
+       "GLUTEOS",
+       "ESPALDA",
+       "HOMBROS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla goblet",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "goblet_squat"
+       },
+       {
+        "name": "Abducción en máquina",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "thigh_abductor"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Press con mancuernas sentado",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "seated_dumbbell_press"
+       },
+       {
+        "name": "Plancha",
+        "group": "ABDOMEN",
+        "type": "TIME",
+        "key": "plank"
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 5,
+      "groups": [
+       "FEMORAL",
+       "CUADRICEPS",
+       "GLUTEOS",
+       "PECHO",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Peso muerto rumano con mancuernas",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "stiff_legged_dumbbell_deadlift"
+       },
+       {
+        "name": "Zancada hacia atrás",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "dumbbell_rear_lunge"
+       },
+       {
+        "name": "Patada de glúteo",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "one_legged_cable_kickback"
+       },
+       {
+        "name": "Press de banca con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "dumbbell_bench_press"
+       },
+       {
+        "name": "Crunch",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "crunches"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "torso_pierna_4",
+   "title": "Torso / Pierna 4 días",
+   "description": "Dos días de torso y dos de pierna. 3 a 4 series de 8 a 12 repeticiones. Buena opción después de unos meses entrenando.",
+   "goal": "musculo",
+   "level": "intermedio",
+   "emphasis": "general",
+   "days": 4,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "PECHO",
+       "ESPALDA",
+       "HOMBROS",
+       "BICEPS",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Press de banca",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "barbell_bench_press___medium_grip"
+       },
+       {
+        "name": "Remo con barra",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "bent_over_barbell_row"
+       },
+       {
+        "name": "Press de hombro con mancuernas",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "dumbbell_shoulder_press"
+       },
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Curl con barra",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "barbell_curl"
+       },
+       {
+        "name": "Extensión en polea",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "triceps_pushdown"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [
+       "CUADRICEPS",
+       "FEMORAL",
+       "PANTORRILLAS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "barbell_squat"
+       },
+       {
+        "name": "Peso muerto rumano",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "romanian_deadlift"
+       },
+       {
+        "name": "Extensión de cuádriceps",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_extensions"
+       },
+       {
+        "name": "Curl femoral acostado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "lying_leg_curls"
+       },
+       {
+        "name": "Elevación de talones de pie",
+        "group": "PANTORRILLAS",
+        "type": "REPS",
+        "key": "standing_calf_raises"
+       },
+       {
+        "name": "Crunch en polea",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "cable_crunch"
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 4,
+      "groups": [
+       "PECHO",
+       "ESPALDA",
+       "HOMBROS",
+       "BICEPS",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Press inclinado con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "incline_dumbbell_press"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Elevaciones laterales",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "side_lateral_raise"
+       },
+       {
+        "name": "Dominadas",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "pullups"
+       },
+       {
+        "name": "Curl martillo",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "hammer_curls"
+       },
+       {
+        "name": "Press francés",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "ez_bar_skullcrusher"
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "groups": [
+       "CUADRICEPS",
+       "GLUTEOS",
+       "FEMORAL",
+       "PANTORRILLAS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Prensa",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_press"
+       },
+       {
+        "name": "Hip thrust",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "barbell_hip_thrust"
+       },
+       {
+        "name": "Zancadas",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "dumbbell_lunges"
+       },
+       {
+        "name": "Curl femoral sentado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "seated_leg_curl"
+       },
+       {
+        "name": "Elevación de talones sentado",
+        "group": "PANTORRILLAS",
+        "type": "REPS",
+        "key": "seated_calf_raise"
+       },
+       {
+        "name": "Elevaciones de piernas",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "hanging_leg_raise"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "gluteo_pierna_4",
+   "title": "Glúteo y pierna 4 días",
+   "description": "Dos días de pierna con enfoque en glúteo y dos de torso. 3 a 4 series de 8 a 15 repeticiones.",
+   "goal": "musculo",
+   "level": "intermedio",
+   "emphasis": "pierna_gluteo",
+   "days": 4,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "GLUTEOS",
+       "FEMORAL"
+      ],
+      "exercises": [
+       {
+        "name": "Hip thrust",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "barbell_hip_thrust"
+       },
+       {
+        "name": "Peso muerto rumano",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "romanian_deadlift"
+       },
+       {
+        "name": "Curl femoral sentado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "seated_leg_curl"
+       },
+       {
+        "name": "Abducción en máquina",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "thigh_abductor"
+       },
+       {
+        "name": "Patada de glúteo",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "one_legged_cable_kickback"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [
+       "ESPALDA",
+       "PECHO",
+       "HOMBROS",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Press de banca con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "dumbbell_bench_press"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Elevaciones laterales",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "side_lateral_raise"
+       },
+       {
+        "name": "Extensión en polea",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "triceps_pushdown"
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 4,
+      "groups": [
+       "CUADRICEPS",
+       "GLUTEOS",
+       "PANTORRILLAS"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "barbell_squat"
+       },
+       {
+        "name": "Sentadilla búlgara",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "split_squat_with_dumbbells"
+       },
+       {
+        "name": "Extensión de cuádriceps",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_extensions"
+       },
+       {
+        "name": "Puente de glúteo con barra",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "barbell_glute_bridge"
+       },
+       {
+        "name": "Elevación de talones de pie",
+        "group": "PANTORRILLAS",
+        "type": "REPS",
+        "key": "standing_calf_raises"
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "groups": [
+       "ESPALDA",
+       "HOMBROS",
+       "BICEPS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Remo con mancuerna",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "one_arm_dumbbell_row"
+       },
+       {
+        "name": "Press de hombro con mancuernas",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "dumbbell_shoulder_press"
+       },
+       {
+        "name": "Pájaros",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "seated_bent_over_rear_delt_raise"
+       },
+       {
+        "name": "Curl con mancuernas",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "dumbbell_bicep_curl"
+       },
+       {
+        "name": "Plancha",
+        "group": "ABDOMEN",
+        "type": "TIME",
+        "key": "plank"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "torso_5",
+   "title": "Torso enfocado 5 días",
+   "description": "Más volumen para pecho, espalda y brazos, sin descuidar la pierna. 3 a 4 series de 8 a 12.",
+   "goal": "musculo",
+   "level": "intermedio",
+   "emphasis": "torso",
+   "days": 5,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "PECHO",
+       "HOMBROS",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Press de banca",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "barbell_bench_press___medium_grip"
+       },
+       {
+        "name": "Press inclinado con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "incline_dumbbell_press"
+       },
+       {
+        "name": "Pec deck",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "butterfly"
+       },
+       {
+        "name": "Elevaciones laterales",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "side_lateral_raise"
+       },
+       {
+        "name": "Extensión en polea",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "triceps_pushdown"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [
+       "ESPALDA",
+       "HOMBROS",
+       "BICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Dominadas",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "pullups"
+       },
+       {
+        "name": "Remo con barra",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "bent_over_barbell_row"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Face pull",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "face_pull"
+       },
+       {
+        "name": "Curl con barra",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "barbell_curl"
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "groups": [
+       "CUADRICEPS",
+       "FEMORAL",
+       "PANTORRILLAS"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "barbell_squat"
+       },
+       {
+        "name": "Peso muerto rumano",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "romanian_deadlift"
+       },
+       {
+        "name": "Prensa",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_press"
+       },
+       {
+        "name": "Curl femoral acostado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "lying_leg_curls"
+       },
+       {
+        "name": "Elevación de talones de pie",
+        "group": "PANTORRILLAS",
+        "type": "REPS",
+        "key": "standing_calf_raises"
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "groups": [
+       "HOMBROS",
+       "PECHO",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Press militar",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "standing_military_press"
+       },
+       {
+        "name": "Press de banca con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "dumbbell_bench_press"
+       },
+       {
+        "name": "Elevación lateral en polea",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "cable_seated_lateral_raise"
+       },
+       {
+        "name": "Fondos en paralelas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "dips___chest_version"
+       },
+       {
+        "name": "Press francés",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "ez_bar_skullcrusher"
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "groups": [
+       "ESPALDA",
+       "HOMBROS",
+       "BICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Remo con mancuerna",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "one_arm_dumbbell_row"
+       },
+       {
+        "name": "Pájaros",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "seated_bent_over_rear_delt_raise"
+       },
+       {
+        "name": "Curl martillo",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "hammer_curls"
+       },
+       {
+        "name": "Curl predicador",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "preacher_curl"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "empuje_jalon_pierna_6",
+   "title": "Empuje / Jalón / Pierna 6 días",
+   "description": "La clásica división en tres, dos veces por semana. Mucho volumen: para quien ya tiene experiencia y puede recuperarse bien. 3 a 4 series de 6 a 12.",
+   "goal": "musculo",
+   "level": "avanzado",
+   "emphasis": "general",
+   "days": 6,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "PECHO",
+       "HOMBROS",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Press de banca",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "barbell_bench_press___medium_grip"
+       },
+       {
+        "name": "Press militar",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "standing_military_press"
+       },
+       {
+        "name": "Press inclinado con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "incline_dumbbell_press"
+       },
+       {
+        "name": "Elevaciones laterales",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "side_lateral_raise"
+       },
+       {
+        "name": "Extensión en polea con cuerda",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "triceps_pushdown___rope_attachment"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [
+       "LUMBAR",
+       "ESPALDA",
+       "HOMBROS",
+       "BICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Peso muerto",
+        "group": "LUMBAR",
+        "type": "REPS",
+        "key": "barbell_deadlift"
+       },
+       {
+        "name": "Dominadas",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "pullups"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Face pull",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "face_pull"
+       },
+       {
+        "name": "Curl con barra",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "barbell_curl"
+       },
+       {
+        "name": "Curl martillo",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "hammer_curls"
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "groups": [
+       "CUADRICEPS",
+       "FEMORAL",
+       "PANTORRILLAS"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "barbell_squat"
+       },
+       {
+        "name": "Prensa",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_press"
+       },
+       {
+        "name": "Peso muerto rumano",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "romanian_deadlift"
+       },
+       {
+        "name": "Curl femoral sentado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "seated_leg_curl"
+       },
+       {
+        "name": "Elevación de talones de pie",
+        "group": "PANTORRILLAS",
+        "type": "REPS",
+        "key": "standing_calf_raises"
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "groups": [
+       "HOMBROS",
+       "PECHO",
+       "TRICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Press de hombro con mancuernas",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "dumbbell_shoulder_press"
+       },
+       {
+        "name": "Press de banca con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "dumbbell_bench_press"
+       },
+       {
+        "name": "Cruce de poleas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "cable_crossover"
+       },
+       {
+        "name": "Elevación lateral en polea",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "cable_seated_lateral_raise"
+       },
+       {
+        "name": "Press francés",
+        "group": "TRICEPS",
+        "type": "REPS",
+        "key": "ez_bar_skullcrusher"
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "groups": [
+       "ESPALDA",
+       "HOMBROS",
+       "BICEPS"
+      ],
+      "exercises": [
+       {
+        "name": "Remo con barra",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "bent_over_barbell_row"
+       },
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Remo con mancuerna",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "one_arm_dumbbell_row"
+       },
+       {
+        "name": "Pájaros",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "seated_bent_over_rear_delt_raise"
+       },
+       {
+        "name": "Curl inclinado con mancuernas",
+        "group": "BICEPS",
+        "type": "REPS",
+        "key": "incline_dumbbell_curl"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [
+       "CUADRICEPS",
+       "GLUTEOS",
+       "FEMORAL",
+       "PANTORRILLAS"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla hack",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "hack_squat"
+       },
+       {
+        "name": "Hip thrust",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "barbell_hip_thrust"
+       },
+       {
+        "name": "Sentadilla búlgara",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "split_squat_with_dumbbells"
+       },
+       {
+        "name": "Curl femoral acostado",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "lying_leg_curls"
+       },
+       {
+        "name": "Elevación de talones sentado",
+        "group": "PANTORRILLAS",
+        "type": "REPS",
+        "key": "seated_calf_raise"
+       }
+      ]
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "fuerza_3",
+   "title": "Fuerza básica 3 días",
+   "description": "Los cuatro básicos con pocas repeticiones y peso alto: 4 a 5 series de 3 a 6, descansando 2 a 3 minutos. Aprende bien la técnica antes de cargar mucho.",
+   "goal": "fuerza",
+   "level": "intermedio",
+   "emphasis": "general",
+   "days": 3,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "CUADRICEPS",
+       "PECHO",
+       "ESPALDA",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "barbell_squat"
+       },
+       {
+        "name": "Press de banca",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "barbell_bench_press___medium_grip"
+       },
+       {
+        "name": "Remo con barra",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "bent_over_barbell_row"
+       },
+       {
+        "name": "Plancha",
+        "group": "ABDOMEN",
+        "type": "TIME",
+        "key": "plank"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 3,
+      "groups": [
+       "LUMBAR",
+       "HOMBROS",
+       "ESPALDA",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Peso muerto",
+        "group": "LUMBAR",
+        "type": "REPS",
+        "key": "barbell_deadlift"
+       },
+       {
+        "name": "Press militar",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "standing_military_press"
+       },
+       {
+        "name": "Dominadas",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "pullups"
+       },
+       {
+        "name": "Crunch en polea",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "cable_crunch"
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 5,
+      "groups": [
+       "CUADRICEPS",
+       "PECHO",
+       "FEMORAL",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "barbell_squat"
+       },
+       {
+        "name": "Press de banca",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "barbell_bench_press___medium_grip"
+       },
+       {
+        "name": "Peso muerto rumano",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "romanian_deadlift"
+       },
+       {
+        "name": "Elevaciones de piernas",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "hanging_leg_raise"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "perder_grasa_3",
+   "title": "Perder grasa 3 días",
+   "description": "Cuerpo completo en circuito: haz un ejercicio tras otro con poco descanso (30 a 45 segundos), 3 vueltas de 12 a 15 repeticiones. Agrega 20 a 30 minutos de caminata o cardio al terminar.",
+   "goal": "grasa",
+   "level": "principiante",
+   "emphasis": "general",
+   "days": 3,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "CUADRICEPS",
+       "PECHO",
+       "ESPALDA",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla goblet",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "goblet_squat"
+       },
+       {
+        "name": "Lagartijas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "pushups"
+       },
+       {
+        "name": "Remo con mancuerna",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "one_arm_dumbbell_row"
+       },
+       {
+        "name": "Zancadas",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "dumbbell_lunges"
+       },
+       {
+        "name": "Plancha",
+        "group": "ABDOMEN",
+        "type": "TIME",
+        "key": "plank"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 3,
+      "groups": [
+       "CUADRICEPS",
+       "ESPALDA",
+       "HOMBROS",
+       "GLUTEOS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Prensa",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_press"
+       },
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Press con mancuernas sentado",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "seated_dumbbell_press"
+       },
+       {
+        "name": "Puente de glúteo",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "butt_lift_bridge"
+       },
+       {
+        "name": "Crunch",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "crunches"
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 5,
+      "groups": [
+       "FEMORAL",
+       "PECHO",
+       "ESPALDA",
+       "CUADRICEPS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Peso muerto rumano con mancuernas",
+        "group": "FEMORAL",
+        "type": "REPS",
+        "key": "stiff_legged_dumbbell_deadlift"
+       },
+       {
+        "name": "Press de banca con mancuernas",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "dumbbell_bench_press"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Zancada hacia atrás",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "dumbbell_rear_lunge"
+       },
+       {
+        "name": "Elevaciones de piernas",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "hanging_leg_raise"
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "salud_2",
+   "title": "Salud y constancia 2 días",
+   "description": "Lo mínimo que más rinde: dos sesiones de cuerpo completo por semana. 2 a 3 series de 10 a 12, sin llegar al fallo. Perfecta si tienes poco tiempo.",
+   "goal": "salud",
+   "level": "principiante",
+   "emphasis": "general",
+   "days": 2,
+   "routine": {
+    "format": "gymtracker-rutina",
+    "version": 1,
+    "author": "Gym Tracker",
+    "days": [
+     {
+      "day": 1,
+      "groups": [
+       "CUADRICEPS",
+       "PECHO",
+       "ESPALDA",
+       "LUMBAR",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Prensa",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "leg_press"
+       },
+       {
+        "name": "Press en máquina",
+        "group": "PECHO",
+        "type": "REPS",
+        "key": "machine_bench_press"
+       },
+       {
+        "name": "Jalón al pecho",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "wide_grip_lat_pulldown"
+       },
+       {
+        "name": "Hiperextensiones",
+        "group": "LUMBAR",
+        "type": "REPS",
+        "key": "hyperextensions_back_extensions"
+       },
+       {
+        "name": "Plancha",
+        "group": "ABDOMEN",
+        "type": "TIME",
+        "key": "plank"
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 3,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 4,
+      "groups": [
+       "CUADRICEPS",
+       "ESPALDA",
+       "HOMBROS",
+       "GLUTEOS",
+       "ABDOMEN"
+      ],
+      "exercises": [
+       {
+        "name": "Sentadilla goblet",
+        "group": "CUADRICEPS",
+        "type": "REPS",
+        "key": "goblet_squat"
+       },
+       {
+        "name": "Remo en polea",
+        "group": "ESPALDA",
+        "type": "REPS",
+        "key": "seated_cable_rows"
+       },
+       {
+        "name": "Press con mancuernas sentado",
+        "group": "HOMBROS",
+        "type": "REPS",
+        "key": "seated_dumbbell_press"
+       },
+       {
+        "name": "Puente de glúteo",
+        "group": "GLUTEOS",
+        "type": "REPS",
+        "key": "butt_lift_bridge"
+       },
+       {
+        "name": "Crunch",
+        "group": "ABDOMEN",
+        "type": "REPS",
+        "key": "crunches"
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 6,
+      "groups": [],
+      "exercises": []
+     },
+     {
+      "day": 7,
+      "groups": [],
+      "exercises": []
+     }
+    ]
+   }
+  }
+ ]
+}

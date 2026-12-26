@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.8.0 (versionCode 14, base de datos versión 4). Actualiza este archivo cada vez
+Estado de la versión 1.9.0 (versionCode 15, base de datos versión 4). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 ## General
@@ -11,7 +11,8 @@ que se agregue o cambie una funcionalidad.
   - Negro de fondo, superficies gris oscuro y texto blanco.
   - Verde para el progreso y las acciones principales; morado y azul como acentos.
   - Listas con separadores en lugar de tarjetas, sin emojis ni frases genéricas.
-- Barra inferior con 5 secciones: Inicio, Entrenar, Historial, Progreso y Ajustes.
+- Barra inferior con 4 pestañas (1.9.0): Inicio, Entreno, Feed y Perfil. Entreno tiene arriba las
+  pestañas Entrenar, Historial y Progreso. Ajustes se abre con el engrane de Perfil.
 - Ícono adaptativo con versión monocromática.
 
 ## Inicio
@@ -175,6 +176,22 @@ que se agregue o cambie una funcionalidad.
     repeticiones máximas o totales, mejor tiempo. Mejor marca, última vez y cambio desde la primera
     sesión; lista de sesiones que abre cada entrenamiento.
   - Cuenta solo series marcadas de entrenamientos terminados, sin calentamiento.
+
+## Red social (1.9.0, requiere cuenta)
+- **Perfil**: inicial como avatar, nombre, @usuario, frase editable (hasta 150), seguidores y
+  siguiendo; botones "Editar perfil" y "Cuenta"; lista de rutinas publicadas y de personas seguidas.
+  Sin sesión muestra "Únete a la comunidad" y el acceso a rutinas recomendadas.
+- **Publicar rutina**: la semana actual (días, grupos y ejercicios) con nombre (3 a 60), descripción
+  (hasta 500), objetivo y nivel. No se publican pesos, historial ni fotos. Se quita desde su pantalla.
+- **Buscar personas** por @usuario o nombre (desde Perfil o Feed); perfil ajeno con botón
+  Seguir/Siguiendo y sus rutinas.
+- **Feed**: "De quienes sigues" y "Más copiadas". Los entrenamientos compartidos llegan en la parte 2.
+- **Detalle de rutina**: autor, descripción, ejercicios por día y "Copiar a mi rutina", que abre la
+  confirmación de importar y reemplaza la semana. Copiar una rutina ajena suma una copia.
+- **Rutinas recomendadas**: cuestionario de objetivo, experiencia, días (2 a 6) y sexo, guardado solo
+  en el teléfono (Cambiar respuestas). Muestra "Para ti" (3 mejores de las 9 rutinas base), "De la
+  comunidad" (más copiadas del mismo objetivo) y "Otras rutinas base". Funciona sin cuenta con las
+  rutinas base. Se abre solo la primera vez que se inicia sesión.
 
 ## Ajustes
 - **Cuenta (opcional, 1.7.0)** en el servidor propio (PocketBase en la laptop):

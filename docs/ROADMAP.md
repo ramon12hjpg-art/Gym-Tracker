@@ -79,7 +79,13 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - [x] Página de inicio y política de privacidad en el servidor; app de Google publicada (2026-12-25).
   Si cambian los datos que guarda la cuenta (etapa 4: publicaciones, amigos), actualizar
   `server/pb_public/privacidad.html`.
-- [ ] Amigos y muro (etapa 4): tabla nueva en Room para la cola de envíos, con migración.
+- [x] Etapa 4, parte 1 (1.9.0): 4 pestañas, perfil, buscar, seguir, publicar y copiar rutinas,
+  rutinas recomendadas. Sin cambios en Room.
+- [ ] Etapa 4, parte 2: compartir entrenamientos en el Feed y "me gusta". Requiere una tabla nueva en
+  Room (cola de envíos) con migración y respaldo previo, y actualizar la política de privacidad.
+- [ ] Etapa 4, parte 3: comentarios, notificaciones y retos.
+- [ ] Foto de perfil (hoy es la inicial del nombre).
+- [ ] Moderación: reportar o bloquear usuarios y rutinas si la comunidad crece.
 
 ## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)
 

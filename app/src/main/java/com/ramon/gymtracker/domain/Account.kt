@@ -53,7 +53,7 @@ object AccountRules {
 }
 
 /** Qué estaba haciendo la app cuando el servidor respondió con error. */
-enum class AccountAction { REGISTER, LOGIN, UPDATE, DELETE, REFRESH, GOOGLE }
+enum class AccountAction { REGISTER, LOGIN, UPDATE, DELETE, REFRESH, GOOGLE, SOCIAL }
 
 /**
  * Traduce una respuesta de error de PocketBase a un mensaje en español.
@@ -82,6 +82,8 @@ fun accountErrorMessage(status: Int, fieldCodes: Map<String, String>, action: Ac
         action == AccountAction.LOGIN && status == 400 -> "Usuario, correo o contraseña incorrectos"
         action == AccountAction.GOOGLE && (status == 400 || status == 401) -> "Google no confirmó tu cuenta. Intenta de nuevo."
         status == 401 || status == 403 -> "Tu sesión expiró. Vuelve a iniciar sesión."
+        action == AccountAction.SOCIAL && status == 404 -> "Ya no existe en el servidor"
+        action == AccountAction.SOCIAL && status == 400 -> "No se pudo guardar. Revisa los datos."
         status == 404 && action != AccountAction.LOGIN -> "Tu cuenta ya no existe en el servidor"
         status >= 500 -> "El servidor tuvo un problema. Intenta más tarde."
         else -> "No se pudo completar la operación (código $status)"

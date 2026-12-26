@@ -156,7 +156,7 @@ class AccountViewModel(
 private enum class AccountMode { LOGIN, REGISTER }
 
 @Composable
-fun AccountScreen(onBack: () -> Unit, startGoogle: Boolean = false) {
+fun AccountScreen(onBack: () -> Unit, startGoogle: Boolean = false, onLoggedIn: () -> Unit = {}) {
     val viewModel = appViewModel { c, _ -> AccountViewModel(c.accountRepository, c.settingsRepository) }
     val pendingGoogle by viewModel.pendingGoogle.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -170,6 +170,13 @@ fun AccountScreen(onBack: () -> Unit, startGoogle: Boolean = false) {
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.messageShown() } }
 
+    // Avisa una vez cuando se pasa de "sin sesión" a "con sesión" en esta pantalla.
+    var sawLoggedOut by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state?.session == null, state == null) {
+        val s = state ?: return@LaunchedEffect
+        if (s.session == null) sawLoggedOut = true
+        else if (sawLoggedOut) { sawLoggedOut = false; onLoggedIn() }
+    }
     var showEdit by rememberSaveable { mutableStateOf(false) }
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }

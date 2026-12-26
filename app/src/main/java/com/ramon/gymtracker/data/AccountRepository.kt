@@ -182,7 +182,8 @@ class AccountRepository(private val context: Context) {
         }
     }
 
-    private suspend fun request(
+    /** Petición HTTP al servidor; también la usa [SocialRepository]. */
+    internal suspend fun request(
         method: String,
         path: String,
         body: JsonObject?,
@@ -224,7 +225,8 @@ class AccountRepository(private val context: Context) {
             }.orEmpty()
             throw AccountException(
                 accountErrorMessage(status, codes, action),
-                sessionExpired = auth && (status == 401 || status == 403 || status == 404),
+                // En la red social un 404 es "esa rutina o persona ya no existe", no una sesión vencida.
+                sessionExpired = auth && (status == 401 || status == 403 || (status == 404 && action != AccountAction.SOCIAL)),
             )
         } catch (e: IOException) {
             throw AccountException(accountErrorMessage(0, emptyMap(), action))

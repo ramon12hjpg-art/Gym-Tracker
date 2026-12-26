@@ -6,10 +6,35 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.9.0] — 2026-12-26
+
+Etapa 4, parte 1 de la red social. Sin cambios en la base de datos del teléfono (sigue en la versión 4).
+
 ### Agregado
+- **Perfil**: nombre, @usuario, una frase (hasta 150 caracteres), seguidores y siguiendo. Desde ahí se
+  **publica la rutina semanal actual** con nombre, descripción, objetivo y nivel (sin pesos ni
+  historial), y se ve a quién sigues. Una rutina publicada se puede quitar desde su pantalla.
+- **Buscar personas** por @usuario o nombre, ver su perfil y **seguirlas** (relación de un solo lado).
+- **Feed**: rutinas de quienes sigues y las más copiadas de la comunidad.
+- **Copiar una rutina** de otra persona: usa la vista previa y confirmación de "Importar rutina" que ya
+  existía y reemplaza la semana (historial, récords y objetivos no cambian). Cuenta como copia en el
+  servidor.
+- **Rutinas recomendadas**: cuestionario (objetivo, experiencia, días por semana y sexo) que se guarda
+  solo en el teléfono; ordena 9 rutinas base incluidas en la app (`assets/social/rutinas_base.json`,
+  generadas con `tools/social/build_base_routines.py` desde el catálogo) y las de la comunidad. El sexo
+  solo cambia el énfasis (pierna y glúteo, o torso). Se abre solo al iniciar sesión por primera vez.
+- Servidor: migración `1766800000_seguir_y_rutinas.js` (campo `bio`, colecciones `follows` y
+  `routines`) y `pb_hooks/rutinas.pb.js` (`POST /api/gym/routines/{id}/copy`, cuenta copias sin
+  dejar que el cliente las cambie). Aplicada con respaldo previo `2026-12-25_2144`.
 - Servidor: página de inicio y política de privacidad (`server/pb_public/`), servidas en
   `https://gymserver.tailff5fa0.ts.net` (antes respondía 404). Con ellas se publicó el inicio de sesión
   con Google: ya no hace falta agregar a cada amigo como usuario de prueba. `setup.sh` las instala.
+
+### Cambiado
+- **Barra inferior con 4 pestañas**: Inicio, Entreno, Feed y Perfil. En Entreno, Entrenar, Historial y
+  Progreso son pestañas de arriba (nada se quitó). Ajustes se abre con el engrane de Perfil y ahora
+  tiene botón de volver.
+- Política de privacidad: incluye perfil, rutinas publicadas y a quién sigues.
 
 ## [1.8.0] — 2026-12-25
 

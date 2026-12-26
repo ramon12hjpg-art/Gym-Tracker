@@ -18,6 +18,9 @@ import com.ramon.gymtracker.data.model.ExerciseLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import com.ramon.gymtracker.data.SocialRepository
+import com.ramon.gymtracker.domain.BaseRoutine
+import com.ramon.gymtracker.domain.Recommendations
 import kotlinx.coroutines.launch
 
 /** Contenedor manual de dependencias: una sola instancia de cada cosa para toda la app. */
@@ -26,6 +29,14 @@ class AppContainer(context: Context) {
     val settingsRepository = SettingsRepository(context)
     /** Cuenta opcional en el servidor propio (etapa 3a). */
     val accountRepository = AccountRepository(context)
+    /** Perfiles, seguir y rutinas publicadas (etapa 4). */
+    val socialRepository = SocialRepository(accountRepository)
+    /** Rutinas recomendadas incluidas en la app; se leen la primera vez que se piden. */
+    val baseRoutines: List<BaseRoutine> by lazy {
+        runCatching {
+            context.assets.open("social/rutinas_base.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.map(Recommendations::parseBaseRoutines).getOrDefault(emptyList())
+    }
     val workoutRepository = WorkoutRepository(database)
     val photoStorage = PhotoStorage(context)
     val catalog = ExerciseCatalog(context)

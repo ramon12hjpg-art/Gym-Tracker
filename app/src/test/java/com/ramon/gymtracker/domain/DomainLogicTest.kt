@@ -430,3 +430,51 @@ class AccountRulesTest {
         assertTrue(accountErrorMessage(502, emptyMap(), AccountAction.UPDATE).startsWith("El servidor tuvo un problema"))
     }
 }
+
+class RecommendationsTest {
+    private val begMuscleFemale = TrainingProfile(TrainingGoal.MUSCLE, TrainingLevel.BEGINNER, 3, Sex.FEMALE)
+
+    @Test
+    fun scorePrefersGoalLevelAndDays() {
+        val exact = Recommendations.score(begMuscleFemale, "musculo", "principiante", 3)
+        val otherGoal = Recommendations.score(begMuscleFemale, "fuerza", "principiante", 3)
+        val tooHard = Recommendations.score(begMuscleFemale, "musculo", "avanzado", 3)
+        val moreDays = Recommendations.score(begMuscleFemale, "musculo", "principiante", 6)
+        assertTrue(exact > otherGoal)
+        assertTrue(exact > tooHard)
+        assertTrue(exact > moreDays)
+    }
+
+    @Test
+    fun sexOnlyBreaksTies() {
+        val glute = Recommendations.score(begMuscleFemale, "musculo", "principiante", 3, "pierna_gluteo")
+        val general = Recommendations.score(begMuscleFemale, "musculo", "principiante", 3, "general")
+        assertEquals(2, glute - general)
+        val male = begMuscleFemale.copy(sex = Sex.MALE)
+        // Para un hombre la rutina de glúteo no gana puntos, pero sigue siendo buena opción.
+        assertEquals(
+            Recommendations.score(male, "musculo", "principiante", 3, "general"),
+            Recommendations.score(male, "musculo", "principiante", 3, "pierna_gluteo"),
+        )
+        // Un objetivo distinto pesa más que el énfasis.
+        assertTrue(general > Recommendations.score(begMuscleFemale, "grasa", "principiante", 3, "pierna_gluteo"))
+    }
+
+    @Test
+    fun filterTextRemovesQuotes() {
+        assertEquals("ana or 1", SocialRules.filterText("ana' or '1"))
+        assertEquals("ramon.gym", SocialRules.filterText("  ramon.gym "))
+    }
+
+    @Test
+    fun trainingDaysCountsUsedDays() {
+        val routine = SharedRoutine(
+            days = listOf(
+                SharedDay(1, listOf("PECHO")),
+                SharedDay(2, emptyList()),
+                SharedDay(4, emptyList(), listOf(SharedExercise("Sentadilla", "CUADRICEPS"))),
+            ),
+        )
+        assertEquals(2, Recommendations.trainingDays(routine))
+    }
+}

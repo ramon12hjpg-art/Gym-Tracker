@@ -102,15 +102,19 @@ el catálogo (`ExerciseCatalog.syncInto`).
 ## Navegación
 
 Un único `NavHost` (`GymTrackerNavHost.kt`) con rutas `@Serializable` (`Routes.kt`). La barra inferior
-aparece solo en las 5 secciones principales.
+aparece en las 4 pestañas principales (`topLevelDestinations`); la pestaña Entreno queda seleccionada
+en `TrainingRoute`, `HistoryRoute` y `ProgressRoute`, que muestran arriba `TrainingTabs`.
 
 | Sección (barra) | Ruta | Pantallas secundarias |
 |---|---|---|
 | Inicio | `DashboardRoute` | — |
-| Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute`, `ExerciseSessionRoute(workoutExerciseId, editWorkoutId?)` |
-| Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `EditWorkoutRoute(workoutId)`, `RecordsRoute` |
-| Progreso | `ProgressRoute` | `PhotoViewerRoute(id)`, `PhotoCompareRoute(first, second)`, `ExerciseProgressRoute(exerciseId)` |
-| Ajustes | `SettingsRoute` | `CustomExercisesRoute`, `AccountRoute` |
+| Entreno › Entrenar | `TrainingRoute` | `RoutineEditRoute`, `DayDetailRoute(day)`, `ExercisePickerRoute(day, group)`, `ActiveWorkoutRoute`, `ExerciseSessionRoute(workoutExerciseId, editWorkoutId?)` |
+| Entreno › Historial | `HistoryRoute` | `WorkoutDetailRoute(id)`, `EditWorkoutRoute(workoutId)`, `RecordsRoute` |
+| Entreno › Progreso | `ProgressRoute` | `PhotoViewerRoute(id)`, `PhotoCompareRoute(first, second)`, `ExerciseProgressRoute(exerciseId)` |
+| Feed | `FeedRoute` | `RoutineDetailRoute(remoteId?, baseId?)`, `UserProfileRoute(userId)`, `SearchUsersRoute`, `RecommendRoute` |
+| Perfil | `ProfileRoute` | `SettingsRoute` (engrane) › `CustomExercisesRoute`, `AccountRoute(startGoogle)`; además las del Feed |
+
+Al iniciar sesión en `AccountRoute`, si no hay respuestas del cuestionario se abre `RecommendRoute`.
 
 Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute` y se quita de la pila.
 
@@ -137,6 +141,9 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | `FileProvider` (solo `cache/share`) | `AndroidManifest.xml`, `res/xml/file_paths.xml` |
 | `SettingsViewModel`, `CustomExercisesViewModel` | `ui/settings/SettingsScreens.kt` |
 | `AccountViewModel` (cuenta: entrar, crear, editar, cerrar, eliminar; reglas en `domain/Account.kt`) | `ui/settings/AccountScreen.kt` |
+| Red social: peticiones al servidor (`SocialRepository`, usa `AccountRepository.request`) | `data/SocialRepository.kt` |
+| `FeedViewModel`, `ProfileViewModel`, `SearchUsersViewModel`, `RoutineDetailViewModel`, `RecommendViewModel` | `ui/social/*.kt` |
+| Recomendaciones y reglas (`Recommendations`, `SocialRules`, `TrainingProfile`); rutinas base en `AppContainer.baseRoutines` | `domain/Social.kt`, `assets/social/rutinas_base.json` |
 
 ## Almacenamiento
 

@@ -36,7 +36,13 @@ jobs:
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tail -200
+            build > build.log 2>&1 || {
+              # Los errores salen como anotaciones, que se pueden leer sin iniciar sesión en GitHub.
+              grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+              tail -80 build.log
+              exit 1
+            }
+          tail -20 build.log
 
       - name: Empaquetar IPA
         working-directory: ios

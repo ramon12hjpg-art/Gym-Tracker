@@ -143,6 +143,5 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 
 ## Auditoría de diseño (2026-12-26, `docs/AUDITORIA-UX.md`)
 - [x] Fase 1, entrenamiento en curso (1.16.0).
-- [ ] Decisión del usuario: cambiar la identidad (un acento, letra para números) o mantener la paleta.
-  Maqueta en la rama `propuesta-identidad` (no instalada).
+- [x] Nueva identidad: verde único acento, grafito cálido, letra condensada (1.17.0).
 - [ ] Fases 2 a 6: sistema visual, navegación, Inicio, momentos de logro, accesibilidad y rendimiento.

@@ -6,6 +6,20 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.17.0] — 2026-12-26
+
+Nueva identidad visual (autorizada por el usuario, `docs/AUDITORIA-UX.md`). Sin cambios en la base
+de datos, el servidor ni las funciones.
+
+### Cambiado
+- El verde es el único acento de marca: pestañas, enlaces, botones de texto y barra inferior dejan
+  el morado. El morado y el azul se quedan solo donde tienen significado (músculos secundarios,
+  superseries, series drop, gráfica corporal).
+- Fondo y superficies en grafito cálido en lugar de negro azulado.
+- Títulos, números grandes, peso y repeticiones de las series y el temporizador de descanso en letra
+  condensada del sistema (no se descargó ninguna fuente).
+- Subpestañas de Progreso: solo la seleccionada va en verde.
+
 ## [1.16.0] — 2026-12-26
 
 Primera fase de la auditoría de diseño (`docs/AUDITORIA-UX.md`): comodidad durante el entrenamiento.

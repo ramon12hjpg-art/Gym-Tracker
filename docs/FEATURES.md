@@ -18,7 +18,9 @@ que se agregue o cambie una funcionalidad.
   guardados solo en el teléfono.
 - Diseño oscuro y plano:
   - Negro de fondo, superficies gris oscuro y texto blanco.
-  - Verde para el progreso y las acciones principales; morado y azul como acentos.
+  - Identidad (1.17.0): el verde es el único acento de marca (acciones, pestañas, enlaces); fondo
+    grafito cálido; títulos y números en letra condensada del sistema. El morado y el azul quedan
+    solo con significado (músculos secundarios, superseries, series drop, gráfica corporal).
   - Listas con separadores en lugar de tarjetas, sin emojis ni frases genéricas.
 - Barra inferior con 4 pestañas (1.9.0): Inicio, Entreno, Feed y Perfil. Entreno tiene arriba las
   pestañas Entrenar, Historial y Progreso. Ajustes se abre con el engrane de Perfil.

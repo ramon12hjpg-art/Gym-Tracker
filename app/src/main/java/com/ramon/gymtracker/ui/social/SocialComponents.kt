@@ -40,7 +40,6 @@ import com.ramon.gymtracker.domain.BaseRoutine
 import com.ramon.gymtracker.domain.TrainingGoal
 import com.ramon.gymtracker.domain.TrainingLevel
 import com.ramon.gymtracker.ui.components.EmptyState
-import com.ramon.gymtracker.ui.theme.Purple
 
 /** Círculo con la inicial (no hay fotos de perfil en esta versión). */
 @Composable
@@ -141,7 +140,7 @@ private fun RoutineRowLayout(title: String, tags: String, author: String?, copie
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(tags, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (author != null) Text(author, style = MaterialTheme.typography.bodySmall, color = Purple)
+            if (author != null) Text(author, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
         if (copies != null && copies > 0) {
             Spacer(Modifier.width(8.dp))

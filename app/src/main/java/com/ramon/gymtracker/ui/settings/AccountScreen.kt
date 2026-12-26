@@ -61,7 +61,6 @@ import com.ramon.gymtracker.ui.components.ListRow
 import com.ramon.gymtracker.ui.components.ScreenPadding
 import com.ramon.gymtracker.ui.components.SectionTitle
 import com.ramon.gymtracker.ui.theme.Blue
-import com.ramon.gymtracker.ui.theme.Purple
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -200,21 +199,21 @@ fun AccountScreen(onBack: () -> Unit, startGoogle: Boolean = false, onLoggedIn: 
                         ListRow(
                             title = session.name.ifBlank { "Sin nombre" },
                             subtitle = "Nombre visible",
-                            leading = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = Purple) },
+                            leading = { Icon(Icons.Rounded.Badge, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                             onClick = { showEdit = true },
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         ListRow(
                             title = "@${session.username}",
                             subtitle = "Nombre de usuario (así te encuentran tus amigos)",
-                            leading = { Icon(Icons.Rounded.AlternateEmail, contentDescription = null, tint = Purple) },
+                            leading = { Icon(Icons.Rounded.AlternateEmail, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                             onClick = { showEdit = true },
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         ListRow(
                             title = session.email,
                             subtitle = "Correo (no lo ve nadie más)",
-                            leading = { Icon(Icons.Rounded.Email, contentDescription = null, tint = Purple) },
+                            leading = { Icon(Icons.Rounded.Email, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                         )
                     }
                 }

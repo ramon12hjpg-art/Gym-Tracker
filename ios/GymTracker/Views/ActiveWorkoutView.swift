@@ -67,7 +67,7 @@ struct ActiveWorkoutView: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 if let end = restEnd {
-                    RestBar(end: end, onChange: { restEnd = $0 })
+                    RestBar(end: end, onChange: { restEnd = $0 }).id(end)
                 }
             }
             .navigationTitle("Entrenamiento")

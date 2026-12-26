@@ -15,6 +15,11 @@ on:
 permissions:
   contents: write
 
+# Solo importa la última versión: un envío nuevo cancela la compilación anterior.
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15

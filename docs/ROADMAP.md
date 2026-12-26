@@ -140,3 +140,9 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 - Cambiar a mano la fecha de una foto de progreso (útil si la foto no trae fecha EXIF).
 - Ejercicios de cardio (caminadora, bicicleta, elíptica, escaladora, remo) con foto: el catálogo
   libre no trae fotos de estos aparatos.
+
+## Auditoría de diseño (2026-12-26, `docs/AUDITORIA-UX.md`)
+- [x] Fase 1, entrenamiento en curso (1.16.0).
+- [ ] Decisión del usuario: cambiar la identidad (un acento, letra para números) o mantener la paleta.
+  Maqueta en la rama `propuesta-identidad` (no instalada).
+- [ ] Fases 2 a 6: sistema visual, navegación, Inicio, momentos de logro, accesibilidad y rendimiento.

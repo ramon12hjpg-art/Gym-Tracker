@@ -78,6 +78,9 @@ que se agregue o cambie una funcionalidad.
 - Búsqueda con filtros por grupo muscular y por equipo.
 
 ## Entrenamiento
+- **Barra de acción inferior (1.16.0)** en cada ejercicio: marcar la siguiente serie, pasar al
+  siguiente ejercicio y flechas de anterior/siguiente. Vibra al marcar. Barra de avance y "Finalizar
+  entrenamiento" al final de la lista. La foto y la figura se pliegan si ya hay registro anterior.
 - **Iniciar** crea el entrenamiento con los ejercicios del día y muestra primero la **lista de
   ejercicios**. Cada uno muestra:
   - Foto, nombre, grupo y equipo.

@@ -1,5 +1,12 @@
 package com.ramon.gymtracker.ui.training
 
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.NotificationsActive
 import com.ramon.gymtracker.ui.components.exercisePhoto
 import androidx.compose.material.icons.rounded.SwapVert
 import com.ramon.gymtracker.ui.components.ReorderDialog
@@ -114,12 +121,28 @@ fun ActiveWorkoutScreen(
 
     KeepScreenOn(state.keepScreenOn && !editing && state.workout != null)
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    var explainNotifications by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.loaded) {
-        // Una sola vez: para avisar del fin del descanso cuando estás en otra app.
+        // Una sola vez: para avisar del fin del descanso cuando estás en otra app. Antes de la
+        // ventana del sistema se explica para qué sirve.
         if (state.loaded && !editing && state.restAlert && !state.notificationsAsked && !RestNotifier.canNotify(context)) {
             viewModel.markNotificationsAsked()
-            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            explainNotifications = true
         }
+    }
+    if (explainNotifications) {
+        AlertDialog(
+            onDismissRequest = { explainNotifications = false },
+            icon = { Icon(Icons.Rounded.NotificationsActive, contentDescription = null) },
+            title = { Text("Aviso de fin del descanso") },
+            text = { Text("Si sales de la app entre series, te avisamos cuando termine el descanso. Solo se usa para eso.") },
+            confirmButton = {
+                TextButton(onClick = { explainNotifications = false; notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
+                    Text("Permitir avisos")
+                }
+            },
+            dismissButton = { TextButton(onClick = { explainNotifications = false }) { Text("Ahora no") } },
+        )
     }
     // Al salir de la edición se quitan las series sin marcar; si no queda ninguna, se pregunta.
     val doneEditing = {
@@ -197,16 +220,29 @@ fun ActiveWorkoutScreen(
             item {
                 val total = state.exercises.size
                 val done = state.exercises.count { it.isDone }
-                Text(
-                    when {
-                        editing -> "Corrige pesos y repeticiones o agrega lo que faltó. Las series sin marcar se quitarán al terminar."
-                        total == 0 -> "Agrega el primer ejercicio"
-                        else -> "$done de ${countLabel(total, "ejercicio", "ejercicios")} completados"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(
+                        when {
+                            editing -> "Corrige pesos y repeticiones o agrega lo que faltó. Las series sin marcar se quitarán al terminar."
+                            total == 0 -> "Agrega el primer ejercicio"
+                            else -> "$done de ${countLabel(total, "ejercicio", "ejercicios")} completados"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!editing && total > 0) {
+                        val progress by animateFloatAsState(done / total.toFloat(), label = "avance")
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth().height(6.dp),
+                            color = Green,
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            strokeCap = StrokeCap.Round,
+                            drawStopIndicator = {},
+                        )
+                    }
+                }
             }
             blocks.forEach { block ->
                 if (block.supersetGroup != null) {
@@ -238,6 +274,18 @@ fun ActiveWorkoutScreen(
                     Icon(Icons.Rounded.Add, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Agregar ejercicio")
+                }
+                // Finalizar también al final de la lista, donde llega el pulgar (el de arriba se queda).
+                if (!editing && state.exercises.isNotEmpty()) {
+                    Button(
+                        onClick = { showFinishDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = MaterialTheme.colorScheme.onSecondary),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(52.dp),
+                    ) {
+                        Icon(Icons.Rounded.Flag, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Finalizar entrenamiento", style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             }
         }

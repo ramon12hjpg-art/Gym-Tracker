@@ -1,5 +1,11 @@
 package com.ramon.gymtracker.ui.training
 
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.DisposableEffect
@@ -152,7 +158,7 @@ fun SetRow(
     val rowColor = if (set.isCompleted) Green.copy(alpha = 0.10f) else Color.Transparent
     Column(Modifier.fillMaxWidth().background(rowColor, RoundedCornerShape(8.dp))) {
         Row(
-            Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SetLabel(label, set, previous != null, onType, onCopyPrevious, onSaveRecord, onDelete, Modifier.width(44.dp))
@@ -169,8 +175,8 @@ fun SetRow(
                     .padding(vertical = 12.dp),
             )
             if (onPlates != null) {
-                IconButton(onClick = onPlates, modifier = Modifier.size(36.dp)) {
-                    Icon(Icons.Rounded.Album, contentDescription = "Calcular con discos", tint = MaterialTheme.colorScheme.tertiary)
+                IconButton(onClick = onPlates, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.Album, contentDescription = "Calcular con discos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             NumberCell(
@@ -256,18 +262,27 @@ private fun SetLabel(
     var open by remember { mutableStateOf(false) }
     val color = set.type.color()
     Box(modifier, contentAlignment = Alignment.Center) {
-        Box(
+        // Número (o letra del tipo) con una flecha pequeña: indica que abre el menú de tipo de serie.
+        Column(
             Modifier
-                .size(34.dp)
-                .background((color ?: MaterialTheme.colorScheme.surfaceContainerHigh).copy(alpha = if (color != null) 0.18f else 1f), RoundedCornerShape(6.dp))
+                .size(width = 40.dp, height = 44.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background((color ?: MaterialTheme.colorScheme.surfaceContainerHigh).copy(alpha = if (color != null) 0.18f else 1f))
                 .clickable(onClickLabel = "Tipo de serie y opciones") { open = true },
-            contentAlignment = Alignment.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = color ?: MaterialTheme.colorScheme.onSurface,
+            )
+            Icon(
+                Icons.Rounded.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -337,13 +352,14 @@ fun NumberCell(
             keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number,
             imeAction = ImeAction.Next,
         ),
-        modifier = modifier.height(38.dp),
+        modifier = modifier.heightIn(min = 44.dp),
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().height(38.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(6.dp)),
+                Modifier.fillMaxWidth().heightIn(min = 44.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (text.isEmpty()) Text("0", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.outline)
+                // Un guion tenue en vez de "0", para no confundirlo con un valor ya escrito.
+                if (text.isEmpty()) Text("–", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.outline)
                 inner()
             }
         },
@@ -352,25 +368,29 @@ fun NumberCell(
 
 @Composable
 private fun CheckButton(checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    val view = LocalView.current
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
         Box(
             Modifier
-                .size(34.dp)
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
                 .background(
                     when {
                         checked -> Green
                         else -> MaterialTheme.colorScheme.surfaceContainerHigh
                     },
-                    RoundedCornerShape(6.dp),
                 )
-                .clickable(enabled = enabled, onClickLabel = if (checked) "Desmarcar serie" else "Marcar serie como hecha") { onChange(!checked) },
+                .clickable(enabled = enabled, onClickLabel = if (checked) "Desmarcar serie" else "Marcar serie como hecha") {
+                    if (!checked) view.confirmHaptic()
+                    onChange(!checked)
+                },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Rounded.Check,
                 contentDescription = if (checked) "Serie hecha" else "Marcar serie como hecha",
                 tint = when {
-                    checked -> Color(0xFF05250F)
+                    checked -> MaterialTheme.colorScheme.onSecondary
                     enabled -> MaterialTheme.colorScheme.onSurface
                     else -> MaterialTheme.colorScheme.outline
                 },
@@ -465,7 +485,7 @@ fun ExerciseStatus(done: Int, total: Int) {
         contentAlignment = Alignment.Center,
     ) {
         if (complete) {
-            Icon(Icons.Rounded.Check, contentDescription = "Completado", tint = Color(0xFF05250F), modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Check, contentDescription = "Completado", tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(18.dp))
         } else {
             Text(
                 "$done/$total",
@@ -499,6 +519,59 @@ fun KeepScreenOn(enabled: Boolean) {
         onDispose {
             ScreenOnRequests.count--
             view.keepScreenOn = ScreenOnRequests.count > 0
+        }
+    }
+}
+
+/** Vibración corta de confirmación (marcar una serie, etc.). */
+fun android.view.View.confirmHaptic() {
+    performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+}
+
+/**
+ * Barra de acción del ejercicio, en la zona del pulgar: ejercicio anterior, acción principal
+ * (marcar la siguiente serie o pasar al siguiente ejercicio) y ejercicio siguiente.
+ */
+@Composable
+fun SessionActionBar(
+    primaryText: String,
+    primaryEnabled: Boolean,
+    hint: String?,
+    onPrimary: () -> Unit,
+    hasPrevious: Boolean,
+    hasNext: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val view = LocalView.current
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
+            if (hint != null) {
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onPrevious, enabled = hasPrevious, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = "Ejercicio anterior")
+                }
+                Button(
+                    onClick = { view.confirmHaptic(); onPrimary() },
+                    enabled = primaryEnabled,
+                    colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = MaterialTheme.colorScheme.onSecondary),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.weight(1f).height(52.dp),
+                ) {
+                    Text(primaryText, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                }
+                IconButton(onClick = onNext, enabled = hasNext, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Siguiente ejercicio")
+                }
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.ramon.gymtracker.ui.dashboard
 
+import com.ramon.gymtracker.ui.components.IconBadge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -222,6 +223,32 @@ private fun StreakRow(state: DashboardUiState) {
     val active = streak > 0
     val todayScheduled = state.week.firstOrNull { it.date == LocalDate.now() }?.scheduled == true
     val accent = if (active) Amber else MaterialTheme.colorScheme.onSurfaceVariant
+    if (!active) {
+        // Sin racha: nada de un "0" gigante. Se invita a empezar y se recuerda la mejor marca.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(Icons.Rounded.LocalFireDepartment, Amber, size = 44)
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(
+                    when {
+                        state.activeWorkoutStartedAt != null -> "Termina tu entrenamiento para empezar una racha"
+                        todayScheduled -> "Entrena hoy para empezar una racha"
+                        else -> "Tu próxima racha empieza el siguiente día de entreno"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (best > 0) {
+                    Text(
+                        "Tu mejor racha: ${countLabel(best, "día", "días")}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        return
+    }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

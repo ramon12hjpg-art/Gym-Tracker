@@ -6,6 +6,28 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.16.0] — 2026-12-26
+
+Primera fase de la auditoría de diseño (`docs/AUDITORIA-UX.md`): comodidad durante el entrenamiento.
+Sin cambios en la base de datos (sigue en la versión 5), el servidor ni la paleta.
+
+### Agregado
+- **Barra de acción abajo en cada ejercicio**, en la zona del pulgar: "Marcar serie N" (marca la
+  siguiente serie pendiente; si faltan repeticiones lo dice) o "Siguiente ejercicio" / "Volver al
+  entrenamiento", con flechas de anterior y siguiente a los lados. Las de arriba se quedan.
+- Vibración corta al marcar una serie.
+- Barra de avance en la lista del entrenamiento y botón "Finalizar entrenamiento" al final de la lista
+  (el de arriba se queda).
+- Explicación antes de pedir el permiso de notificaciones (aviso de fin del descanso).
+
+### Cambiado
+- Fila de serie más clara: el número lleva una flecha que indica que abre el tipo de serie; campos de
+  peso y repeticiones más altos; un guion tenue en lugar del "0" de ejemplo; botón de discos más grande
+  y en gris (antes era un punto azul); casilla de marcar más grande.
+- La foto y la figura del ejercicio se pliegan cuando ya hay registro anterior (botón para verlas).
+- Inicio: sin racha ya no aparece un "0" gigante; se invita a empezar y se muestra la mejor racha.
+- Accesibilidad: contornos con contraste de 3:1 y botones de reordenar de 48 dp.
+
 ## [1.15.0] — 2026-12-26
 
 Rangos por músculo. Sin cambios en la base de datos del teléfono (sigue en la versión 5).

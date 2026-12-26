@@ -72,7 +72,7 @@ fun ExerciseSearchSheet(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
         ) {
             item { FilterChip(selected = groupFilter == null, onClick = { groupFilter = null }, label = { Text("Todos") }) }
-            items(MuscleGroup.entries) { group ->
+            items(MuscleGroup.entries, key = { it.name }) { group ->
                 FilterChip(
                     selected = groupFilter == group,
                     onClick = { groupFilter = if (groupFilter == group) null else group },
@@ -85,7 +85,7 @@ fun ExerciseSearchSheet(
             modifier = Modifier.padding(bottom = 8.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
         ) {
-            items(Equipment.entries) { equipment ->
+            items(Equipment.entries, key = { it.name }) { equipment ->
                 FilterChip(
                     selected = equipmentFilter == equipment,
                     onClick = { equipmentFilter = if (equipmentFilter == equipment) null else equipment },

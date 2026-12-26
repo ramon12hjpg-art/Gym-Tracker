@@ -61,7 +61,8 @@ private val GymColorScheme = darkColorScheme(
     surfaceContainer = Surface,
     surfaceContainerHigh = SurfaceHigh,
     surfaceContainerHighest = SurfaceHighest,
-    outline = Color(0xFF4A4A55),
+    // Contorno con contraste de 3:1 sobre el fondo (accesibilidad, 1.16.0).
+    outline = Color(0xFF636370),
     outlineVariant = Color(0xFF232329),
     error = Red,
     onError = Color(0xFF3B0A0A),

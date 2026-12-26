@@ -113,10 +113,10 @@ fun <T> ReorderDialog(
                                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             }
                         }
-                        IconButton(onClick = { move(index, index - 1) }, enabled = index > 0, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = { move(index, index - 1) }, enabled = index > 0, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Subir")
                         }
-                        IconButton(onClick = { move(index, index + 1) }, enabled = index < order.lastIndex, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = { move(index, index + 1) }, enabled = index < order.lastIndex, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Bajar")
                         }
                     }

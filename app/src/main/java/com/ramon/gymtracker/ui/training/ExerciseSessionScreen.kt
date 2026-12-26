@@ -1,5 +1,9 @@
 package com.ramon.gymtracker.ui.training
 
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.animation.AnimatedVisibility
 import com.ramon.gymtracker.ui.components.exercisePhoto
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -105,6 +109,22 @@ fun ExerciseSessionScreen(
     val current = exercises.getOrNull(pager.currentPage)
     var menuOpen by remember { mutableStateOf(false) }
 
+    // Marca una serie. En una superserie el descanso empieza al cerrar la ronda y, si no es el
+    // último ejercicio del grupo, pasa al siguiente.
+    fun completeSet(item: WorkoutExerciseWithSets, setId: Long) {
+        val members = item.exercise.supersetGroup?.let { g -> exercises.filter { it.exercise.supersetGroup == g } }.orEmpty()
+        if (members.size < 2) {
+            viewModel.setCompleted(setId, true)
+            return
+        }
+        val index = members.indexOfFirst { it.exercise.id == item.exercise.id }
+        val isLast = index == members.lastIndex
+        viewModel.setCompleted(setId, true, startRest = isLast)
+        val next = members[(index + 1) % members.size]
+        val nextPage = exercises.indexOfFirst { it.exercise.id == next.exercise.id }
+        if (!isLast && nextPage >= 0) scope.launch { pager.animateScrollToPage(nextPage) }
+    }
+
     Scaffold(
         topBar = {
             GymTopBar(
@@ -141,7 +161,43 @@ fun ExerciseSessionScreen(
                 },
             )
         },
-        bottomBar = { WorkoutBottomArea(if (viewModel.isEditing) null else rest, viewModel::adjustRest, viewModel::stopRest) },
+        bottomBar = {
+            WorkoutBottomArea(if (viewModel.isEditing) null else rest, viewModel::adjustRest, viewModel::stopRest) {
+                val page = pager.currentPage
+                val item = exercises.getOrNull(page)
+                if (item != null) {
+                    val sets = item.sortedSets
+                    val labels = setLabels(sets.map { it.type })
+                    val nextIndex = sets.indexOfFirst { !it.isCompleted }
+                    val nextSet = sets.getOrNull(nextIndex)
+                    val hasNextExercise = page < exercises.lastIndex
+                    val isTime = item.exercise.exerciseType == ExerciseType.TIME
+                    val goNext = { scope.launch { pager.animateScrollToPage(page + 1) }; Unit }
+                    when {
+                        nextSet != null -> SessionActionBar(
+                            primaryText = "Marcar serie ${labels[nextIndex]}",
+                            primaryEnabled = nextSet.reps > 0,
+                            hint = if (nextSet.reps > 0) null else if (isTime) "Escribe los segundos de la serie ${labels[nextIndex]}" else "Escribe las repeticiones de la serie ${labels[nextIndex]}",
+                            onPrimary = { completeSet(item, nextSet.id) },
+                            hasPrevious = page > 0,
+                            hasNext = hasNextExercise,
+                            onPrevious = { scope.launch { pager.animateScrollToPage(page - 1) } },
+                            onNext = goNext,
+                        )
+                        else -> SessionActionBar(
+                            primaryText = if (hasNextExercise) "Siguiente ejercicio" else "Volver al entrenamiento",
+                            primaryEnabled = true,
+                            hint = null,
+                            onPrimary = { if (hasNextExercise) goNext() else onBack() },
+                            hasPrevious = page > 0,
+                            hasNext = hasNextExercise,
+                            onPrevious = { scope.launch { pager.animateScrollToPage(page - 1) } },
+                            onNext = goNext,
+                        )
+                    }
+                }
+            }
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().padding(padding), key = { exercises[it].exercise.id }) { page ->
@@ -154,19 +210,7 @@ fun ExerciseSessionScreen(
                 state = state,
                 supersetPartners = members.filter { it.exercise.id != item.exercise.id }.map { it.exercise.exerciseName },
                 viewModel = viewModel,
-                onSetCompleted = { setId ->
-                    if (members.size < 2) {
-                        viewModel.setCompleted(setId, true)
-                    } else {
-                        // Superserie: descanso solo al terminar la ronda; si no, pasa al siguiente.
-                        val index = members.indexOfFirst { it.exercise.id == item.exercise.id }
-                        val isLast = index == members.lastIndex
-                        viewModel.setCompleted(setId, true, startRest = isLast)
-                        val next = members[(index + 1) % members.size]
-                        val nextPage = exercises.indexOfFirst { it.exercise.id == next.exercise.id }
-                        if (!isLast && nextPage >= 0) scope.launch { pager.animateScrollToPage(nextPage) }
-                    }
-                },
+                onSetCompleted = { setId -> completeSet(item, setId) },
             )
         }
     }
@@ -192,6 +236,8 @@ private fun ExercisePage(
     var platesForSet by remember { mutableStateOf<WorkoutSetEntity?>(null) }
     var editingNote by remember { mutableStateOf(false) }
     val note = libraryExercise?.note.orEmpty()
+    // La foto y los músculos se ven completos la primera vez; si ya hay registro anterior, plegados.
+    var showMedia by rememberSaveable(exercise.id) { mutableStateOf(previous.isEmpty() || state.isEditing) }
 
     platesForSet?.let { set ->
         if (plateLoad != null) PlateCalculatorDialog(
@@ -232,22 +278,37 @@ private fun ExercisePage(
         item {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 val ownPhoto = exercisePhoto(libraryExercise)
-                if (ownPhoto != null) {
-                    AsyncImage(
-                        model = ownPhoto,
-                        contentDescription = "Foto de ${exercise.exerciseName}",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(12.dp)),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                } else if (catalog != null && catalog.images > 0) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ExerciseDemo(catalog, Modifier.weight(1.6f))
-                        MuscleMap(catalog.primary, catalog.secondary, Modifier.weight(1f).height(130.dp))
+                val hasMedia = ownPhoto != null || (catalog != null && catalog.images > 0)
+                AnimatedVisibility(visible = hasMedia && showMedia) {
+                    Column {
+                        if (ownPhoto != null) {
+                            AsyncImage(
+                                model = ownPhoto,
+                                contentDescription = "Foto de ${exercise.exerciseName}",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(12.dp)),
+                            )
+                        } else if (catalog != null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                ExerciseDemo(catalog, Modifier.weight(1.6f))
+                                MuscleMap(catalog.primary, catalog.secondary, Modifier.weight(1f).height(130.dp))
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
                     }
-                    Spacer(Modifier.height(12.dp))
                 }
-                Text(exercise.exerciseName, style = MaterialTheme.typography.headlineSmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(exercise.exerciseName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                    if (hasMedia) {
+                        IconButton(onClick = { showMedia = !showMedia }) {
+                            Icon(
+                                if (showMedia) Icons.Rounded.ExpandLess else Icons.Rounded.Image,
+                                contentDescription = if (showMedia) "Ocultar foto" else "Ver foto y músculos",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
                 Text(
                     listOfNotNull(exercise.muscleGroup.displayName, equipment).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
@@ -330,8 +391,7 @@ private fun ExercisePage(
                 Text("Agregar serie")
             }
             Text(
-                "Toca el número de la serie para cambiar su tipo (calentamiento, drop set, rest-pause…). " +
-                    "Toca \"Anterior\" para copiar lo de la última vez.",
+                "Toca el número de una serie para elegir su tipo. Toca \"Anterior\" para copiar la última vez.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(horizontal = 16.dp),

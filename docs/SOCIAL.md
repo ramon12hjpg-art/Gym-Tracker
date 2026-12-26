@@ -2,7 +2,10 @@
 
 Servidor: PocketBase en la laptop (`server/README.md`). **Etapa 3a hecha (1.7.0):** cuentas con
 correo y contraseña (`server/pb_migrations/1766700000_cuentas_users.js`, `data/AccountRepository.kt`).
-Pendiente: Google (3b), amigos y muro (4), competir (5).
+**Etapa 3b hecha (1.8.0):** Google con Credential Manager y `server/pb_hooks/google.pb.js`.
+Proyecto de Google Cloud "Gym Tracker" (ID de cliente web en `AccountRules.GOOGLE_WEB_CLIENT_ID`).
+La pantalla de consentimiento sigue en **Prueba** (solo usuarios de prueba): para publicarla falta una
+página de inicio y una política de privacidad. Pendiente: amigos y muro (4), competir (5).
 
 ## Principios
 - **Local primero.** Room sigue siendo la fuente de verdad; la app funciona sin cuenta ni señal.

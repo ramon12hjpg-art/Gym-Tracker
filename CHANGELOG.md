@@ -6,6 +6,20 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.8.0] — 2026-12-25
+
+### Agregado
+- **Continuar con Google** (Ajustes › Cuenta): selector de cuentas de Google del teléfono; la primera
+  vez solo pide el @usuario (el nombre viene de Google).
+- **Bienvenida con cuenta opcional**: al instalar (o una vez al actualizar) se ofrece "Continuar con
+  Google", "Usar correo y contraseña" o "Ahora no". Si no había nombre para el saludo, se usa el de
+  la cuenta.
+- Dependencias: `androidx.credentials` (+ `credentials-play-services-auth`) y `googleid`, necesarias
+  para el selector oficial de Google.
+- Servidor: `server/pb_hooks/google.pb.js` (`POST /api/gym/google`) verifica el token con Google y
+  crea o abre la cuenta. Si el correo ya tenía una cuenta sin verificar, queda verificada y su
+  contraseña anterior deja de funcionar. `setup.sh` instala `pb_hooks`.
+
 ## [1.7.1] — 2026-12-25
 
 ### Cambiado

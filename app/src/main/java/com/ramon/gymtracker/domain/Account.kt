@@ -12,6 +12,9 @@ object AccountRules {
     const val NAME_MAX = 30
     const val DEFAULT_SERVER_URL = "https://gymserver.tailff5fa0.ts.net"
 
+    /** ID de cliente "Aplicación web" de Google Cloud (público). El servidor revisa que el token sea para él. */
+    const val GOOGLE_WEB_CLIENT_ID = "956871391786-annu1ts5p72g8i03t1tj3vrap9ic0062.apps.googleusercontent.com"
+
     private val usernamePattern = Regex("^[a-z0-9_.]+$")
 
     /** Quita espacios y pasa a minúsculas; el servidor solo acepta minúsculas. */
@@ -50,7 +53,7 @@ object AccountRules {
 }
 
 /** Qué estaba haciendo la app cuando el servidor respondió con error. */
-enum class AccountAction { REGISTER, LOGIN, UPDATE, DELETE, REFRESH }
+enum class AccountAction { REGISTER, LOGIN, UPDATE, DELETE, REFRESH, GOOGLE }
 
 /**
  * Traduce una respuesta de error de PocketBase a un mensaje en español.
@@ -77,6 +80,7 @@ fun accountErrorMessage(status: Int, fieldCodes: Map<String, String>, action: Ac
     if (fieldCodes.containsKey("name")) return "Nombre no válido"
     return when {
         action == AccountAction.LOGIN && status == 400 -> "Usuario, correo o contraseña incorrectos"
+        action == AccountAction.GOOGLE && (status == 400 || status == 401) -> "Google no confirmó tu cuenta. Intenta de nuevo."
         status == 401 || status == 403 -> "Tu sesión expiró. Vuelve a iniciar sesión."
         status == 404 && action != AccountAction.LOGIN -> "Tu cuenta ya no existe en el servidor"
         status >= 500 -> "El servidor tuvo un problema. Intenta más tarde."

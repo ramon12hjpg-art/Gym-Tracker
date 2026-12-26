@@ -21,6 +21,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -38,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,9 @@ import androidx.lifecycle.viewModelScope
 import com.ramon.gymtracker.data.AccountException
 import com.ramon.gymtracker.data.AccountRepository
 import com.ramon.gymtracker.data.AccountState
+import com.ramon.gymtracker.data.PendingGoogleAccount
+import com.ramon.gymtracker.data.SettingsRepository
+import com.ramon.gymtracker.data.requestGoogleIdToken
 import com.ramon.gymtracker.domain.AccountRules
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.ConfirmDialog
@@ -65,7 +70,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class AccountViewModel(private val repository: AccountRepository) : ViewModel() {
+class AccountViewModel(
+    private val repository: AccountRepository,
+    private val settings: SettingsRepository,
+) : ViewModel() {
     val state: StateFlow<AccountState?> = repository.state
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -74,6 +82,10 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
     fun messageShown() { _message.value = null }
+
+    /** Cuenta de Google nueva esperando que el usuario elija su @usuario. */
+    private val _pendingGoogle = MutableStateFlow<PendingGoogleAccount?>(null)
+    val pendingGoogle: StateFlow<PendingGoogleAccount?> = _pendingGoogle.asStateFlow()
 
     init {
         // Al abrir la pantalla se renuevan la sesión y los datos; sin señal no pasa nada.
@@ -89,6 +101,31 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
     fun login(identity: String, password: String, onDone: () -> Unit) =
         run("Sesión iniciada", onDone) { repository.login(identity, password) }
 
+    /** [fetchToken] abre el selector de Google; null = el usuario lo cerró. */
+    fun loginWithGoogle(fetchToken: suspend () -> String?) {
+        if (_busy.value) return
+        viewModelScope.launch {
+            _busy.value = true
+            runCatching {
+                val token = fetchToken() ?: return@runCatching false
+                val pending = repository.loginWithGoogle(token)
+                _pendingGoogle.value = pending
+                pending == null
+            }.onSuccess { loggedIn -> if (loggedIn) { useAccountNameIfMissing(); _message.value = "Sesión iniciada con Google" } }
+                .onFailure { _message.value = it.message ?: "No se pudo iniciar sesión con Google" }
+            _busy.value = false
+        }
+    }
+
+    fun finishGoogle(username: String, name: String) {
+        val pending = _pendingGoogle.value ?: return
+        run("Cuenta creada con Google", { _pendingGoogle.value = null }) {
+            repository.finishGoogleAccount(pending, username, name)
+        }
+    }
+
+    fun cancelGoogle() { _pendingGoogle.value = null }
+
     fun updateProfile(username: String, name: String, onDone: () -> Unit) =
         run("Datos actualizados", onDone) { repository.updateProfile(username, name) }
 
@@ -101,9 +138,17 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
         viewModelScope.launch {
             _busy.value = true
             runCatching { task() }
-                .onSuccess { _message.value = success; onDone() }
+                .onSuccess { useAccountNameIfMissing(); _message.value = success; onDone() }
                 .onFailure { _message.value = it.message ?: "No se pudo completar la operación" }
             _busy.value = false
+        }
+    }
+
+    /** Si nunca se puso nombre para el saludo de Inicio, se usa el de la cuenta. */
+    private suspend fun useAccountNameIfMissing() {
+        val session = repository.state.first().session ?: return
+        if (settings.settings.first().userName.isNullOrBlank()) {
+            settings.setUserName(session.name.ifBlank { session.username })
         }
     }
 }
@@ -111,8 +156,14 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
 private enum class AccountMode { LOGIN, REGISTER }
 
 @Composable
-fun AccountScreen(onBack: () -> Unit) {
-    val viewModel = appViewModel { c, _ -> AccountViewModel(c.accountRepository) }
+fun AccountScreen(onBack: () -> Unit, startGoogle: Boolean = false) {
+    val viewModel = appViewModel { c, _ -> AccountViewModel(c.accountRepository, c.settingsRepository) }
+    val pendingGoogle by viewModel.pendingGoogle.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val google = { viewModel.loginWithGoogle { requestGoogleIdToken(context) } }
+    // Desde la bienvenida de Inicio: abre el selector de Google una sola vez.
+    var googleStarted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (startGoogle && !googleStarted) { googleStarted = true; google() } }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -133,6 +184,7 @@ fun AccountScreen(onBack: () -> Unit) {
             val session = s.session
             if (session == null) {
                 item { AccountIntro() }
+                item { GoogleButton(busy = busy, onClick = google) }
                 item { SignInForm(busy = busy, viewModel = viewModel) }
             } else {
                 item { SectionTitle("Tu cuenta") }
@@ -200,6 +252,17 @@ fun AccountScreen(onBack: () -> Unit) {
             onSave = { username, name -> viewModel.updateProfile(username, name) { showEdit = false } },
         )
     }
+    pendingGoogle?.let { pending ->
+        ProfileEditDialog(
+            title = "Elige tu nombre de usuario",
+            intro = "Así te encontrarán tus amigos. Puedes cambiarlo después.",
+            initialUsername = "",
+            initialName = pending.suggestedName,
+            busy = busy,
+            onDismiss = viewModel::cancelGoogle,
+            onSave = viewModel::finishGoogle,
+        )
+    }
     if (confirmLogout) {
         ConfirmDialog(
             title = "Cerrar sesión",
@@ -231,6 +294,21 @@ private fun AccountIntro() {
             "La app funciona igual sin cuenta. La cuenta servirá para agregar amigos y compartir tus " +
                 "entrenamientos cuando tú lo decidas. Tus fotos y medidas nunca se suben solas.",
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun GoogleButton(busy: Boolean, onClick: () -> Unit) {
+    GymCard {
+        OutlinedButton(onClick = onClick, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+            Text("Continuar con Google")
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Sin contraseña nueva: usa la cuenta de Google de este teléfono. O usa tu correo abajo.",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -348,6 +426,8 @@ private fun PasswordField(value: String, onChange: (String) -> Unit, error: Stri
 
 @Composable
 private fun ProfileEditDialog(
+    title: String = "Editar cuenta",
+    intro: String? = null,
     initialUsername: String,
     initialName: String,
     busy: Boolean,
@@ -360,17 +440,21 @@ private fun ProfileEditDialog(
     val error = AccountRules.usernameError(normalized)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Editar cuenta") },
+        title = { Text(title) },
         text = {
             Column {
+                intro?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(12.dp))
+                }
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it.take(AccountRules.USERNAME_MAX) },
                     label = { Text("Nombre de usuario") },
                     prefix = { Text("@") },
                     singleLine = true,
-                    isError = error != null,
-                    supportingText = error?.let { { Text(it) } },
+                    isError = error != null && username.isNotEmpty(),
+                    supportingText = error?.takeIf { username.isNotEmpty() }?.let { { Text(it) } },
                 )
                 OutlinedTextField(
                     value = name,

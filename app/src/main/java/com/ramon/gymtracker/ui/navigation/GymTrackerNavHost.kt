@@ -96,6 +96,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                         onOpenActiveWorkout = { navController.navigate(ActiveWorkoutRoute) },
                         onOpenWorkout = { navController.navigate(WorkoutDetailRoute(it)) },
                         onEditRoutine = { navController.navigate(RoutineEditRoute) },
+                        onOpenAccount = { google -> navController.navigate(AccountRoute(startGoogle = google)) },
                     )
                 }
                 composable<TrainingRoute> {
@@ -123,7 +124,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                     SettingsScreen(
                         onEditRoutine = { navController.navigate(RoutineEditRoute) },
                         onManageCustomExercises = { navController.navigate(CustomExercisesRoute) },
-                        onOpenAccount = { navController.navigate(AccountRoute) },
+                        onOpenAccount = { navController.navigate(AccountRoute()) },
                     )
                 }
                 composable<RoutineEditRoute> {
@@ -199,8 +200,8 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                 composable<CustomExercisesRoute> {
                     CustomExercisesScreen(onBack = navController::popBackStack)
                 }
-                composable<AccountRoute> {
-                    AccountScreen(onBack = navController::popBackStack)
+                composable<AccountRoute> { entry ->
+                    AccountScreen(onBack = navController::popBackStack, startGoogle = entry.toRoute<AccountRoute>().startGoogle)
                 }
             }
         }

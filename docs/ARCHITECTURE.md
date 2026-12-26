@@ -15,6 +15,7 @@ Compose y datos locales en Room. No usa red.
 | Estado | Lifecycle ViewModel + `collectAsStateWithLifecycle` | 2.11.1 |
 | Base de datos | Room (KSP, plugin de Room, esquema exportado) | 2.8.5 / KSP 2.3.16 |
 | Preferencias | DataStore Preferences | 1.2.1 |
+| Cuenta con Google | Credential Manager (`credentials`, `credentials-play-services-auth`) + `googleid` | 1.5.0 / 1.1.1 |
 | Serialización | kotlinx-serialization-json (rutas y respaldo) | 1.10.0 |
 | Imágenes | Coil 3 (`coil-compose`) | 3.3.0 |
 | Cámara | CameraX (`camera-camera2`, `camera-lifecycle`, `camera-view`) para fotos de progreso | 1.5.1 |
@@ -41,6 +42,7 @@ com.ramon.gymtracker
 │   ├── WorkoutRepository.kt   Operaciones de varios pasos sobre entrenamientos
 │   ├── SettingsRepository.kt  Nombre y unidad (DataStore)
 │   ├── AccountRepository.kt   Cuenta opcional en PocketBase (HttpURLConnection + DataStore `account`)
+│   ├── GoogleSignIn.kt        Selector de Google (Credential Manager) → ID token para el servidor
 │   ├── PhotoStorage.kt        Copia/compresión de fotos en filesDir/photos
 │   ├── BackupManager.kt       Exportar/importar ZIP (data.json + photos/)
 │   └── RoutinePlan.kt         DayPlan y observeWeekPlan() (los 7 días)

@@ -16,8 +16,8 @@ android {
         applicationId = "com.ramon.gymtracker"
         minSdk = 33
         targetSdk = 37
-        versionCode = 13
-        versionName = "1.7.1"
+        versionCode = 14
+        versionName = "1.8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -81,6 +81,10 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
+    // Iniciar sesión con Google: selector de cuentas oficial del sistema (Credential Manager).
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     // Cámara de las fotos de progreso (vista previa con guía de la foto anterior y temporizador).
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)

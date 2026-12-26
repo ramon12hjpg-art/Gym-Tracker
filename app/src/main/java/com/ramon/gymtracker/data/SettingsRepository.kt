@@ -33,6 +33,8 @@ data class UserSettings(
     val reminderEnabled: Boolean = false,
     /** Hora del recordatorio en minutos desde medianoche (18:00 por defecto). */
     val reminderMinutes: Int = DEFAULT_REMINDER_MINUTES,
+    /** Ya se ofreció una vez crear cuenta o entrar con Google (1.8.0). No va en el respaldo. */
+    val accountOfferShown: Boolean = false,
 )
 
 const val DEFAULT_REST_SECONDS = 90
@@ -50,6 +52,7 @@ class SettingsRepository(private val context: Context) {
     private val notificationsAskedKey = booleanPreferencesKey("notifications_asked")
     private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
     private val reminderMinutesKey = intPreferencesKey("reminder_minutes")
+    private val accountOfferShownKey = booleanPreferencesKey("account_offer_shown")
 
     val settings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         UserSettings(
@@ -63,10 +66,15 @@ class SettingsRepository(private val context: Context) {
             notificationsAsked = prefs[notificationsAskedKey] ?: false,
             reminderEnabled = prefs[reminderEnabledKey] ?: false,
             reminderMinutes = prefs[reminderMinutesKey] ?: DEFAULT_REMINDER_MINUTES,
+            accountOfferShown = prefs[accountOfferShownKey] ?: false,
         )
     }
 
     suspend fun current(): UserSettings = settings.first()
+
+    suspend fun setAccountOfferShown() {
+        context.dataStore.edit { it[accountOfferShownKey] = true }
+    }
 
     suspend fun setUserName(name: String) {
         context.dataStore.edit { it[userNameKey] = name.trim() }

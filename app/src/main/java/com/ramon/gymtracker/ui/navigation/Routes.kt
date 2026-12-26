@@ -31,7 +31,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class PhotoCompareRoute(val firstPhotoId: Long, val secondPhotoId: Long)
 @Serializable object PhotoCameraRoute
 @Serializable object CustomExercisesRoute
-@Serializable object AccountRoute
+/** [startGoogle]: abre el selector de Google al entrar (desde la bienvenida). */
+@Serializable data class AccountRoute(val startGoogle: Boolean = false)
 
 data class TopLevelDestination(val route: Any, val label: String, val icon: ImageVector)
 

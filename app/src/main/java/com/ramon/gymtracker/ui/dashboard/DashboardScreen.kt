@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -63,11 +64,13 @@ import com.ramon.gymtracker.domain.formatDuration
 import com.ramon.gymtracker.domain.formatLong
 import com.ramon.gymtracker.domain.relativeLabel
 import com.ramon.gymtracker.domain.toLocalDate
+import com.ramon.gymtracker.ui.appContainer
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.theme.Green
 import com.ramon.gymtracker.ui.training.elapsedLabel
 import com.ramon.gymtracker.ui.training.exerciseCountLabel
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 /**
  * Inicio: qué toca hoy (acción principal), calendario anual de actividad y último entrenamiento.
@@ -78,6 +81,7 @@ fun DashboardScreen(
     onOpenActiveWorkout: () -> Unit,
     onOpenWorkout: (Long) -> Unit,
     onEditRoutine: () -> Unit,
+    onOpenAccount: (google: Boolean) -> Unit,
 ) {
     val viewModel = appViewModel { c, _ -> DashboardViewModel(c) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -128,7 +132,23 @@ fun DashboardScreen(
         }
     }
 
-    if (state.userName == null) {
+    // Una sola vez (al instalar o al actualizar a 1.8.0) se ofrece la cuenta opcional; después, el nombre.
+    val container = appContainer()
+    val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val account by container.accountRepository.state.collectAsStateWithLifecycle(initialValue = null)
+    val scope = rememberCoroutineScope()
+    val offerAccount = settings?.accountOfferShown == false && account != null && account?.session == null
+    fun choose(action: () -> Unit) {
+        scope.launch { container.settingsRepository.setAccountOfferShown() }
+        action()
+    }
+    if (offerAccount) {
+        AccountOfferDialog(
+            onGoogle = { choose { onOpenAccount(true) } },
+            onEmail = { choose { onOpenAccount(false) } },
+            onLater = { choose {} },
+        )
+    } else if (settings != null && state.userName == null) {
         NameDialog(onSave = viewModel::saveName)
     }
 }
@@ -453,6 +473,33 @@ private fun SectionLabel(text: String, padded: Boolean = true) {
 @Composable
 private fun SectionDivider() {
     HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@Composable
+private fun AccountOfferDialog(onGoogle: () -> Unit, onEmail: () -> Unit, onLater: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text("Bienvenido a Gym Tracker") },
+        text = {
+            Column {
+                Text(
+                    "Con una cuenta podrás agregar amigos y compartir tus entrenamientos cuando tú quieras. " +
+                        "Es opcional: la app funciona igual sin cuenta y tus datos se quedan en este teléfono.",
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = onGoogle, modifier = Modifier.fillMaxWidth()) { Text("Continuar con Google") }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onEmail, modifier = Modifier.fillMaxWidth()) { Text("Usar correo y contraseña") }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Puedes hacerlo después en Ajustes › Cuenta.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onLater) { Text("Ahora no") } },
+    )
 }
 
 @Composable

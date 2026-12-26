@@ -419,6 +419,11 @@ class AccountRulesTest {
             accountErrorMessage(400, mapOf("email" to "validation_not_unique"), AccountAction.REGISTER),
         )
         assertEquals("Usuario, correo o contraseña incorrectos", accountErrorMessage(400, emptyMap(), AccountAction.LOGIN))
+        assertEquals("Google no confirmó tu cuenta. Intenta de nuevo.", accountErrorMessage(401, emptyMap(), AccountAction.GOOGLE))
+        assertEquals(
+            "Ese nombre de usuario ya está ocupado",
+            accountErrorMessage(400, mapOf("username" to "validation_not_unique"), AccountAction.GOOGLE),
+        )
         assertEquals("Tu sesión expiró. Vuelve a iniciar sesión.", accountErrorMessage(401, emptyMap(), AccountAction.REFRESH))
         assertTrue(accountErrorMessage(0, emptyMap(), AccountAction.LOGIN).startsWith("No se pudo conectar"))
         assertTrue(accountErrorMessage(429, emptyMap(), AccountAction.LOGIN).startsWith("Demasiados intentos"))

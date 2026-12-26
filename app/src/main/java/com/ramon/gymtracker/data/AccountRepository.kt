@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -43,6 +44,9 @@ data class AccountState(
     val serverUrl: String = AccountRules.DEFAULT_SERVER_URL,
     val session: AccountSession? = null,
 )
+
+/** Cuenta de Google nueva: falta elegir el @usuario. [idToken] sirve para terminar (dura ~1 hora). */
+data class PendingGoogleAccount(val idToken: String, val suggestedName: String)
 
 /** Error del servidor ya traducido al español. */
 class AccountException(message: String, val sessionExpired: Boolean = false) : Exception(message)
@@ -95,6 +99,28 @@ class AccountRepository(private val context: Context) {
             put("password", password)
         }
         saveAuth(request("POST", "/api/collections/users/auth-with-password", body, AccountAction.LOGIN, auth = false))
+    }
+
+    /**
+     * Entra con la cuenta de Google ya verificada por el selector del teléfono. Si es la primera vez,
+     * devuelve [PendingGoogleAccount] para pedir el @usuario y luego llamar a [finishGoogleAccount].
+     */
+    suspend fun loginWithGoogle(idToken: String): PendingGoogleAccount? {
+        val response = request("POST", "/api/gym/google", buildJsonObject { put("idToken", idToken) }, AccountAction.GOOGLE, auth = false)
+        if (response["needsUsername"]?.jsonPrimitive?.booleanOrNull == true) {
+            return PendingGoogleAccount(idToken, response["name"]?.jsonPrimitive?.contentOrNull.orEmpty())
+        }
+        saveAuth(response)
+        return null
+    }
+
+    suspend fun finishGoogleAccount(pending: PendingGoogleAccount, username: String, name: String) {
+        val body = buildJsonObject {
+            put("idToken", pending.idToken)
+            put("username", AccountRules.normalizeUsername(username))
+            put("name", name.trim())
+        }
+        saveAuth(request("POST", "/api/gym/google", body, AccountAction.GOOGLE, auth = false))
     }
 
     /**

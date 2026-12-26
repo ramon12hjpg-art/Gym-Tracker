@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.7.1 (versionCode 13, base de datos versión 4). Actualiza este archivo cada vez
+Estado de la versión 1.8.0 (versionCode 14, base de datos versión 4). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 ## General
@@ -178,6 +178,8 @@ que se agregue o cambie una funcionalidad.
 
 ## Ajustes
 - **Cuenta (opcional, 1.7.0)** en el servidor propio (PocketBase en la laptop):
+  - **Continuar con Google** (1.8.0): selector de cuentas del teléfono; la primera vez pide el
+    @usuario. Al instalar o actualizar se ofrece una vez (Google, correo o "Ahora no").
   - Crear cuenta con correo, nombre de usuario único (`@usuario`: minúsculas, números, punto y guion
     bajo; 3 a 20) y nombre visible opcional. Iniciar sesión con correo o nombre de usuario.
   - Editar nombre de usuario y nombre, cerrar sesión (solo en el teléfono) y eliminar la cuenta del

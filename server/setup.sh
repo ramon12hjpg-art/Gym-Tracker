@@ -44,6 +44,17 @@ if ls "$HERE"/pb_migrations/*.js &>/dev/null; then
   chown -R pocketbase:pocketbase "$PB_DIR/pb_migrations"
 fi
 
+echo "== Código del servidor (pb_hooks: inicio de sesión con Google)"
+if ls "$HERE"/pb_hooks/*.pb.js &>/dev/null; then
+  if grep -q '"PENDIENTE' "$HERE"/pb_hooks/*.pb.js; then
+    echo "AVISO: falta el ID de cliente de Google en pb_hooks; no se instala el inicio con Google."
+  else
+    mkdir -p "$PB_DIR/pb_hooks"
+    install -m 644 "$HERE"/pb_hooks/*.pb.js "$PB_DIR/pb_hooks/"
+    chown -R pocketbase:pocketbase "$PB_DIR/pb_hooks"
+  fi
+fi
+
 echo "== Servicio (arranca solo al prender la laptop; escucha solo en esta máquina)"
 install -m 644 "$HERE/systemd/pocketbase.service" /etc/systemd/system/pocketbase.service
 install -m 755 "$HERE/backup.sh" /usr/local/bin/gymtracker-backup

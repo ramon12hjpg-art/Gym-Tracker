@@ -11,7 +11,9 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   como servicio, respaldo diario al disco duro con 30 días, tapa cerrada sin suspender, batería en
   modo conservación. Aún sin probar en la laptop. Diseño de datos de la red social en `docs/SOCIAL.md`.
 - Guía paso a paso para borrar Windows e instalar Ubuntu Server en la laptop
-  (`server/INSTALAR-UBUNTU.md`).
+  (`server/INSTALAR-UBUNTU.md`). Actualizada tras instalarlo en la laptop: Ubuntu 26.04, disco de
+  respaldos de 2 TB, cable de red obligatorio durante la instalación, Wi-Fi bloqueado por `rfkill`,
+  tapa sin suspender, limpieza del menú de arranque y solución a los errores encontrados.
 
 ## [1.6.2] — 2026-12-25
 

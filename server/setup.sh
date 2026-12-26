@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepara la laptop (Ubuntu Server 24.04) como servidor de la red social de Gym Tracker.
+# Prepara la laptop (Ubuntu Server 26.04 LTS) como servidor de la red social de Gym Tracker.
 # Uso:  sudo PB_VERSION=0.xx.x ./setup.sh
 # Es seguro correrlo varias veces. NO formatea discos ni toca datos existentes de PocketBase.
 set -euo pipefail

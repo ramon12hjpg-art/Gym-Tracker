@@ -41,6 +41,10 @@ data class UserSettings(
     val accountOfferShown: Boolean = false,
     /** Fecha (texto de PocketBase) del aviso más nuevo que ya se vio; lo posterior cuenta como no leído. */
     val noticesSeenAt: String = "",
+    /** Sexo (misma clave que el cuestionario de recomendaciones); null si nunca se eligió. */
+    val sex: Sex? = null,
+    /** Año de nacimiento, solo local (para ajustar los rangos por edad). */
+    val birthYear: Int? = null,
     /** Cuestionario de recomendaciones (objetivo, nivel, días, sexo); null = sin contestar. Solo local. */
     val trainingProfile: TrainingProfile? = null,
 )
@@ -62,6 +66,7 @@ class SettingsRepository(private val context: Context) {
     private val reminderMinutesKey = intPreferencesKey("reminder_minutes")
     private val accountOfferShownKey = booleanPreferencesKey("account_offer_shown")
     private val noticesSeenAtKey = stringPreferencesKey("notices_seen_at")
+    private val birthYearKey = intPreferencesKey("birth_year")
     private val goalKey = stringPreferencesKey("profile_goal")
     private val levelKey = stringPreferencesKey("profile_level")
     private val daysKey = intPreferencesKey("profile_days")
@@ -81,6 +86,8 @@ class SettingsRepository(private val context: Context) {
             reminderMinutes = prefs[reminderMinutesKey] ?: DEFAULT_REMINDER_MINUTES,
             accountOfferShown = prefs[accountOfferShownKey] ?: false,
             noticesSeenAt = prefs[noticesSeenAtKey] ?: "",
+            sex = Sex.fromKey(prefs[sexKey]),
+            birthYear = prefs[birthYearKey],
             trainingProfile = run {
                 val goal = TrainingGoal.fromKey(prefs[goalKey]) ?: return@run null
                 val level = TrainingLevel.fromKey(prefs[levelKey]) ?: return@run null
@@ -97,6 +104,15 @@ class SettingsRepository(private val context: Context) {
             it[levelKey] = profile.level.key
             it[daysKey] = profile.days.coerceIn(1, 7)
             it[sexKey] = profile.sex.key
+        }
+    }
+
+    /** Guarda nombre, sexo y año de nacimiento de la pantalla "Tus datos". */
+    suspend fun setPersonalData(name: String, sex: Sex, birthYear: Int) {
+        context.dataStore.edit {
+            it[userNameKey] = name.trim()
+            it[sexKey] = sex.key
+            it[birthYearKey] = birthYear
         }
     }
 

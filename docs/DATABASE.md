@@ -104,6 +104,9 @@ serie a otro, se borran sus etapas. Al finalizar se borran las etapas con 0 reps
 Índices en `exerciseId` y `date`. Solo los crea el usuario; nunca se generan desde el historial.
 
 ### `body_entries` — registros corporales
+
+Desde la 1.13.0 la pantalla "Tus datos" agrega aquí un registro de hoy con peso y estatura cuando
+cambian (sin cambio de esquema).
 `date` = `LocalDate.toEpochDay()` (día, no instante). Campos opcionales: `weightKg`,
 `bodyFatPercent`, `chestCm`, `waistCm`, `hipCm`, `armCm`, `legCm` y, desde la v3, `heightCm`,
 `leanMassPercent` y `muscleMassPercent`. Las masas se guardan en % del peso; los kg se calculan al

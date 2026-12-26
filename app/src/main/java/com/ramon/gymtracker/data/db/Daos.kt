@@ -415,6 +415,9 @@ interface BodyDao {
 
     @Query("SELECT * FROM body_entries WHERE weightKg IS NOT NULL ORDER BY date DESC, id DESC LIMIT 1")
     suspend fun getLatestWeight(): BodyEntryEntity?
+
+    @Query("SELECT * FROM body_entries WHERE heightCm IS NOT NULL ORDER BY date DESC, id DESC LIMIT 1")
+    fun observeLatestHeight(): Flow<BodyEntryEntity?>
 }
 
 @Dao

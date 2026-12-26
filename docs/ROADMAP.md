@@ -88,12 +88,9 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
   Los avisos y el avance de los retos se actualizan al abrir la app o el Feed (sin segundo plano).
   Pendiente posible: fechas libres en los retos (hoy 3 opciones).
 - [x] Foto de perfil (1.12.0).
-- [ ] Pedido el 2026-12-26: sexo, estatura y peso **obligatorios desde la bienvenida** (muchas funciones
-  dependen de ellos: rangos, IMC, recomendaciones). A quien ya usa la app y le falte alguno, pedirlos una
-  vez al abrirla. Proponer antes cómo encaja con la bienvenida, el cuestionario de recomendaciones
-  (sexo) y el registro corporal (peso y estatura en `body_entries`).
-- [ ] Pedido el 2026-12-26, propuesta aceptada: 1.12 foto de perfil (hecha), 1.13 publicaciones con texto y
-  una foto opcional, 1.14 rangos por músculo (se sube solo el rango y solo si el usuario lo activa;
+- [x] Datos obligatorios (1.13.0): pantalla "Tus datos" con sexo, año, estatura y peso.
+- [ ] Pedido el 2026-12-26, propuesta aceptada: 1.12 foto de perfil (hecha), 1.14 publicaciones con texto y
+  una foto opcional, 1.15 rangos por músculo (se sube solo el rango y solo si el usuario lo activa;
   año de nacimiento en Ajustes, solo local).
   - Perfil más configurable: **foto de perfil** y **publicaciones normales** (texto o foto).
   - **Figura del cuerpo con rango por músculo**: Bronce, Plata, Oro, Platino, Diamante y Heroico,

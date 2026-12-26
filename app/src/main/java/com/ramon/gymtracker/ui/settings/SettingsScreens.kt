@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -157,6 +158,7 @@ fun SettingsScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
+    var showPersonalData by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showRestDialog by rememberSaveable { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
@@ -200,6 +202,14 @@ fun SettingsScreen(
             item {
                 GymCard {
                     ListRowCompact(Icons.Rounded.Badge, Purple, "Nombre", s.userName?.ifBlank { null } ?: "Sin nombre") { showNameDialog = true }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ListRowCompact(
+                        Icons.Rounded.Person,
+                        Purple,
+                        "Mis datos",
+                        listOfNotNull(s.sex?.takeIf { it != com.ramon.gymtracker.domain.Sex.UNSPECIFIED }?.label, s.birthYear?.let { "nacimiento $it" })
+                            .joinToString(" · ").ifEmpty { "Sexo, año de nacimiento, estatura y peso" },
+                    ) { showPersonalData = true }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(Modifier.height(12.dp))
                     Text("Unidad de peso", style = MaterialTheme.typography.bodyLarge)
@@ -349,6 +359,9 @@ fun SettingsScreen(
             },
             confirmButton = { TextButton(onClick = { showRestDialog = false }) { Text("Cerrar") } },
         )
+    }
+    if (showPersonalData) {
+        PersonalDataDialog(required = false, onDone = { showPersonalData = false })
     }
     if (showNameDialog) {
         NameEditDialog(initial = settings?.userName.orEmpty(), onDismiss = { showNameDialog = false }, onSave = viewModel::setName)

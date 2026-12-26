@@ -6,6 +6,22 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.13.0] — 2026-12-26
+
+Datos personales obligatorios. Sin cambios en la estructura de la base de datos (sigue en la versión 5).
+
+### Agregado
+- **Pantalla "Tus datos"** obligatoria al empezar: nombre (opcional), sexo (Hombre o Mujer), año de
+  nacimiento, estatura (cm) y peso (en la unidad elegida). Si ya usas la app y falta alguno, aparece una
+  vez al abrirla con lo que ya tienes prellenado; no se puede cerrar sin completarla.
+- **Ajustes › Mis datos** para cambiarlos después.
+- El sexo es el mismo dato del cuestionario de recomendaciones. El peso y la estatura se guardan como un
+  registro corporal de hoy, solo si cambiaron (guardar sin cambios no toca el historial). El año de
+  nacimiento se guarda solo en el teléfono (ajuste `birth_year`).
+
+### Cambiado
+- El cuestionario de recomendaciones ofrece solo Hombre o Mujer (antes también "Prefiero no decir").
+
 ## [1.12.0] — 2026-12-26
 
 Foto de perfil. Sin cambios en la base de datos del teléfono (sigue en la versión 5) ni dependencias nuevas.

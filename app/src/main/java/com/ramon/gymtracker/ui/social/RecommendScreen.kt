@@ -183,7 +183,7 @@ private fun Questionnaire(initial: TrainingProfile?, modifier: Modifier, onDone:
         item { ChoiceChips("¿Cuánta experiencia tienes?", TrainingLevel.entries, level, { it.label }) { level = it } }
         item { ChoiceChips("¿Cuántos días por semana puedes entrenar?", (2..6).toList(), days, { "$it días" }) { days = it } }
         item {
-            ChoiceChips("Sexo", Sex.entries, sex, { it.label }) { sex = it }
+            ChoiceChips("Sexo", com.ramon.gymtracker.domain.ProfileData.sexOptions, sex, { it.label }) { sex = it }
             Text(
                 "Solo cambia el énfasis (más pierna y glúteo, o más torso). Todas las rutinas sirven para cualquiera.",
                 style = MaterialTheme.typography.bodySmall,

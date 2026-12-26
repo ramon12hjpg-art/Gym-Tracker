@@ -46,6 +46,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.ramon.gymtracker.ui.settings.PersonalDataDialog
+import com.ramon.gymtracker.ui.settings.PersonalDataViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
@@ -137,6 +139,8 @@ fun DashboardScreen(
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val account by container.accountRepository.state.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
+    val personalVm = appViewModel { c, _ -> PersonalDataViewModel(c.settingsRepository, c.database) }
+    val personal by personalVm.data.collectAsStateWithLifecycle()
     val offerAccount = settings?.accountOfferShown == false && account != null && account?.session == null
     fun choose(action: () -> Unit) {
         scope.launch { container.settingsRepository.setAccountOfferShown() }
@@ -148,6 +152,9 @@ fun DashboardScreen(
             onEmail = { choose { onOpenAccount(false) } },
             onLater = { choose {} },
         )
+    } else if (personal?.complete == false) {
+        // 1.13.0: sexo, año de nacimiento, estatura y peso son obligatorios (incluye el nombre opcional).
+        PersonalDataDialog(required = true, onDone = {})
     } else if (settings != null && state.userName == null) {
         NameDialog(onSave = viewModel::saveName)
     }

@@ -1,7 +1,16 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.12.0 (versionCode 18, base de datos versión 5). Actualiza este archivo cada vez
+Estado de la versión 1.13.0 (versionCode 19, base de datos versión 5). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
+
+
+## Tus datos (1.13.0)
+
+- Pantalla obligatoria al empezar (o una vez al abrir la app si falta algo): nombre opcional, sexo
+  (Hombre/Mujer), año de nacimiento (10 a 100 años), estatura (100–250 cm) y peso (25–350 kg, en la
+  unidad elegida). No se puede cerrar sin completarla. Se cambia en Ajustes › Mis datos.
+- Peso y estatura se guardan como registro corporal de hoy solo si cambiaron; sexo y año, en Ajustes.
+  Todo queda en el teléfono.
 
 ## General
 - App **local primero**: todo funciona sin internet y sin cuenta. Desde la 1.7.0 hay una **cuenta

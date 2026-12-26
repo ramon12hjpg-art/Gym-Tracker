@@ -571,3 +571,26 @@ class ChallengesTest {
         assertEquals(true, Challenges.titleError("ab") != null)
     }
 }
+
+class ProfileDataTest {
+    @Test
+    fun requiredDataValidation() {
+        assertEquals(null, ProfileData.heightError(175.0))
+        assertEquals(true, ProfileData.heightError(null) != null)
+        assertEquals(true, ProfileData.heightError(90.0) != null)
+        assertEquals(null, ProfileData.weightError(80.0, WeightUnit.KG))
+        assertEquals(true, ProfileData.weightError(400.0, WeightUnit.KG) != null)
+        assertEquals(null, ProfileData.birthYearError(1995, 2026))
+        assertEquals(true, ProfileData.birthYearError(2020, 2026) != null)
+        assertEquals(true, ProfileData.birthYearError(1900, 2026) != null)
+    }
+
+    @Test
+    fun completeNeedsMaleOrFemale() {
+        assertEquals(true, ProfileData.isComplete(Sex.MALE, 1995, 80.0, 175.0, 2026))
+        assertEquals(false, ProfileData.isComplete(Sex.UNSPECIFIED, 1995, 80.0, 175.0, 2026))
+        assertEquals(false, ProfileData.isComplete(Sex.FEMALE, null, 60.0, 160.0, 2026))
+        assertEquals(false, ProfileData.isComplete(Sex.FEMALE, 1995, null, 160.0, 2026))
+        assertEquals(31, ProfileData.age(1995, 2026))
+    }
+}

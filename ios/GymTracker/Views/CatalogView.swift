@@ -1,12 +1,32 @@
 import SwiftUI
+import SwiftData
 
 struct CatalogView: View {
     @State private var query = ""
+    @State private var creating = false
+    @Query(sort: \CustomExercise.name) private var customs: [CustomExercise]
 
     var body: some View {
         NavigationStack {
             let results = Catalog.search(query)
+            let mine = customs.filter { !$0.archived }.map(\.asCatalog).filter { Catalog.matches($0, query) }
             List {
+                if !mine.isEmpty {
+                    Section("Mis ejercicios") {
+                        ForEach(mine) { exercise in
+                            NavigationLink { ExerciseDetailView(exercise: exercise) } label: {
+                                HStack(spacing: 12) {
+                                    ExerciseThumb(key: exercise.key)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(exercise.name)
+                                        Text([exercise.groupName, exercise.equipmentName].compactMap { $0 }.joined(separator: " · "))
+                                            .font(.subheadline).foregroundStyle(Palette.muted)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 ForEach(MuscleGroups.order, id: \.self) { group in
                     let items = results.filter { $0.group == group }
                     if !items.isEmpty {
@@ -31,8 +51,22 @@ struct CatalogView: View {
             .listStyle(.plain)
             .searchable(text: $query, prompt: "Buscar ejercicio")
             .navigationTitle("Ejercicios")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Menu {
+                        Button { creating = true } label: { Label("Crear ejercicio", systemImage: "plus") }
+                        NavigationLink { ArchivedExercisesView() } label: { Label("Archivados", systemImage: "archivebox") }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Crear ejercicio o ver archivados")
+                }
+            }
+            .sheet(isPresented: $creating) {
+                NavigationStack { CustomExerciseForm() }
+            }
             .overlay {
-                if results.isEmpty { ContentUnavailableView.search(text: query) }
+                if results.isEmpty && mine.isEmpty { ContentUnavailableView.search(text: query) }
             }
         }
     }
@@ -40,6 +74,10 @@ struct CatalogView: View {
 
 struct ExerciseDetailView: View {
     let exercise: CatalogExercise
+    @Query private var customs: [CustomExercise]
+    @State private var editing = false
+
+    private var custom: CustomExercise? { customs.first { $0.key == exercise.key } }
 
     var body: some View {
         ScrollView {
@@ -65,6 +103,14 @@ struct ExerciseDetailView: View {
                         .compactMap { $0 }.joined(separator: " · "))
                         .foregroundStyle(Palette.muted)
                 }
+
+                NavigationLink {
+                    ExerciseProgressView(key: exercise.key, name: custom?.name ?? exercise.name, isTime: exercise.isTime)
+                } label: {
+                    Label("Ver progreso", systemImage: "chart.line.uptrend.xyaxis")
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
 
                 if !(exercise.primary ?? []).isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
@@ -96,5 +142,13 @@ struct ExerciseDetailView: View {
             .padding(20)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if custom != nil {
+                ToolbarItem(placement: .confirmationAction) { Button("Editar") { editing = true } }
+            }
+        }
+        .sheet(isPresented: $editing) {
+            if let custom { NavigationStack { CustomExerciseForm(exercise: custom) } }
+        }
     }
 }

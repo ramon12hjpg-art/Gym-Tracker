@@ -39,6 +39,7 @@ enum Catalog {
     private static let cache = NSCache<NSString, UIImage>()
 
     static func image(_ key: String, index: Int = 0) -> UIImage? {
+        if key.hasPrefix("custom:") { return index == 0 ? customImage(key) : nil }
         let cacheKey = "\(key)/\(index)" as NSString
         if let cached = cache.object(forKey: cacheKey) { return cached }
         guard let url = Bundle.main.url(forResource: "\(index)", withExtension: "jpg", subdirectory: "exercises/\(key)")

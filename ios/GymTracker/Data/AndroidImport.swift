@@ -11,6 +11,7 @@ enum AndroidImport {
         let bodyEntries: Int
         let goals: Int
         let photos: Int
+        let customExercises: Int
     }
 
     private struct Backup: Decodable {
@@ -59,6 +60,9 @@ enum AndroidImport {
         let muscleGroup: String
         let type: String?
         let catalogKey: String?
+        let isArchived: Bool?
+        let equipment: String?
+        let photoFileName: String?
     }
     private struct RoutineDTO: Decodable {
         let dayOfWeek: Int
@@ -120,6 +124,27 @@ enum AndroidImport {
             return "custom:" + name
         }
 
+        // Ejercicios propios (o que no están en el catálogo): se agregan los que falten; los del iPhone no se borran.
+        var existingCustom = Set(try context.fetch(FetchDescriptor<CustomExercise>()).map(\.key))
+        var customCount = 0
+        for dto in backup.exercises {
+            let exerciseKey = key(for: dto.id, fallbackName: dto.name)
+            guard exerciseKey.hasPrefix("custom:"), exerciseKey.count > 7, !existingCustom.contains(exerciseKey) else { continue }
+            let custom = CustomExercise(key: exerciseKey, name: dto.name, group: dto.muscleGroup,
+                                        type: dto.type == "TIME" ? "TIME" : "REPS", equipment: dto.equipment)
+            custom.archived = dto.isArchived ?? false
+            if let photo = dto.photoFileName, let file = zip.entry(named: "photos/" + photo) {
+                let safeName = (photo as NSString).lastPathComponent
+                if !safeName.isEmpty {
+                    try PhotoStore.save(data: zip.extract(file), as: safeName)
+                    custom.photoFileName = safeName
+                }
+            }
+            context.insert(custom)
+            existingCustom.insert(exerciseKey)
+            customCount += 1
+        }
+
         try context.delete(model: SetSegment.self)
         try context.delete(model: WorkoutSet.self)
         try context.delete(model: WorkoutExercise.self)
@@ -130,7 +155,7 @@ enum AndroidImport {
         var skipped = 0
         for item in backup.routineExercises {
             let exerciseKey = key(for: item.exerciseId, fallbackName: "")
-            if exerciseKey.hasPrefix("custom:") { skipped += 1; continue }
+            if !existingCustom.contains(exerciseKey) && Catalog.byKey[exerciseKey] == nil { skipped += 1; continue }
             context.insert(RoutineItem(day: item.dayOfWeek, exerciseKey: exerciseKey, position: item.position))
             routineCount += 1
         }
@@ -249,7 +274,8 @@ enum AndroidImport {
         }
 
         try context.save()
+        Catalog.refreshCustom(context)
         return Summary(workouts: workouts.count, sets: setCount, routineItems: routineCount, skippedRoutine: skipped,
-                       bodyEntries: bodyCount, goals: goalCount, photos: photoCount)
+                       bodyEntries: bodyCount, goals: goalCount, photos: photoCount, customExercises: customCount)
     }
 }

@@ -30,6 +30,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   color de su rango).
 - App de iPhone 0.12.0: tipos de serie (calentamiento, aproximación, drop set, rest-pause, al fallo,
   PR) con etapas y superseries; se importan del respaldo de Android.
+- App de iPhone 0.13.0: gráfica de progreso por ejercicio y ejercicios propios (crear, editar,
+  archivar, foto); se importan del respaldo de Android.
 
 ## [1.20.0] — 2026-12-26
 

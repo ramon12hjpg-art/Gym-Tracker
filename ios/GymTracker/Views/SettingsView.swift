@@ -46,9 +46,9 @@ struct SettingsView: View {
             case .success(let url):
                 do {
                     let summary = try AndroidImport.run(url: url, context: context)
-                    var text = "Se importaron \(summary.workouts) entrenamientos (\(summary.sets) series), \(summary.routineItems) ejercicios de rutina, \(summary.bodyEntries) registros corporales, \(summary.goals) objetivos y \(summary.photos) fotos."
+                    var text = "Se importaron \(summary.workouts) entrenamientos (\(summary.sets) series), \(summary.routineItems) ejercicios de rutina, \(summary.bodyEntries) registros corporales, \(summary.goals) objetivos, \(summary.photos) fotos y \(summary.customExercises) ejercicios propios."
                     if summary.skippedRoutine > 0 {
-                        text += " \(summary.skippedRoutine) ejercicios propios de la rutina no están en el catálogo del iPhone y se omitieron."
+                        text += " \(summary.skippedRoutine) ejercicios de la rutina no se encontraron en el respaldo y se omitieron."
                     }
                     message = text
                 } catch {

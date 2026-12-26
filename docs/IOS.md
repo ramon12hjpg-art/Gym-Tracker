@@ -66,6 +66,20 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Progreso por ejercicio y ejercicios propios (0.13.0)
+
+- Gráfica por ejercicio (`ExerciseProgressView`), con las métricas de Android según el tipo: peso
+  máximo, 1RM estimado (Epley) y volumen; más repeticiones y totales sin peso; mejor tiempo. Mejor
+  marca, última vez, cambio desde el inicio y lista de sesiones que abre cada entrenamiento. Solo
+  series efectivas marcadas. Se abre desde el detalle del ejercicio, Récords y el menú del ejercicio
+  en el entrenamiento.
+- Ejercicios propios (modelo `CustomExercise`): crear (desde Ejercicios o al elegir uno), editar
+  nombre, grupo, tipo, equipo y foto, y archivar (nunca se borran; "Archivados" los muestra). La clave
+  es `custom:` + el nombre original y no cambia, así que el historial importado de Android se enlaza.
+  `Catalog.find(key)` busca en el catálogo y en los propios.
+- El respaldo de Android trae los ejercicios propios (con su foto y si están archivados); se agregan
+  los que falten y la rutina ya no los omite.
+
 ## Tipos de serie y superseries (0.12.0)
 
 - Al tocar el número de una serie se elige su tipo, con los mismos nombres que Android (`kind`:
@@ -178,8 +192,7 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 1. Aviso de subida de rango.
 2. Nota fija del ejercicio, calcular discos y reordenar en el entrenamiento.
-3. Ejercicios propios y archivados.
 4. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
-del JSON incluido (aún sin ejercicios propios ni archivados).
+del JSON incluido; los propios viven en SwiftData.

@@ -15,7 +15,7 @@ struct HomeView: View {
     private var todayGroups: String {
         var seen: [String] = []
         for item in todayItems {
-            if let group = Catalog.byKey[item.exerciseKey]?.group, !seen.contains(group) { seen.append(group) }
+            if let group = Catalog.find(item.exerciseKey)?.group, !seen.contains(group) { seen.append(group) }
         }
         return seen.map { MuscleGroups.displayName($0) }.joined(separator: " · ")
     }

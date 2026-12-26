@@ -160,7 +160,7 @@ enum MuscleRanks {
         let from = now.addingTimeInterval(-Double(windowDays) * 86_400)
         return workouts.filter { $0.finishedAt != nil && $0.startedAt >= from }.flatMap { workout in
             workout.exercises.filter { !$0.isTime }.flatMap { exercise in
-                let catalog = Catalog.byKey[exercise.exerciseKey]
+                let catalog = Catalog.find(exercise.exerciseKey)
                 return exercise.sets.filter(\.counts).map {
                     RankSet(group: exercise.group, exerciseName: exercise.name, catalogKey: catalog?.key,
                             equipment: catalog?.equipment, weightKg: $0.weightKg, reps: $0.reps)

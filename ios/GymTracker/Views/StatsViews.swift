@@ -57,6 +57,9 @@ struct RecordsView: View {
                 Text("Tus récords aparecerán cuando termines entrenamientos.").foregroundStyle(Palette.muted)
             }
             ForEach(records) { record in
+                NavigationLink {
+                    ExerciseProgressView(key: record.key, name: record.name, isTime: record.isTime)
+                } label: {
                 HStack(spacing: 12) {
                     ExerciseThumb(key: record.key, size: 40)
                     VStack(alignment: .leading, spacing: 2) {
@@ -70,6 +73,7 @@ struct RecordsView: View {
                             Text(Self.date.string(from: date)).font(.caption).foregroundStyle(Palette.muted)
                         }
                     }
+                }
                 }
             }
         }

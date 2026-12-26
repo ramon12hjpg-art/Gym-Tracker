@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import UIKit
 
 /// Foto pequeña del ejercicio (o un ícono si no tiene).
@@ -48,21 +49,35 @@ struct CatalogPicker: View {
     let onPick: (CatalogExercise) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @State private var creating = false
+    @Query(filter: #Predicate<CustomExercise> { !$0.archived }, sort: \CustomExercise.name) private var customs: [CustomExercise]
 
     var body: some View {
         NavigationStack {
-            List(Catalog.search(query)) { exercise in
-                Button {
-                    onPick(exercise)
-                    dismiss()
-                } label: {
-                    HStack(spacing: 12) {
-                        ExerciseThumb(key: exercise.key)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(exercise.name).foregroundStyle(.primary)
-                            Text([exercise.groupName, exercise.equipmentName].compactMap { $0 }.joined(separator: " · "))
-                                .font(.subheadline).foregroundStyle(Palette.muted)
+            let mine = customs.map(\.asCatalog).filter { Catalog.matches($0, query) }
+            List {
+                Button { creating = true } label: { Label("Crear ejercicio", systemImage: "plus.circle") }
+                ForEach(mine + Catalog.search(query)) { exercise in
+                    Button {
+                        onPick(exercise)
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 12) {
+                            ExerciseThumb(key: exercise.key)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(exercise.name).foregroundStyle(.primary)
+                                Text([exercise.groupName, exercise.equipmentName].compactMap { $0 }.joined(separator: " · "))
+                                    .font(.subheadline).foregroundStyle(Palette.muted)
+                            }
                         }
+                    }
+                }
+            }
+            .sheet(isPresented: $creating) {
+                NavigationStack {
+                    CustomExerciseForm { created in
+                        onPick(created)
+                        dismiss()
                     }
                 }
             }

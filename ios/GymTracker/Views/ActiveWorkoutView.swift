@@ -12,6 +12,7 @@ struct ActiveWorkoutView: View {
     @State private var restEnd: Date?
     @State private var record: String?
     @State private var linking = false
+    @State private var progressFor: WorkoutExercise?
     @Query(filter: #Predicate<Workout> { $0.finishedAt != nil }) private var finished: [Workout]
     @AppStorage("restSeconds") private var restSeconds = 90
 
@@ -81,7 +82,7 @@ struct ActiveWorkoutView: View {
                     } header: {
                         ExerciseHeader(exercise: exercise, partners: group.filter { $0 !== exercise }.map(\.name), onUnlink: {
                             WorkoutActions.unlinkSuperset(exercise, context: context)
-                        }) {
+                        }, onProgress: { progressFor = exercise }) {
                             WorkoutActions.unlinkSuperset(exercise, context: context)
                             context.delete(exercise)
                             WorkoutActions.save(context)
@@ -136,6 +137,9 @@ struct ActiveWorkoutView: View {
                     Spacer()
                     Button("Listo") { Keyboard.hide() }
                 }
+            }
+            .navigationDestination(item: $progressFor) { exercise in
+                ExerciseProgressView(key: exercise.exerciseKey, name: exercise.name, isTime: exercise.isTime)
             }
             .sheet(isPresented: $linking) {
                 SupersetPicker(candidates: displayed.filter { $0.supersetGroup == nil }) { chosen in
@@ -216,6 +220,7 @@ private struct ExerciseHeader: View {
     let exercise: WorkoutExercise
     let partners: [String]
     let onUnlink: () -> Void
+    let onProgress: () -> Void
     let onRemove: () -> Void
 
     var body: some View {
@@ -232,6 +237,7 @@ private struct ExerciseHeader: View {
             }
             Spacer()
             Menu {
+                Button(action: onProgress) { Label("Ver progreso", systemImage: "chart.line.uptrend.xyaxis") }
                 if exercise.supersetGroup != nil {
                     Button(action: onUnlink) { Label("Quitar de la superserie", systemImage: "link.badge.plus") }
                 }

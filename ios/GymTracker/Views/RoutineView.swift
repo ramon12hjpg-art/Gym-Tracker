@@ -29,7 +29,7 @@ struct RoutineView: View {
     private func summary(_ items: [RoutineItem]) -> String {
         var groups: [String] = []
         for item in items {
-            if let group = Catalog.byKey[item.exerciseKey]?.group, !groups.contains(group) { groups.append(group) }
+            if let group = Catalog.find(item.exerciseKey)?.group, !groups.contains(group) { groups.append(group) }
         }
         return "\(items.count) ejercicios · " + groups.map { MuscleGroups.displayName($0) }.joined(separator: ", ")
     }
@@ -93,7 +93,7 @@ private struct RoutineRow: View {
     @Bindable var item: RoutineItem
 
     var body: some View {
-        let exercise = Catalog.byKey[item.exerciseKey]
+        let exercise = Catalog.find(item.exerciseKey)
         HStack(spacing: 12) {
             ExerciseThumb(key: item.exerciseKey)
             VStack(alignment: .leading, spacing: 2) {

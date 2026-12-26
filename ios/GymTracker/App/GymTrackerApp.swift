@@ -9,11 +9,14 @@ struct GymTrackerApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Palette.green)
         }
-        .modelContainer(for: [RoutineItem.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, SetSegment.self, BodyEntry.self, Goal.self, ProgressPhoto.self])
+        .modelContainer(for: [RoutineItem.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, SetSegment.self, BodyEntry.self, Goal.self, ProgressPhoto.self, CustomExercise.self])
     }
 }
 
 struct RootView: View {
+    @Environment(\.modelContext) private var context
+    @Query private var customExercises: [CustomExercise]
+
     var body: some View {
         TabView {
             HomeView()
@@ -27,5 +30,7 @@ struct RootView: View {
             CommunityView()
                 .tabItem { Label("Comunidad", systemImage: "person.2.fill") }
         }
+        // Mantiene al día la búsqueda por clave de los ejercicios propios.
+        .task(id: customExercises.count) { Catalog.refreshCustom(context) }
     }
 }

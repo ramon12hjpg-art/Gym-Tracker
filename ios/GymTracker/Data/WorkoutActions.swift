@@ -9,7 +9,7 @@ enum WorkoutActions {
         let workout = Workout()
         context.insert(workout)
         for (index, item) in routine.sorted(by: { $0.position < $1.position }).enumerated() {
-            guard let exercise = Catalog.byKey[item.exerciseKey] else { continue }
+            guard let exercise = Catalog.find(item.exerciseKey) else { continue }
             add(exercise, to: workout, position: index, sets: item.targetSets, context: context)
         }
         save(context)

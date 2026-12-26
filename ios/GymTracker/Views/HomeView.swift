@@ -24,9 +24,17 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        SectionLabel(Format.longDate.string(from: .now))
-                        Text("Gym Tracker").font(.largeTitle.bold().width(.condensed))
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            SectionLabel(Format.longDate.string(from: .now))
+                            Text("Gym Tracker").font(.largeTitle.bold().width(.condensed))
+                        }
+                        Spacer()
+                        NavigationLink { SettingsView() } label: {
+                            Image(systemName: "gearshape.fill").font(.title2).foregroundStyle(Palette.muted)
+                                .frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel("Ajustes")
                     }
                     todaySection
                     Divider()

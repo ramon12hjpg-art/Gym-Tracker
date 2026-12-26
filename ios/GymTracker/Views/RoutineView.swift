@@ -97,7 +97,7 @@ private struct RoutineRow: View {
         HStack(spacing: 12) {
             ExerciseThumb(key: item.exerciseKey)
             VStack(alignment: .leading, spacing: 2) {
-                Text(exercise?.name ?? item.exerciseKey).font(.headline)
+                Text(exercise?.name ?? item.exerciseKey.replacingOccurrences(of: "custom:", with: "")).font(.headline)
                 Text(exercise?.groupName ?? "").font(.subheadline).foregroundStyle(Palette.muted)
             }
             Spacer()

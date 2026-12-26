@@ -1,0 +1,58 @@
+import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
+
+struct SettingsView: View {
+    @Environment(\.modelContext) private var context
+    @State private var confirmImport = false
+    @State private var choosingFile = false
+    @State private var message: String?
+
+    var body: some View {
+        List {
+            Section {
+                Button { confirmImport = true } label: {
+                    Label("Importar respaldo de Android", systemImage: "square.and.arrow.down")
+                }
+            } header: {
+                Text("Tus datos")
+            } footer: {
+                Text("En la app de Android ve a Ajustes y exporta un respaldo ZIP; pásalo al iPhone (Archivos, iCloud o correo) y elígelo aquí. Por ahora se importan la rutina y el historial de entrenamientos.")
+            }
+            Section("Acerca de") {
+                LabeledContent("Versión", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+                Text("Ejercicios e imágenes: free-exercise-db (dominio público). Mapa anatómico: react-native-body-highlighter (MIT).")
+                    .font(.footnote).foregroundStyle(Palette.muted)
+            }
+        }
+        .navigationTitle("Ajustes")
+        .alert("Importar respaldo", isPresented: $confirmImport) {
+            Button("Cancelar", role: .cancel) {}
+            Button("Elegir archivo") { choosingFile = true }
+        } message: {
+            Text("La rutina y el historial de este iPhone se reemplazarán por los del respaldo.")
+        }
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip]) { result in
+            switch result {
+            case .success(let url):
+                do {
+                    let summary = try AndroidImport.run(url: url, context: context)
+                    var text = "Se importaron \(summary.workouts) entrenamientos (\(summary.sets) series) y \(summary.routineItems) ejercicios de rutina."
+                    if summary.skippedRoutine > 0 {
+                        text += " \(summary.skippedRoutine) ejercicios propios de la rutina no están en el catálogo del iPhone y se omitieron."
+                    }
+                    message = text
+                } catch {
+                    message = "No se pudo importar: \(error.localizedDescription)"
+                }
+            case .failure(let error):
+                message = "No se pudo abrir el archivo: \(error.localizedDescription)"
+            }
+        }
+        .alert("Importar respaldo", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button("Aceptar", role: .cancel) {}
+        } message: {
+            Text(message ?? "")
+        }
+    }
+}

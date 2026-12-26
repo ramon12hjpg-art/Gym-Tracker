@@ -73,5 +73,8 @@ Hecho el 2026-12-25 (pasos 1 a 4):
   automáticas. Superusuario creado desde el navegador con un túnel
   (`ssh -L 8090:127.0.0.1:8090 ...` y el enlace `pbinstall` de `journalctl -u pocketbase`).
 
-Pendiente: Tailscale (paso 5). Funnel se activa hasta que la app use el servidor (etapa 3), para no
-exponer el panel de PocketBase a internet sin necesidad.
+- Tailscale 1.106.6 conectado a la cuenta del usuario: `gymserver`, `100.107.224.71`. Desactivar
+  "key expiry" de `gymserver` en login.tailscale.com/admin/machines.
+
+Pendiente: `tailscale funnel --bg 8090` hasta que la app use el servidor (etapa 3), para no exponer
+el panel de PocketBase a internet sin necesidad (`tailscale funnel status` hoy: sin configuración).

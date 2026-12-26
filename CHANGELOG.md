@@ -19,6 +19,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.4.0: comentarios, avisos y compartir un entrenamiento terminado en el Feed.
 - App de iPhone 0.5.0: publicar mi rutina, ver rutinas de otros y de la comunidad, y copiarlas.
 - App de iPhone 0.6.0: retos con código (días entrenados o volumen) y tabla de avance.
+- App de iPhone 0.7.0: racha en Inicio, récords por ejercicio, calendario anual de actividad y
+  aviso de récord durante el entrenamiento.
 
 ## [1.20.0] — 2026-12-26
 

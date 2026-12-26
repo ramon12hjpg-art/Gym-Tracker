@@ -66,6 +66,17 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Constancia y récords (0.7.0)
+
+- Inicio muestra la racha actual y la mejor (mismas reglas que Android: los días sin rutina no la
+  cortan; sin rutina cuenta cada día; hoy no la corta mientras no termine).
+- Récords: mayor peso (con sus repeticiones) o más repeticiones/segundos de cada ejercicio, con
+  búsqueda (`Data/Stats.swift`, `Views/StatsViews.swift`).
+- Actividad: calendario anual, un cuadro por día con 4 niveles de verde según las series
+  completadas (cuartiles, como `ActivityCalendar`); tocar un día muestra sus entrenamientos.
+- Aviso de récord durante el entrenamiento cuando una serie supera el mayor peso anterior (de otros
+  entrenamientos y de las demás series de hoy), con vibración.
+
 ## Comunidad (0.3.0)
 
 Pestaña Comunidad, con el mismo servidor PocketBase y las mismas cuentas que Android
@@ -112,7 +123,6 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 2. Importar fotos y registros corporales del respaldo de Android.
 3. Tipos de serie, superseries y notas.
 4. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.
-5. Récords, racha y calendario de actividad.
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido (aún sin ejercicios propios ni archivados).

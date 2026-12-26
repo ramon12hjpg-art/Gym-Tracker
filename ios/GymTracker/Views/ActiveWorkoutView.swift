@@ -10,6 +10,8 @@ struct ActiveWorkoutView: View {
     @State private var confirmFinish = false
     @State private var confirmDiscard = false
     @State private var restEnd: Date?
+    @State private var record: String?
+    @Query(filter: #Predicate<Workout> { $0.finishedAt != nil }) private var finished: [Workout]
     @AppStorage("restSeconds") private var restSeconds = 90
 
     private var completedExercises: Int {
@@ -37,6 +39,7 @@ struct ActiveWorkoutView: View {
                         ForEach(Array(exercise.orderedSets.enumerated()), id: \.element.id) { index, set in
                             SetRow(set: set, number: index + 1, isTime: exercise.isTime) { completed in
                                 restEnd = completed && restSeconds > 0 ? Date.now.addingTimeInterval(Double(restSeconds)) : nil
+                                if completed { checkRecord(set, in: exercise) }
                             }
                         }
                         .onDelete { offsets in
@@ -65,6 +68,21 @@ struct ActiveWorkoutView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .overlay(alignment: .top) {
+                if let record {
+                    Label(record, systemImage: "trophy.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.black)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .background(Palette.green, in: Capsule())
+                        .padding(.top, 8)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .accessibilityAddTraits(.isStaticText)
+                }
+            }
+            .animation(.snappy, value: record)
+            .sensoryFeedback(.success, trigger: record) { _, new in new != nil }
             .safeAreaInset(edge: .bottom) {
                 if let end = restEnd {
                     RestBar(end: end, onChange: { restEnd = $0 }).id(end)
@@ -110,6 +128,22 @@ struct ActiveWorkoutView: View {
             } message: {
                 Text("Se eliminará el entrenamiento en curso y sus series. Esta acción no se puede deshacer.")
             }
+        }
+    }
+
+    /// Aviso de récord: la serie supera el mayor peso de entrenamientos anteriores y de las demás series de hoy.
+    private func checkRecord(_ set: WorkoutSet, in exercise: WorkoutExercise) {
+        guard !exercise.isTime, set.weightKg > 0, set.reps > 0 else { return }
+        let history = Records.previousBestKg(key: exercise.exerciseKey, excluding: workout, in: finished)
+        guard history > 0 else { return }
+        let today = exercise.sets.filter { $0.completed && $0.reps > 0 && $0.persistentModelID != set.persistentModelID }
+            .map(\.weightKg).max() ?? 0
+        let before = max(history, today)
+        guard set.weightKg > before else { return }
+        let message = "Récord en \(exercise.name): \(Format.kg(set.weightKg)) kg (antes \(Format.kg(before)) kg)"
+        record = message
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            if record == message { record = nil }
         }
     }
 

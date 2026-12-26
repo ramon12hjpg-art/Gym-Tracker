@@ -26,6 +26,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ramon.gymtracker
         PRODUCT_NAME: GymTracker
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Gym Tracker
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

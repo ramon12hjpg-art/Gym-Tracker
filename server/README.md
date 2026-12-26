@@ -81,3 +81,9 @@ Etapa 3a (app 1.7.0): migración de cuentas en `pb_migrations/`. Para aplicarla 
 reinicia PocketBase). Luego `sudo tailscale funnel --bg 8090` → `https://gymserver.tailff5fa0.ts.net`.
 El panel de administrador queda bloqueado desde internet (`superuserIPs` = 127.0.0.1); se usa con el
 túnel SSH.
+
+**Aplicado el 2026-12-25:** migración de cuentas activa (respaldo previo `2026-12-25_2008`) y Funnel
+encendido en `https://gymserver.tailff5fa0.ts.net`. Funnel sí envía `X-Forwarded-For` (en `_logs`
+aparece la IP real como `userIP`), así que el límite de peticiones y el bloqueo del panel usan la IP
+del cliente. Ya llegan escaneos automáticos de bots (p. ej. `/storage/logs/laravel.log`): es normal
+en una dirección pública y responden 404.

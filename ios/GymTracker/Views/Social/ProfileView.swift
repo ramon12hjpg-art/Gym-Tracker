@@ -16,6 +16,7 @@ struct ProfileView: View {
     @State private var openPost: FeedPost?
     @State private var routines: [PublishedRoutine] = []
     @State private var publishing = false
+    @State private var comparingRanks = false
 
     var body: some View {
         List {
@@ -71,6 +72,9 @@ struct ProfileView: View {
         .navigationTitle(profile.map { "@\($0.user.username)" } ?? "Perfil")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showAccount) { AccountView() }
+        .navigationDestination(isPresented: $comparingRanks) {
+            if let profile { CompareRanksView(user: profile.user) }
+        }
         .navigationDestination(item: $openPost) { selected in
             PostDetailView(post: selected) { count in
                 if let index = posts.firstIndex(where: { $0.id == selected.id }) { posts[index].comments = count }
@@ -139,19 +143,27 @@ struct ProfileView: View {
                         .buttonStyle(.bordered)
                         .frame(maxWidth: .infinity)
                 }
-            } else if profile.myFollowId == nil {
-                Button { Task { await toggleFollow() } } label: {
-                    Text("Seguir").frame(maxWidth: .infinity, minHeight: 36)
-                }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(Color.black)
-                .disabled(busy)
             } else {
-                Button { Task { await toggleFollow() } } label: {
-                    Text("Siguiendo").frame(maxWidth: .infinity, minHeight: 36)
+                HStack {
+                    if profile.myFollowId == nil {
+                        Button { Task { await toggleFollow() } } label: {
+                            Text("Seguir").frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .foregroundStyle(Color.black)
+                        .disabled(busy)
+                    } else {
+                        Button { Task { await toggleFollow() } } label: {
+                            Text("Siguiendo").frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(busy)
+                    }
+                    Button { comparingRanks = true } label: {
+                        Text("Comparar rangos").frame(maxWidth: .infinity, minHeight: 36)
+                    }
+                    .buttonStyle(.bordered)
                 }
-                .buttonStyle(.bordered)
-                .disabled(busy)
             }
         }
         .padding(.vertical, 8)

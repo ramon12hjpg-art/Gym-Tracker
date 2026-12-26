@@ -31,10 +31,20 @@ struct BodySummarySection: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            NavigationLink { GoalsView() } label: {
-                Label("Objetivos", systemImage: "target").frame(maxWidth: .infinity, minHeight: 36)
+            HStack {
+                NavigationLink { GoalsView() } label: {
+                    Label("Objetivos", systemImage: "target").frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
+                NavigationLink { PhotosView() } label: {
+                    Label("Fotos", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
+                NavigationLink { RanksView() } label: {
+                    Label("Rangos", systemImage: "shield.lefthalf.filled").frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
             }
-            .buttonStyle(.bordered)
         }
     }
 }

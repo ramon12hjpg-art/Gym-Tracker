@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Importa el respaldo ZIP de la app de Android (data.json): rutina, historial, registros corporales y objetivos.
+/// Importa el respaldo ZIP de la app de Android (data.json): rutina, historial, registros corporales, objetivos y fotos.
 enum AndroidImport {
     struct Summary {
         let workouts: Int
@@ -10,6 +10,7 @@ enum AndroidImport {
         let skippedRoutine: Int
         let bodyEntries: Int
         let goals: Int
+        let photos: Int
     }
 
     private struct Backup: Decodable {
@@ -21,6 +22,12 @@ enum AndroidImport {
         let workoutSets: [SetDTO]
         let bodyEntries: [BodyDTO]?
         let goals: [GoalDTO]?
+        let photos: [PhotoDTO]?
+    }
+    private struct PhotoDTO: Decodable {
+        let fileName: String
+        let date: Int64
+        let note: String?
     }
     private struct GoalDTO: Decodable {
         let type: String
@@ -200,8 +207,27 @@ enum AndroidImport {
             }
         }
 
+        // Fotos de progreso: se agregan las que faltan (por nombre de archivo); las del iPhone no se borran.
+        var photoCount = 0
+        if let photos = backup.photos, !photos.isEmpty {
+            let existing = Set(try context.fetch(FetchDescriptor<ProgressPhoto>()).map(\.fileName))
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(identifier: "UTC")
+            formatter.dateFormat = "yyyy-MM-dd"
+            for dto in photos where !existing.contains(dto.fileName) {
+                let safeName = (dto.fileName as NSString).lastPathComponent
+                guard !safeName.isEmpty, let file = zip.entry(named: "photos/" + dto.fileName) else { continue }
+                try PhotoStore.save(data: zip.extract(file), as: safeName)
+                context.insert(ProgressPhoto(fileName: safeName, day: formatter.string(from: Date(timeIntervalSince1970: Double(dto.date) * 86_400)),
+                                             note: dto.note ?? ""))
+                photoCount += 1
+            }
+        }
+
         try context.save()
         return Summary(workouts: workouts.count, sets: setCount, routineItems: routineCount, skippedRoutine: skipped,
-                       bodyEntries: bodyCount, goals: goalCount)
+                       bodyEntries: bodyCount, goals: goalCount, photos: photoCount)
     }
 }

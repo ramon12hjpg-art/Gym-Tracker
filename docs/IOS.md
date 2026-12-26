@@ -66,6 +66,22 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Fotos y rangos (0.10.0)
+
+- Fotos de progreso: modelo `ProgressPhoto` (archivo en Documents/photos, reducido a 2000 px),
+  agregar desde la galería con fecha y nota, ver con el peso más cercano (±7 días), eliminar con
+  confirmación y comparar dos (antes y después, días entre ellas y cambio de peso). Se abren desde
+  "Fotos" en la sección Cuerpo.
+- El respaldo de Android también trae las fotos (`photos` en data.json y la carpeta `photos/` del
+  ZIP). Se agregan las que faltan por nombre de archivo; nunca se borran las del iPhone.
+- Rangos por músculo (`Data/Ranks.swift`): la misma fórmula, cortes, factores y colores que
+  `MuscleRanks` de Android, con las series completadas de los últimos 90 días. Sexo y año de
+  nacimiento se guardan solo en el iPhone (`profile.sex`, `profile.birthYear`); peso y estatura salen
+  de Cuerpo. "Mostrar mis rangos en mi perfil" sube solo el número de rango de cada músculo.
+- Comparar rangos desde el perfil de otra persona (solo si ella los muestra).
+
+Falta del progreso: el mapa anatómico con los rangos por músculo y el aviso de subida de rango.
+
 ## Objetivos (0.9.0)
 
 - Modelo SwiftData nuevo `Goal` (migración ligera, igual que `BodyEntry`): peso corporal, peso en
@@ -138,10 +154,10 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 ## Pendiente (por fases)
 
-1. Rangos por músculo y comparar rangos (necesita registros corporales en iPhone).
-2. Importar fotos del respaldo de Android.
-3. Tipos de serie, superseries y notas.
-4. Progreso: fotos, rangos y mapa anatómico.
+1. Mapa anatómico con rangos y aviso de subida de rango.
+2. Tipos de serie, superseries y notas.
+3. Ejercicios propios y archivados.
+4. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido (aún sin ejercicios propios ni archivados).

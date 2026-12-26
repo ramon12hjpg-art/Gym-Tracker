@@ -24,6 +24,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.8.0: registros corporales (peso, composición y medidas) con gráfica e IMC; se
   importan también del respaldo de Android.
 - App de iPhone 0.9.0: objetivos (peso, ejercicio o personales) con avance; se importan del respaldo.
+- App de iPhone 0.10.0: fotos de progreso (comparar antes y después, importar del respaldo) y rangos
+  por músculo con la misma fórmula que Android, mostrarlos en el perfil y compararlos.
 
 ## [1.20.0] — 2026-12-26
 

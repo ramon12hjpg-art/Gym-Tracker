@@ -1,5 +1,7 @@
 package com.ramon.gymtracker.ui.dashboard
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -101,29 +103,34 @@ fun ActivityCalendarGrid(
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(CellGap)) {
-                weeks.forEach { week ->
-                    Column(verticalArrangement = Arrangement.spacedBy(CellGap)) {
-                        week.forEach { date ->
-                            val level = date?.let { levels[it] } ?: 0
-                            val color = when {
-                                date == null -> Color.Transparent
-                                date.isAfter(today) -> FutureCell
-                                else -> activityColor(level)
-                            }
-                            Box(
-                                Modifier
-                                    .size(CellSize)
-                                    .background(color, RoundedCornerShape(2.dp))
-                                    .then(
-                                        if (date != null && level > 0) {
-                                            Modifier
-                                                .semantics { contentDescription = "Entrenaste el ${date.formatShort()}" }
-                                                .clickable { onDayClick(date) }
-                                        } else Modifier
-                                    )
-                                    .then(if (date == today) Modifier.border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant, RoundedCornerShape(2.dp)) else Modifier),
-                            )
+            // 1.20.0: un solo Canvas en lugar de un cuadro por día (menos trabajo de Compose).
+            val outline = MaterialTheme.colorScheme.onSurfaceVariant
+            val cell = with(density) { CellSize.toPx() }
+            val gap = with(density) { CellGap.toPx() }
+            val radius = with(density) { 2.dp.toPx() }
+            val stroke = with(density) { 1.dp.toPx() }
+            val trainedDays = levels.count { (d, l) -> l > 0 && d.year == year }
+            androidx.compose.foundation.Canvas(
+                Modifier
+                    .size(width = (CellSize + CellGap) * weeks.size - CellGap, height = (CellSize + CellGap) * 7 - CellGap)
+                    .semantics { contentDescription = "Actividad de $year: $trainedDays días entrenados" }
+                    .pointerInput(weeks, levels) {
+                        detectTapGestures { offset ->
+                            val date = weeks.getOrNull((offset.x / (cell + gap)).toInt())?.getOrNull((offset.y / (cell + gap)).toInt())
+                            if (date != null && (levels[date] ?: 0) > 0) onDayClick(date)
+                        }
+                    },
+            ) {
+                weeks.forEachIndexed { column, week ->
+                    week.forEachIndexed { row, date ->
+                        if (date == null) return@forEachIndexed
+                        val color = if (date.isAfter(today)) FutureCell else activityColor(levels[date] ?: 0)
+                        val topLeft = androidx.compose.ui.geometry.Offset(column * (cell + gap), row * (cell + gap))
+                        val cellSize = androidx.compose.ui.geometry.Size(cell, cell)
+                        val corner = androidx.compose.ui.geometry.CornerRadius(radius, radius)
+                        drawRoundRect(color, topLeft, cellSize, corner)
+                        if (date == today) {
+                            drawRoundRect(outline, topLeft, cellSize, corner, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
                         }
                     }
                 }

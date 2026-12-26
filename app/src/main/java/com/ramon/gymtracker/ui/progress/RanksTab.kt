@@ -188,3 +188,41 @@ private fun RankRow(name: String, rank: MuscleRank?, unit: WeightUnit) {
         )
     }
 }
+
+/** Pide a Progreso abrir una sección al entrar (por ejemplo, Rangos desde el Perfil). Se usa una vez. */
+object ProgressTabRequest {
+    const val RANKS = 4
+    private var pending: Int? = null
+    fun request(tab: Int) { pending = tab }
+    fun take(): Int? = pending.also { pending = null }
+}
+
+/**
+ * Figura de rangos como pieza principal del Perfil propio (1.20.0). Se calcula en el teléfono, así
+ * que se ve también sin cuenta. Sin datos personales o sin series recientes no muestra nada.
+ */
+@Composable
+fun MyRanksCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val viewModel = appViewModel { c, _ -> RanksViewModel(c.rankRepository, c.settingsRepository, c.accountRepository) }
+    val result by viewModel.result.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.refresh() }
+    val r = result ?: return
+    if (r.body == null || r.ranks.isEmpty()) return
+    GymCard(modifier = modifier, onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Tus rangos", style = MaterialTheme.typography.titleMedium)
+                val top = r.ranks.values.maxByOrNull { it.rank.ordinal }
+                if (top != null) {
+                    Text(
+                        "Mejor: ${top.group.displayName} en ${top.rank.label}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text("Ver detalle", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
+        RankMap(r.ranks.mapValues { it.value.rank }, Modifier.fillMaxWidth().padding(top = 12.dp))
+    }
+}

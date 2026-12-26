@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Share
@@ -88,11 +89,14 @@ fun DashboardScreen(
 ) {
     val viewModel = appViewModel { c, _ -> DashboardViewModel(c) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val lastExtra by viewModel.lastExtra.collectAsStateWithLifecycle()
+    val rankUps by viewModel.rankUps.collectAsStateWithLifecycle()
     var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
     if (!state.loaded) return
 
     Scaffold { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
+            // 1.20.0: primero lo que toca hoy; la racha y la semana van juntas después.
             item { Header(state) }
             item {
                 TodaySection(
@@ -101,6 +105,14 @@ fun DashboardScreen(
                     onStart = { viewModel.startToday(onOpenActiveWorkout) },
                     onEditRoutine = onEditRoutine,
                 )
+            }
+            item { SectionDivider() }
+            item {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+                    StreakRow(state)
+                    Spacer(Modifier.height(16.dp))
+                    WeekRow(state.week)
+                }
             }
             item { SectionDivider() }
             item {
@@ -117,7 +129,12 @@ fun DashboardScreen(
                 item { SectionDivider() }
                 item {
                     SectionLabel("ÚLTIMO ENTRENAMIENTO")
-                    WorkoutLine(last, showRelativeDate = true) { onOpenWorkout(last.id) }
+                    WorkoutLine(
+                        last,
+                        showRelativeDate = true,
+                        extra = lastExtra?.takeIf { it.workoutId == last.id },
+                        unit = state.unit,
+                    ) { onOpenWorkout(last.id) }
                 }
             }
         }
@@ -134,6 +151,8 @@ fun DashboardScreen(
             Spacer(Modifier.height(24.dp))
         }
     }
+
+    if (rankUps.isNotEmpty()) RankUpDialog(rankUps, onDismiss = viewModel::rankUpsShown)
 
     // Una sola vez (al instalar o al actualizar a 1.8.0) se ofrece la cuenta opcional; después, el nombre.
     val container = appContainer()
@@ -181,10 +200,6 @@ private fun Header(state: DashboardUiState) {
                 Icon(Icons.Rounded.Share, contentDescription = "Compartir racha", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Spacer(Modifier.height(16.dp))
-        StreakRow(state)
-        Spacer(Modifier.height(16.dp))
-        WeekRow(state.week)
     }
     if (showShare) {
         ShareCardDialog(streakShareCard(state), onDismiss = { showShare = false })
@@ -467,7 +482,13 @@ private fun CalendarSection(state: DashboardUiState, onYear: (Int) -> Unit, onDa
 }
 
 @Composable
-private fun WorkoutLine(summary: WorkoutSummary, showRelativeDate: Boolean, onClick: () -> Unit) {
+private fun WorkoutLine(
+    summary: WorkoutSummary,
+    showRelativeDate: Boolean,
+    extra: LastWorkoutExtra? = null,
+    unit: com.ramon.gymtracker.domain.WeightUnit = com.ramon.gymtracker.domain.WeightUnit.KG,
+    onClick: () -> Unit,
+) {
     val date = summary.startedAt.toLocalDate()
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -489,6 +510,28 @@ private fun WorkoutLine(summary: WorkoutSummary, showRelativeDate: Boolean, onCl
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (extra != null && (extra.volumeKg > 0 || extra.records > 0)) {
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (extra.volumeKg > 0) {
+                        com.ramon.gymtracker.ui.components.ValueWithUnit(
+                            com.ramon.gymtracker.domain.formatNumber(unit.fromKg(extra.volumeKg), 0),
+                            "${unit.label} de volumen",
+                            style = com.ramon.gymtracker.ui.theme.NumericMediumStyle,
+                        )
+                    }
+                    if (extra.records > 0) {
+                        Spacer(Modifier.width(16.dp))
+                        Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            countLabel(extra.records, "récord", "récords"),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -553,3 +596,34 @@ private fun NameDialog(onSave: (String) -> Unit) {
         dismissButton = { TextButton(onClick = { onSave("") }) { Text("Omitir") } },
     )
 }
+
+/** Celebración al subir de rango (1.20.0): el color del metal de cada grupo y una vibración. */
+@Composable
+private fun RankUpDialog(ups: List<com.ramon.gymtracker.domain.MuscleRank>, onDismiss: () -> Unit) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS) }
+    val top = com.ramon.gymtracker.ui.theme.RankColors[ups.first().rank.ordinal]
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = top, modifier = Modifier.size(40.dp)) },
+        title = { Text(if (ups.size == 1) "Subiste de rango" else "Subiste de rango en ${ups.size} músculos") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ups.forEach { r ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.ramon.gymtracker.ui.progress.RankDot(r.rank, 14)
+                        Spacer(Modifier.width(10.dp))
+                        Text(r.group.displayName, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Text(
+                            r.rank.label,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = com.ramon.gymtracker.ui.theme.RankColors[r.rank.ordinal],
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Genial") } },
+    )
+}
+

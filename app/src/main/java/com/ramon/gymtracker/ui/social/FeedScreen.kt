@@ -2,6 +2,11 @@
 
 package com.ramon.gymtracker.ui.social
 
+import com.ramon.gymtracker.ui.components.EmptyState
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -228,7 +233,24 @@ LazyColumn(
                     }
                 }
                 if (state.loading && !state.loaded) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
-                if (state.loaded) {
+                // 1.20.0: si no hay nada que mostrar, un solo estado vacío con acciones en lugar de tres tarjetas.
+                val allEmpty = state.posts.isEmpty() && state.following.isEmpty() && state.popular.isEmpty()
+                if (state.loaded && allEmpty) {
+                    item {
+                        EmptyState(
+                            icon = Icons.Rounded.Groups,
+                            title = "Tu Feed está vacío",
+                            message = "Sigue a tus amigos para ver sus entrenamientos y rutinas, o publica el tuyo.",
+                            action = {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Button(onClick = onSearch) { Text("Buscar personas") }
+                                    TextButton(onClick = { newPost = true }) { Text("Publicar algo") }
+                                }
+                            },
+                        )
+                    }
+                }
+                if (state.loaded && !allEmpty) {
                     item { SectionTitle("Publicaciones") }
                     if (state.posts.isEmpty()) {
                         item {

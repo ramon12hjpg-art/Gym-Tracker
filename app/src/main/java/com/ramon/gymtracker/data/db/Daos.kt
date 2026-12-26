@@ -313,6 +313,36 @@ interface WorkoutDao {
     )
     suspend fun rankSetsSince(fromMillis: Long): List<RankSetRow>
 
+    /** Mayor peso de series efectivas marcadas de un ejercicio en entrenamientos terminados antes de [beforeMillis] (1.20.0). */
+    @Query(
+        """SELECT MAX(s.weightKg) FROM workout_sets s
+           JOIN workout_exercises we ON s.workoutExerciseId = we.id
+           JOIN workouts w ON we.workoutId = w.id
+           WHERE we.exerciseId = :exerciseId AND w.finishedAt IS NOT NULL AND w.startedAt < :beforeMillis
+             AND s.isCompleted = 1 AND s.reps > 0 AND s.type NOT IN ('WARMUP', 'APPROACH')"""
+    )
+    suspend fun bestWeightBefore(exerciseId: Long, beforeMillis: Long): Double?
+
+    /**
+     * Ejercicios de un entrenamiento cuyo mayor peso superó todo lo anterior (récords de peso del día,
+     * 1.20.0). Un ejercicio sin historial previo no cuenta.
+     */
+    @Query(
+        """SELECT COUNT(*) FROM (
+               SELECT we.exerciseId AS ex, MAX(s.weightKg) AS best FROM workout_sets s
+               JOIN workout_exercises we ON s.workoutExerciseId = we.id
+               WHERE we.workoutId = :workoutId AND s.isCompleted = 1 AND s.reps > 0 AND s.weightKg > 0
+                 AND s.type NOT IN ('WARMUP', 'APPROACH')
+               GROUP BY we.exerciseId) cur
+           WHERE cur.best > (
+               SELECT MAX(s2.weightKg) FROM workout_sets s2
+               JOIN workout_exercises we2 ON s2.workoutExerciseId = we2.id
+               JOIN workouts w2 ON we2.workoutId = w2.id
+               WHERE we2.exerciseId = cur.ex AND w2.finishedAt IS NOT NULL AND w2.startedAt < :startedAt
+                 AND s2.isCompleted = 1 AND s2.reps > 0 AND s2.type NOT IN ('WARMUP', 'APPROACH'))"""
+    )
+    suspend fun weightRecordCount(workoutId: Long, startedAt: Long): Int
+
     /** Entrenamientos terminados entre dos instantes (epoch ms, fin exclusivo). */
     @Query(
         """SELECT w.id, w.startedAt, w.finishedAt,

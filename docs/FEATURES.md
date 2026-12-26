@@ -27,6 +27,8 @@ que se agregue o cambie una funcionalidad.
 - Ícono adaptativo con versión monocromática.
 
 ## Inicio
+- Orden (1.20.0): fecha y saludo → **Hoy** → racha y semana en un bloque → actividad → último
+  entrenamiento.
 - Fecha y saludo con el nombre (se pregunta una sola vez).
 - **Racha**:
   - Número grande de días de racha con un ícono de fuego (gris cuando no hay racha) y una línea de
@@ -48,7 +50,10 @@ que se agregue o cambie una funcionalidad.
   - Al tocar un día abre su entrenamiento (o la lista, si hubo varios).
   - Hoy se marca con borde; los días futuros aparecen apagados.
 - Días entrenados esta semana (debajo del calendario).
-- Último entrenamiento, que lleva a su detalle.
+- Último entrenamiento, que lleva a su detalle, con su volumen total y cuántos récords de peso hubo
+  (1.20.0).
+- **Subida de rango** (1.20.0): al terminar un entrenamiento, si algún músculo subió de rango aparece
+  un aviso con el color del metal y vibración.
 - **Compartir racha** (botón junto al saludo): tarjeta de imagen con la racha, la mejor racha y la semana.
 
 ## Rutina (pestaña Entrenar)
@@ -84,6 +89,9 @@ que se agregue o cambie una funcionalidad.
   regresa. En Feed y Perfil se puede deslizar hacia abajo para recargar.
 
 ## Entrenamiento
+- **Nuevo récord** (1.20.0): al marcar una serie que supera tu mayor peso anterior en ese ejercicio
+  aparece un aviso verde arriba, con vibración, una vez por ejercicio. No cuenta calentamientos ni
+  aproximaciones.
 - **Barra de acción inferior (1.16.0)** en cada ejercicio: marcar la siguiente serie, pasar al
   siguiente ejercicio y flechas de anterior/siguiente. Vibra al marcar. Barra de avance y "Finalizar
   entrenamiento" al final de la lista. La foto y la figura se pliegan si ya hay registro anterior.
@@ -209,7 +217,12 @@ que se agregue o cambie una funcionalidad.
   - "Mostrar mis rangos en mi perfil" (requiere cuenta, apagado por defecto): sube solo el rango de
     cada músculo. Quien lo muestra tiene "Comparar rangos" en su perfil.
 
+## Perfil: tus rangos (1.20.0)
+- Arriba del Perfil propio, con o sin cuenta: la figura de rangos y tu mejor músculo. "Ver detalle"
+  abre Progreso › Rangos.
+
 ## Red social (1.9.0, requiere cuenta)
+- Feed vacío (1.20.0): un solo aviso con "Buscar personas" y "Publicar algo".
 - **Perfil**: inicial como avatar, nombre, @usuario, frase editable (hasta 150), seguidores y
   siguiendo; botones "Editar perfil" y "Cuenta"; lista de rutinas publicadas y de personas seguidas.
   Sin sesión muestra "Únete a la comunidad" y el acceso a rutinas recomendadas.

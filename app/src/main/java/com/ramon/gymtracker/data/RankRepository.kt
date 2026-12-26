@@ -27,6 +27,19 @@ class RankRepository(
     private val social: SocialRepository,
 ) {
     private val syncing = Mutex()
+    private val checking = Mutex()
+
+    /**
+     * Compara los rangos actuales con los últimos vistos, guarda los actuales y devuelve los grupos que
+     * subieron (1.20.0). La primera vez solo guarda. Sin datos personales no hace nada.
+     */
+    suspend fun checkRankUps(): List<MuscleRank> = checking.withLock {
+        val result = compute()
+        if (result.body == null) return@withLock emptyList()
+        val previous = settings.settings.first().lastRanks?.let { MuscleRanks.decode(it) }
+        settings.setLastRanks(MuscleRanks.encode(result.ranks))
+        MuscleRanks.rankUps(previous, result.ranks)
+    }
 
     suspend fun compute(): RankResult {
         val s = settings.settings.first()

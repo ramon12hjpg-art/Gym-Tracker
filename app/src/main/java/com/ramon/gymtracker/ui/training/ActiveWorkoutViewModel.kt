@@ -46,6 +46,9 @@ data class ActiveWorkoutUiState(
     val completedSetCount: Int get() = workout?.exercises?.sumOf { e -> e.sets.count { it.isCompleted } } ?: 0
 }
 
+/** Nuevo récord de peso al marcar una serie (1.20.0): se celebra una vez por ejercicio y entrenamiento. */
+data class RecordEvent(val exerciseName: String, val weightKg: Double, val previousKg: Double)
+
 sealed interface FinishResult {
     data class Saved(val workoutId: Long) : FinishResult
     data object Discarded : FinishResult
@@ -128,10 +131,32 @@ class ActiveWorkoutViewModel(
     fun removeExercise(workoutExerciseId: Long) = launch { repository.removeExercise(workoutExerciseId) }
     fun unlinkSuperset(workoutExerciseId: Long) = launch { repository.unlinkSuperset(workoutExerciseId) }
 
+    private val _record = MutableStateFlow<RecordEvent?>(null)
+    val record: StateFlow<RecordEvent?> = _record.asStateFlow()
+    private val celebrated = mutableSetOf<Long>()
+
+    fun recordShown() { _record.value = null }
+
     /** Marca o desmarca una serie. Al marcarla arranca el descanso configurado. */
     fun setCompleted(setId: Long, completed: Boolean, startRest: Boolean = true) = launch {
         repository.updateSetCompleted(setId, completed)
         if (completed && startRest && !isEditing) container.restTimer.start(uiState.value.restSeconds)
+        if (completed && !isEditing) checkRecord(setId)
+    }
+
+    /** Compara la serie con el mejor peso de entrenamientos anteriores del mismo ejercicio. */
+    private suspend fun checkRecord(setId: Long) {
+        val workout = uiState.value.workout ?: return
+        val item = workout.exercises.firstOrNull { e -> e.sets.any { it.id == setId } } ?: return
+        val set = item.sets.first { it.id == setId }
+        if (set.type == SetType.WARMUP || set.type == SetType.APPROACH || set.weightKg <= 0.0 || set.reps <= 0) return
+        val exerciseId = item.exercise.exerciseId
+        if (exerciseId in celebrated) return
+        val best = workoutDao.bestWeightBefore(exerciseId, workout.workout.startedAt) ?: return
+        if (set.weightKg > best + 1e-6) {
+            celebrated += exerciseId
+            _record.value = RecordEvent(item.exercise.exerciseName, set.weightKg, best)
+        }
     }
 
     fun adjustRest(delta: Int) = container.restTimer.adjust(delta)

@@ -167,4 +167,24 @@ object MuscleRanks {
 
     /** Lo que se sube al perfil: solo el rango de cada grupo ("PECHO" → 2). */
     fun shareable(ranks: Map<MuscleGroup, MuscleRank>): Map<String, Int> = ranks.mapKeys { it.key.name }.mapValues { it.value.rank.ordinal }
+
+    /** Rangos guardados en ajustes para detectar subidas (1.20.0): "ESPALDA:3,PECHO:2". */
+    fun encode(ranks: Map<MuscleGroup, MuscleRank>): String =
+        ranks.entries.sortedBy { it.key.name }.joinToString(",") { "${it.key.name}:${it.value.rank.ordinal}" }
+
+    fun decode(text: String): Map<String, Int> = text.split(',').mapNotNull { part ->
+        val pieces = part.split(':')
+        if (pieces.size != 2) null else pieces[1].trim().toIntOrNull()?.let { pieces[0].trim() to it }
+    }.toMap()
+
+    /**
+     * Grupos que subieron de rango respecto a [previous], del rango más alto al más bajo. Sin registro
+     * anterior (primera vez) no hay subidas; un grupo que antes no tenía rango tampoco cuenta.
+     */
+    fun rankUps(previous: Map<String, Int>?, current: Map<MuscleGroup, MuscleRank>): List<MuscleRank> {
+        if (previous == null) return emptyList()
+        return current.values
+            .filter { r -> previous[r.group.name]?.let { r.rank.ordinal > it } == true }
+            .sortedByDescending { it.rank.ordinal }
+    }
 }

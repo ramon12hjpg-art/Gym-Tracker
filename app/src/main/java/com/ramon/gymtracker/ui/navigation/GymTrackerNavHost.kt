@@ -217,6 +217,10 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                         onAccount = { navController.navigate(AccountRoute()) },
                         onRecommend = { navController.navigate(RecommendRoute) },
                         onOpenPost = { navController.navigate(PostDetailRoute(it)) },
+                        onOpenRanks = {
+                            com.ramon.gymtracker.ui.progress.ProgressTabRequest.request(com.ramon.gymtracker.ui.progress.ProgressTabRequest.RANKS)
+                            navController.navigateToTopLevel(ProgressRoute)
+                        },
                     )
                 }
                 composable<UserProfileRoute> { entry ->

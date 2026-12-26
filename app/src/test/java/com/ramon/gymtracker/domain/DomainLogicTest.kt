@@ -637,4 +637,23 @@ class MuscleRanksTest {
         assertEquals(Rank.HEROICO, MuscleRanks.rankFor(5.0, MuscleRanks.cutoffs(back, Sex.MALE)))
         assertEquals(Rank.BRONCE, MuscleRanks.rankFor(0.1, MuscleRanks.cutoffs(back, Sex.MALE)))
     }
+
+    @Test
+    fun rankUpsOnlyCountIncreases() {
+        fun r(g: MuscleGroup, rank: Rank) = MuscleRank(g, rank, 1.0, "x", 50.0, 5, null)
+        val current = mapOf(
+            MuscleGroup.PECHO to r(MuscleGroup.PECHO, Rank.ORO),
+            MuscleGroup.ESPALDA to r(MuscleGroup.ESPALDA, Rank.PLATA),
+            MuscleGroup.ABDOMEN to r(MuscleGroup.ABDOMEN, Rank.DIAMANTE),
+        )
+        val encoded = MuscleRanks.encode(current)
+        assertEquals("ABDOMEN:4,ESPALDA:1,PECHO:2", encoded)
+        assertEquals(mapOf("ABDOMEN" to 4, "ESPALDA" to 1, "PECHO" to 2), MuscleRanks.decode(encoded))
+        // Primera vez: no hay subidas.
+        assertTrue(MuscleRanks.rankUps(null, current).isEmpty())
+        // Pecho sube de Plata a Oro, Espalda baja, Abdomen no tenía rango antes.
+        val ups = MuscleRanks.rankUps(mapOf("PECHO" to 1, "ESPALDA" to 2), current)
+        assertEquals(listOf(MuscleGroup.PECHO), ups.map { it.group })
+        assertTrue(MuscleRanks.decode("basura,PECHO:x,:").isEmpty())
+    }
 }

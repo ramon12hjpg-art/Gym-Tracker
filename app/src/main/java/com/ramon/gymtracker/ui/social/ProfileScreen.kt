@@ -220,6 +220,7 @@ fun ProfileScreen(
     onRecommend: () -> Unit,
     onOpenPost: (String) -> Unit = {},
     onCompareRanks: (String) -> Unit = {},
+    onOpenRanks: () -> Unit = {},
 ) {
     val viewModel = appViewModel { c, _ -> ProfileViewModel(userId, c.accountRepository, c.socialRepository, c.database, c.workoutPostRepository, c.settingsRepository) }
     val unit by viewModel.unit.collectAsStateWithLifecycle()
@@ -261,6 +262,8 @@ fun ProfileScreen(
     ) { padding ->
         if (signedIn == false) {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+                // 1.20.0: los rangos se calculan en el teléfono, así que se ven también sin cuenta.
+                if (mine) item { com.ramon.gymtracker.ui.progress.MyRanksCard(onOpenRanks, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                 item {
                     LoginPrompt(
                         "Tu perfil muestra tus rutinas publicadas para que otras personas las copien. La app funciona igual sin cuenta.",
@@ -278,6 +281,7 @@ LazyColumn(
             contentPadding = ScreenPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (mine) item { com.ramon.gymtracker.ui.progress.MyRanksCard(onOpenRanks) }
             state.error?.let { error ->
                 item {
                     GymCard {

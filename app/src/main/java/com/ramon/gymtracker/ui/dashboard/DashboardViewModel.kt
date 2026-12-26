@@ -1,5 +1,9 @@
 package com.ramon.gymtracker.ui.dashboard
 
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ramon.gymtracker.AppContainer
@@ -47,11 +51,48 @@ data class DashboardUiState(
     val scheduledDaysPerWeek: Int = 0,
     val lastWorkout: WorkoutSummary? = null,
     val calendar: CalendarState = CalendarState(LocalDate.now().year),
+    val unit: com.ramon.gymtracker.domain.WeightUnit = com.ramon.gymtracker.domain.WeightUnit.KG,
 )
+
+/** Datos extra del último entrenamiento en Inicio (1.20.0). */
+data class LastWorkoutExtra(val workoutId: Long, val volumeKg: Double, val records: Int)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModel(private val container: AppContainer) : ViewModel() {
     private val db = container.database
+
+    private val lastId = db.workoutDao().observeFinishedSummaries()
+        .map { it.firstOrNull() }
+        .distinctUntilChanged { a, b -> a?.id == b?.id && a?.finishedAt == b?.finishedAt }
+
+    /** Volumen y récords de peso del último entrenamiento. */
+    val lastExtra: StateFlow<LastWorkoutExtra?> = lastId
+        .mapLatest { w ->
+            w?.let {
+                val dao = db.workoutDao()
+                LastWorkoutExtra(
+                    it.id,
+                    dao.volumesBetween(it.startedAt, it.startedAt + 1).firstOrNull()?.volumeKg ?: 0.0,
+                    dao.weightRecordCount(it.id, it.startedAt),
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _rankUps = MutableStateFlow<List<com.ramon.gymtracker.domain.MuscleRank>>(emptyList())
+    /** Grupos que subieron de rango desde la última vez (se revisa al abrir y al terminar un entrenamiento). */
+    val rankUps: StateFlow<List<com.ramon.gymtracker.domain.MuscleRank>> = _rankUps.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            lastId.collect {
+                val ups = runCatching { container.rankRepository.checkRankUps() }.getOrDefault(emptyList())
+                if (ups.isNotEmpty()) _rankUps.value = ups
+            }
+        }
+    }
+
+    fun rankUpsShown() { _rankUps.value = emptyList() }
     private val selectedYear = MutableStateFlow(LocalDate.now().year)
 
     private val yearSummaries = selectedYear.flatMapLatest { year ->
@@ -69,7 +110,7 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
         container.settingsRepository.settings,
         db.workoutDao().observeActiveWorkout(),
     ) { all, year, weekPlan, settings, active ->
-        buildState(all, year, weekPlan, settings.userName, active?.workout?.startedAt)
+        buildState(all, year, weekPlan, settings.userName, active?.workout?.startedAt).copy(unit = settings.weightUnit)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 
     fun saveName(name: String) {

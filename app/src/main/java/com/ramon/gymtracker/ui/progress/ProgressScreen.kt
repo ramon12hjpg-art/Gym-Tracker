@@ -104,6 +104,7 @@ fun ProgressScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val exerciseHistory by viewModel.exerciseHistory.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { ProgressTabRequest.take()?.let { selectedTab = it } }
     var showBodyDialog by rememberSaveable { mutableStateOf(false) }
     var showGoalDialog by rememberSaveable { mutableStateOf(false) }
     var showPhotoMenu by remember { mutableStateOf(false) }
@@ -133,7 +134,10 @@ fun ProgressScreen(
                         else -> showPhotoMenu = true
                     }
                 }) {
-                    Icon(if (selectedTab == 2) Icons.Rounded.AddAPhoto else Icons.Rounded.Add, contentDescription = "Agregar")
+                    Icon(
+                        if (selectedTab == 2) Icons.Rounded.AddAPhoto else Icons.Rounded.Add,
+                        contentDescription = when (selectedTab) { 0 -> "Agregar registro corporal"; 1 -> "Agregar objetivo"; else -> "Agregar foto" },
+                    )
                 }
                 DropdownMenu(expanded = showPhotoMenu, onDismissRequest = { showPhotoMenu = false }) {
                     DropdownMenuItem(
@@ -152,12 +156,14 @@ fun ProgressScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             // Las 5 secciones visibles a la vez, sin desplazar (1.19.0).
-            PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background) {
+            // 1.20.0: con letra grande del sistema las 5 pestañas no caben fijas; entonces se desplazan.
+            val largeFont = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
+            val tabContent: @Composable () -> Unit = {
                 tabs.forEachIndexed { index, title ->
                     Tab(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index },
-                        modifier = Modifier.height(48.dp),
+                        modifier = Modifier.height(48.dp).then(if (largeFont) Modifier.padding(horizontal = 12.dp) else Modifier),
                         selectedContentColor = MaterialTheme.colorScheme.primary,
                         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ) {
@@ -170,6 +176,16 @@ fun ProgressScreen(
                         )
                     }
                 }
+                        }
+            if (largeFont) {
+                androidx.compose.material3.PrimaryScrollableTabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    edgePadding = 8.dp,
+                    tabs = tabContent,
+                )
+            } else {
+                PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background, tabs = tabContent)
             }
             if (!state.loaded) return@Column
             when (selectedTab) {

@@ -203,7 +203,10 @@ los endpoints, y sin quitar funciones.
 2. La figura de rangos como pieza principal del Perfil.
 3. Estados vacíos del Feed: uno solo, con una acción clara, en lugar de tres tarjetas.
 
+> Fases 4 y 5 hechas en la 1.20.0.
+
 ### Fase 6 — Accesibilidad y rendimiento (transversal, se revisa en cada fase)
+> Hecha en la 1.20.0, salvo el *baseline profile*. Probado con letra a 1.3 y a 360 dp.
 - Todos los toques de al menos 48 dp, contraste de 3:1 en contornos y de 4.5:1 en texto.
 - Probar con letra grande del sistema y quitar alturas fijas.
 - Revisar los `contentDescription`.

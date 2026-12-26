@@ -6,6 +6,36 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.20.0] — 2026-12-26
+
+Fases 4, 5 y 6 de la auditoría de diseño: Inicio, momentos de logro y accesibilidad. Sin cambios en
+la base de datos (sigue en v5), el servidor ni las funciones existentes.
+
+### Cambiado
+- Inicio: primero lo que toca hoy y el botón grande; después la racha y la semana en un solo bloque;
+  luego la actividad y el último entrenamiento.
+- El calendario de actividad se dibuja con un solo `Canvas` (más ligero). Tocar un día sigue abriendo
+  su entrenamiento; el lector de pantalla anuncia el total de días del año en lugar de cada cuadro.
+- Feed sin nada que mostrar: un solo estado vacío con "Buscar personas" y "Publicar algo", en lugar
+  de tres tarjetas vacías.
+- Con letra grande del sistema, las 5 secciones de Progreso se desplazan para no cortar palabras; con
+  letra normal siguen fijas.
+- Los títulos largos de la barra superior terminan en "…" en lugar de cortarse.
+- El botón + de Progreso dice qué agrega (registro corporal, objetivo o foto) al lector de pantalla.
+
+### Agregado
+- Aviso "Nuevo récord" al marcar una serie que supera tu mayor peso anterior en ese ejercicio, con
+  vibración. Una vez por ejercicio y entrenamiento; no cuenta calentamientos ni aproximaciones.
+- Aviso al subir de rango en algún músculo después de terminar un entrenamiento (la primera vez solo
+  guarda tus rangos actuales para comparar).
+- Último entrenamiento en Inicio: volumen total y cuántos récords de peso hubo ese día.
+- Perfil: tus rangos (figura del cuerpo) como pieza principal, también sin cuenta. "Ver detalle" abre
+  Progreso › Rangos.
+
+### Corregido
+- La foto del ejercicio se quedaba abierta aunque hubiera registro anterior (el historial llegaba
+  después de la primera pintada). Ahora se pliega sola, salvo que la abras tú.
+
 ## [1.19.0] — 2026-12-26
 
 Fase 3 de la auditoría de diseño: navegación y jerarquía. Sin cambios en la base de datos, el

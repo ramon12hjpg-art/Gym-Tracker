@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.ui.platform.LocalView
@@ -570,6 +571,57 @@ fun SessionActionBar(
                 }
                 IconButton(onClick = onNext, enabled = hasNext, modifier = Modifier.size(52.dp)) {
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = "Siguiente ejercicio")
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Aviso breve de nuevo récord de peso (1.20.0): baja desde arriba en verde, vibra y se va solo a los
+ * pocos segundos o al tocarlo.
+ */
+@Composable
+fun RecordBanner(
+    event: RecordEvent?,
+    unit: WeightUnit,
+    modifier: Modifier = Modifier,
+    onDone: () -> Unit,
+) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    var last by remember { mutableStateOf<RecordEvent?>(null) }
+    LaunchedEffect(event) {
+        if (event != null) {
+            last = event
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            kotlinx.coroutines.delay(3_500)
+            onDone()
+        }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = event != null,
+        modifier = modifier,
+        enter = androidx.compose.animation.slideInVertically { -it } + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.slideOutVertically { -it } + androidx.compose.animation.fadeOut(),
+    ) {
+        val shown = event ?: last ?: return@AnimatedVisibility
+        androidx.compose.material3.Surface(
+            onClick = onDone,
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shape = RoundedCornerShape(16.dp),
+            shadowElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+        ) {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(androidx.compose.material.icons.Icons.Rounded.EmojiEvents, contentDescription = null, modifier = Modifier.size(32.dp))
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("Nuevo récord", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "${shown.exerciseName}: ${unit.format(shown.weightKg)} (antes ${unit.format(shown.previousKg)})",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
         }

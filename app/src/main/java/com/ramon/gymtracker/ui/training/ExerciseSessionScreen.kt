@@ -93,6 +93,7 @@ fun ExerciseSessionScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val rest by viewModel.rest.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val record by viewModel.record.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.messageShown() } }
 
@@ -213,6 +214,8 @@ fun ExerciseSessionScreen(
                 onSetCompleted = { setId -> completeSet(item, setId) },
             )
         }
+        // Celebración breve al batir un récord de peso (1.20.0), encima del contenido.
+        RecordBanner(record, state.unit, Modifier.padding(padding), onDone = viewModel::recordShown)
     }
 }
 
@@ -237,7 +240,10 @@ private fun ExercisePage(
     var editingNote by remember { mutableStateOf(false) }
     val note = libraryExercise?.note.orEmpty()
     // La foto y los músculos se ven completos la primera vez; si ya hay registro anterior, plegados.
-    var showMedia by rememberSaveable(exercise.id) { mutableStateOf(previous.isEmpty() || state.isEditing) }
+    // El registro anterior llega después de la primera pintada: mientras la persona no toque el botón,
+    // se sigue la regla automática (antes se quedaba abierta aunque hubiera historial).
+    var mediaChoice by rememberSaveable(exercise.id) { mutableStateOf<Boolean?>(null) }
+    val showMedia = mediaChoice ?: (previous.isEmpty() || state.isEditing)
 
     platesForSet?.let { set ->
         if (plateLoad != null) PlateCalculatorDialog(
@@ -300,7 +306,7 @@ private fun ExercisePage(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(exercise.exerciseName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
                     if (hasMedia) {
-                        IconButton(onClick = { showMedia = !showMedia }) {
+                        IconButton(onClick = { mediaChoice = !showMedia }) {
                             Icon(
                                 if (showMedia) Icons.Rounded.ExpandLess else Icons.Rounded.Image,
                                 contentDescription = if (showMedia) "Ocultar foto" else "Ver foto y músculos",

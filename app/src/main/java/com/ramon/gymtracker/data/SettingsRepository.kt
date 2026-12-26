@@ -47,6 +47,8 @@ data class UserSettings(
     val birthYear: Int? = null,
     /** "Mostrar mis rangos en mi perfil" (1.15.0): sube solo el rango de cada músculo. */
     val shareRanks: Boolean = false,
+    /** Últimos rangos vistos ("PECHO:2,…") para avisar cuando suben (1.20.0). No va en el respaldo. */
+    val lastRanks: String? = null,
     /** Cuestionario de recomendaciones (objetivo, nivel, días, sexo); null = sin contestar. Solo local. */
     val trainingProfile: TrainingProfile? = null,
 )
@@ -70,6 +72,7 @@ class SettingsRepository(private val context: Context) {
     private val noticesSeenAtKey = stringPreferencesKey("notices_seen_at")
     private val birthYearKey = intPreferencesKey("birth_year")
     private val shareRanksKey = booleanPreferencesKey("share_ranks")
+    private val lastRanksKey = stringPreferencesKey("last_ranks")
     private val goalKey = stringPreferencesKey("profile_goal")
     private val levelKey = stringPreferencesKey("profile_level")
     private val daysKey = intPreferencesKey("profile_days")
@@ -92,6 +95,7 @@ class SettingsRepository(private val context: Context) {
             sex = Sex.fromKey(prefs[sexKey]),
             birthYear = prefs[birthYearKey],
             shareRanks = prefs[shareRanksKey] ?: false,
+            lastRanks = prefs[lastRanksKey],
             trainingProfile = run {
                 val goal = TrainingGoal.fromKey(prefs[goalKey]) ?: return@run null
                 val level = TrainingLevel.fromKey(prefs[levelKey]) ?: return@run null
@@ -118,6 +122,10 @@ class SettingsRepository(private val context: Context) {
             it[sexKey] = sex.key
             it[birthYearKey] = birthYear
         }
+    }
+
+    suspend fun setLastRanks(encoded: String) {
+        context.dataStore.edit { it[lastRanksKey] = encoded }
     }
 
     suspend fun setShareRanks(enabled: Boolean) {

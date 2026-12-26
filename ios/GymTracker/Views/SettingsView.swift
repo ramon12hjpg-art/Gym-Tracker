@@ -18,7 +18,7 @@ struct SettingsView: View {
             } header: {
                 Text("Tus datos")
             } footer: {
-                Text("En la app de Android ve a Ajustes y exporta un respaldo ZIP; pásalo al iPhone (Archivos, iCloud o correo) y elígelo aquí. Se importan la rutina, el historial de entrenamientos y los registros corporales.")
+                Text("En la app de Android ve a Ajustes y exporta un respaldo ZIP; pásalo al iPhone (Archivos, iCloud o correo) y elígelo aquí. Se importan la rutina, el historial de entrenamientos, los registros corporales y los objetivos.")
             }
             Section {
                 Stepper(restSeconds == 0 ? "Sin descanso" : "Descanso: \(restSeconds / 60):\(String(format: "%02d", restSeconds % 60))",
@@ -39,14 +39,14 @@ struct SettingsView: View {
             Button("Cancelar", role: .cancel) {}
             Button("Elegir archivo") { choosingFile = true }
         } message: {
-            Text("La rutina, el historial y, si el respaldo los trae, los registros corporales de este iPhone se reemplazarán por los del respaldo.")
+            Text("La rutina, el historial y, si el respaldo los trae, los registros corporales y los objetivos de este iPhone se reemplazarán por los del respaldo.")
         }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip]) { result in
             switch result {
             case .success(let url):
                 do {
                     let summary = try AndroidImport.run(url: url, context: context)
-                    var text = "Se importaron \(summary.workouts) entrenamientos (\(summary.sets) series), \(summary.routineItems) ejercicios de rutina y \(summary.bodyEntries) registros corporales."
+                    var text = "Se importaron \(summary.workouts) entrenamientos (\(summary.sets) series), \(summary.routineItems) ejercicios de rutina, \(summary.bodyEntries) registros corporales y \(summary.goals) objetivos."
                     if summary.skippedRoutine > 0 {
                         text += " \(summary.skippedRoutine) ejercicios propios de la rutina no están en el catálogo del iPhone y se omitieron."
                     }

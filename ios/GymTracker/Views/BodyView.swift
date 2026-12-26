@@ -31,6 +31,10 @@ struct BodySummarySection: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            NavigationLink { GoalsView() } label: {
+                Label("Objetivos", systemImage: "target").frame(maxWidth: .infinity, minHeight: 36)
+            }
+            .buttonStyle(.bordered)
         }
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Importa el respaldo ZIP de la app de Android (data.json): rutina, historial y registros corporales.
+/// Importa el respaldo ZIP de la app de Android (data.json): rutina, historial, registros corporales y objetivos.
 enum AndroidImport {
     struct Summary {
         let workouts: Int
@@ -9,6 +9,7 @@ enum AndroidImport {
         let routineItems: Int
         let skippedRoutine: Int
         let bodyEntries: Int
+        let goals: Int
     }
 
     private struct Backup: Decodable {
@@ -19,6 +20,17 @@ enum AndroidImport {
         let workoutExercises: [WorkoutExerciseDTO]
         let workoutSets: [SetDTO]
         let bodyEntries: [BodyDTO]?
+        let goals: [GoalDTO]?
+    }
+    private struct GoalDTO: Decodable {
+        let type: String
+        let title: String
+        let exerciseId: Int64?
+        let startValue: Double
+        let targetValue: Double
+        let manualCurrent: Double?
+        let customUnit: String?
+        let createdAt: Int64
     }
     /// `date` es el día de calendario como `LocalDate.toEpochDay()`.
     private struct BodyDTO: Decodable {
@@ -173,7 +185,23 @@ enum AndroidImport {
             }
         }
 
+        // Objetivos: igual, se reemplazan solo si el respaldo trae alguno.
+        var goalCount = 0
+        if let goals = backup.goals, !goals.isEmpty {
+            try context.delete(model: Goal.self)
+            for dto in goals {
+                let goal = Goal(type: dto.type, title: dto.title,
+                                exerciseKey: dto.exerciseId.map { key(for: $0, fallbackName: "") },
+                                startValue: dto.startValue, targetValue: dto.targetValue, customUnit: dto.customUnit,
+                                createdAt: Date(timeIntervalSince1970: Double(dto.createdAt) / 1000))
+                goal.manualCurrent = dto.manualCurrent
+                context.insert(goal)
+                goalCount += 1
+            }
+        }
+
         try context.save()
-        return Summary(workouts: workouts.count, sets: setCount, routineItems: routineCount, skippedRoutine: skipped, bodyEntries: bodyCount)
+        return Summary(workouts: workouts.count, sets: setCount, routineItems: routineCount, skippedRoutine: skipped,
+                       bodyEntries: bodyCount, goals: goalCount)
     }
 }

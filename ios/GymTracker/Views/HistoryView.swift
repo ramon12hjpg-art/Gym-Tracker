@@ -78,7 +78,7 @@ struct WorkoutDetailView: View {
                 HStack(spacing: 24) {
                     stat(Format.duration(from: workout.startedAt, to: workout.finishedAt ?? .now), "Duración")
                     stat("\(workout.exercises.flatMap(\.sets).filter(\.counts).count)", "Series")
-                    stat("\(Format.kg(workout.volumeKg)) kg", "Volumen")
+                    stat("\(Format.weight(workout.volumeKg))", "Volumen")
                 }
             }
             if account.session != nil && workout.finishedAt != nil {

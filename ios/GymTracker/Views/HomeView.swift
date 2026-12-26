@@ -63,6 +63,7 @@ struct HomeView: View {
             // Al terminar un entrenamiento (o al abrir la app) revisa si subiste de rango.
             .task(id: "\(finished.count)-\(open == nil)") {
                 guard open == nil else { return }
+                await WorkoutReminder.reschedule(context: context)
                 try? await Task.sleep(for: .milliseconds(600))
                 let ups = MuscleRanks.checkRankUps(workouts: finished, entries: bodyEntries)
                 if !ups.isEmpty { rankUps = ups }

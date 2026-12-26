@@ -216,7 +216,7 @@ struct PhotoDetailView: View {
             Section {
                 LabeledContent("Fecha", value: Format.longDate.string(from: photo.date).capitalized)
                 if let weight = PhotoCompare.weightNear(bodyEntries, day: photo.day) {
-                    LabeledContent("Peso cercano", value: "\(BodyStats.number(weight)) kg")
+                    LabeledContent("Peso cercano", value: "\(Format.weight(weight))")
                 }
                 TextField("Nota", text: $photo.note)
                     .onSubmit { try? context.save() }
@@ -265,7 +265,7 @@ struct PhotoCompareView: View {
                 Text(PhotoCompare.daysLabel(before.day, after.day)).font(.headline)
                 if let w1, let w2 {
                     let change = w2 - w1
-                    Text(change == 0 ? "Mismo peso" : "\(change > 0 ? "+" : "")\(BodyStats.number(change)) kg")
+                    Text(change == 0 ? "Mismo peso" : "\(change > 0 ? "+" : "")\(Format.weight(change))")
                         .foregroundStyle(Palette.muted)
                 }
             }
@@ -281,7 +281,7 @@ struct PhotoCompareView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             Text(label).font(.subheadline.weight(.semibold))
             Text(PhotosView.short.string(from: photo.date)).font(.caption).foregroundStyle(Palette.muted)
-            if let weight { Text("\(BodyStats.number(weight)) kg").font(.caption).foregroundStyle(Palette.muted) }
+            if let weight { Text("\(Format.weight(weight))").font(.caption).foregroundStyle(Palette.muted) }
         }
         .frame(maxWidth: .infinity)
     }

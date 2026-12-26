@@ -168,7 +168,28 @@ enum SetKind: String, CaseIterable, Identifiable {
     }
 }
 
+/// Unidad de visualización (Ajustes). Los pesos se guardan siempre en kg, como en Android.
+enum WeightUnit {
+    static let key = "weightUnit" // "kg" | "lb"
+    static let lbPerKg = 2.2046226218
+    static var isLb: Bool { UserDefaults.standard.string(forKey: key) == "lb" }
+    static var label: String { isLb ? "lb" : "kg" }
+    static func fromKg(_ kg: Double) -> Double { isLb ? kg * lbPerKg : kg }
+    static func toKg(_ value: Double) -> Double { isLb ? value / lbPerKg : value }
+}
+
 enum Format {
+    /// Número de un peso en la unidad elegida, sin unidad ("80", "176.37").
+    static func w(_ kg: Double) -> String { number(WeightUnit.fromKg(kg)) }
+    /// Peso con unidad ("80 kg", "176.37 lb").
+    static func weight(_ kg: Double) -> String { "\(w(kg)) \(WeightUnit.label)" }
+    /// Hasta 2 decimales sin ceros sobrantes.
+    static func number(_ value: Double) -> String {
+        let rounded = (value * 100).rounded() / 100
+        if rounded == rounded.rounded() { return String(Int(rounded)) }
+        return String(format: "%.2f", rounded).replacingOccurrences(of: #"0+$"#, with: "", options: .regularExpression)
+    }
+
     static func kg(_ value: Double) -> String {
         value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)
     }
@@ -180,8 +201,8 @@ enum Format {
 
     static func set(_ set: WorkoutSet, isTime: Bool) -> String {
         if isTime { return "\(set.seconds) s" }
-        let main = set.weightKg > 0 ? "\(kg(set.weightKg)) kg × \(set.reps)" : "\(set.reps) reps"
-        let extra = set.orderedSegments.filter { $0.reps > 0 }.map { $0.weightKg > 0 ? "\(kg($0.weightKg)) × \($0.reps)" : "\($0.reps)" }
+        let main = set.weightKg > 0 ? "\(weight(set.weightKg)) × \(set.reps)" : "\(set.reps) reps"
+        let extra = set.orderedSegments.filter { $0.reps > 0 }.map { $0.weightKg > 0 ? "\(w($0.weightKg)) × \($0.reps)" : "\($0.reps)" }
         return extra.isEmpty ? main : main + " + " + extra.joined(separator: " + ")
     }
 

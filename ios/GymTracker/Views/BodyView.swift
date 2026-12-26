@@ -14,8 +14,8 @@ struct BodySummarySection: View {
                     if let weight = BodyStats.latest(entries, { $0.weightKg }) {
                         VStack(alignment: .leading, spacing: 0) {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text(BodyStats.number(weight)).font(.statNumber)
-                                Text("kg").font(.subheadline).foregroundStyle(Palette.muted)
+                                Text(Format.w(weight)).font(.statNumber)
+                                Text(WeightUnit.label).font(.subheadline).foregroundStyle(Palette.muted)
                             }
                             Text("Peso actual").font(.subheadline).foregroundStyle(Palette.muted)
                         }
@@ -119,10 +119,10 @@ struct BodyView: View {
         let weight = BodyStats.latest(entries, { $0.weightKg })
         let first = entries.sorted { $0.day < $1.day }.compactMap(\.weightKg).first
         HStack(spacing: 24) {
-            stat(weight.map { "\(BodyStats.number($0)) kg" } ?? "—", "Peso")
+            stat(weight.map { "\(Format.weight($0))" } ?? "—", "Peso")
             if let weight, let first, weight != first {
                 let change = weight - first
-                stat("\(change > 0 ? "+" : "")\(BodyStats.number(change)) kg", "Desde el inicio")
+                stat("\(change > 0 ? "+" : "")\(Format.weight(change))", "Desde el inicio")
             }
             if let fat = BodyStats.latest(entries, { $0.bodyFatPercent }) {
                 stat("\(BodyStats.number(fat)) %", "Grasa")
@@ -208,7 +208,7 @@ enum BodyMetric: String, CaseIterable, Identifiable {
 
     var unit: String {
         switch self {
-        case .weight: "kg"
+        case .weight: WeightUnit.label
         case .fat, .muscle: "%"
         default: "cm"
         }
@@ -228,12 +228,15 @@ enum BodyMetric: String, CaseIterable, Identifiable {
         }
     }
 
-    func value(_ entry: BodyEntry) -> Double? { entry[keyPath: keyPath] }
+    /// Valor en la unidad que se muestra (el peso puede estar en lb; se guarda en kg).
+    func value(_ entry: BodyEntry) -> Double? { entry[keyPath: keyPath].map(toShown) }
+    func toShown(_ stored: Double) -> Double { self == .weight ? WeightUnit.fromKg(stored) : stored }
+    func toStored(_ shown: Double) -> Double { self == .weight ? WeightUnit.toKg(shown) : shown }
 
     /// Rango razonable para no guardar errores de dedo.
     var range: ClosedRange<Double> {
         switch self {
-        case .weight: 20...400
+        case .weight: WeightUnit.fromKg(20)...WeightUnit.fromKg(400)
         case .fat, .muscle: 1...80
         case .height: 100...250
         default: 10...250
@@ -342,7 +345,7 @@ struct BodyEntryForm: View {
         }
         for metric in BodyMetric.allCases {
             if entry != nil || parse(metric) != nil {
-                target[keyPath: metric.keyPath] = parse(metric)
+                target[keyPath: metric.keyPath] = parse(metric).map(metric.toStored)
             }
         }
         try? context.save()

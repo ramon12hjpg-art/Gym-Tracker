@@ -291,7 +291,7 @@ struct WorkoutSummaryView: View {
             HStack(spacing: 18) {
                 stat("\(summary.exerciseCount)", "ejercicios")
                 stat("\(summary.workingSets)", "series")
-                stat("\(Format.kg(summary.volumeKg)) kg", "volumen")
+                stat("\(Format.weight(summary.volumeKg))", "volumen")
                 if let minutes = summary.durationMinutes { stat("\(minutes) min", "duración") }
             }
             ForEach(Array(summary.exercises.enumerated()), id: \.offset) { _, exercise in
@@ -326,7 +326,7 @@ struct WorkoutSummaryView: View {
 
     private func best(_ exercise: PostExercise) -> String {
         if exercise.isTime { return "\(exercise.bestReps) s" }
-        if exercise.bestKg > 0 { return "\(Format.kg(exercise.bestKg)) kg × \(exercise.bestReps)" }
+        if exercise.bestKg > 0 { return "\(Format.weight(exercise.bestKg)) × \(exercise.bestReps)" }
         return exercise.bestReps > 0 ? "\(exercise.bestReps) reps" : ""
     }
 }

@@ -66,6 +66,20 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Ajustes: libras, respaldo, recordatorio y Face ID (0.16.0)
+
+- Unidad de peso kg o lb (`weightUnit`). Todo se guarda en kg y se convierte solo al mostrar y al
+  capturar (series, bajadas, récords, progreso, cuerpo, objetivos, rangos, Feed). Los discos de la
+  calculadora siguen en kg.
+- Exportar respaldo: ZIP con `data.json` en el formato de Android (formatVersion 2, ids numéricos
+  propios del respaldo) y la carpeta `photos/`; se importa en Android o en otro iPhone. ZIP sin
+  compresión escrito por `ZipWriter` (sin dependencias). Se comparte con la hoja del sistema.
+- Recordatorio de entrenamiento a la hora elegida los días con rutina: iOS no deja revisar en segundo
+  plano, así que se programan los próximos 14 días y se reprograman al abrir la app y al terminar un
+  entrenamiento (si ya entrenaste hoy, no avisa).
+- Bloqueo con Face ID, Touch ID o código al abrir la app o al volver después de un minuto
+  (`NSFaceIDUsageDescription` en el Info.plist).
+
 ## Reordenar, pantalla encendida y subida de rango (0.15.0)
 
 - "Reordenar ejercicios" en el entrenamiento: se arrastran; una superserie se mueve completa.
@@ -209,7 +223,7 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 ## Pendiente (por fases)
 
-1. Libras, exportar respaldo, recordatorio, Face ID y pantalla "Tus datos".
+1. Pantalla "Tus datos" al empezar (hoy sexo y año se piden en Rangos).
 2. Aviso de descanso con la app en segundo plano y cámara propia para fotos.
 3. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 

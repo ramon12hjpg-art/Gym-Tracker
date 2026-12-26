@@ -16,6 +16,8 @@ struct GymTrackerApp: App {
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Query private var customExercises: [CustomExercise]
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var lock = AppLock.shared
 
     var body: some View {
         TabView {
@@ -32,5 +34,17 @@ struct RootView: View {
         }
         // Mantiene al día la búsqueda por clave de los ejercicios propios.
         .task(id: customExercises.count) { Catalog.refreshCustom(context) }
+        .overlay {
+            if lock.locked && lock.enabled { LockScreen(lock: lock) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background: lock.didEnterBackground()
+            case .active:
+                lock.didBecomeActive()
+                Task { await WorkoutReminder.reschedule(context: context) }
+            default: break
+            }
+        }
     }
 }

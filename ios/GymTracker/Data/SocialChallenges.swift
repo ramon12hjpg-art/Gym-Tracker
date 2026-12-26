@@ -113,7 +113,7 @@ enum Challenges {
     }
 
     static func value(_ metric: ChallengeMetric?, _ value: Double) -> String {
-        if metric == .volume { return "\(Format.kg(value)) kg" }
+        if metric == .volume { return "\(Format.weight(value))" }
         let days = Int(value)
         return days == 1 ? "1 día" : "\(days) días"
     }

@@ -42,10 +42,17 @@ enum ProgressMetric: String, CaseIterable, Identifiable {
     }
     var unit: String {
         switch self {
-        case .maxWeight, .oneRepMax, .volume: return "kg"
+        case .maxWeight, .oneRepMax, .volume: return WeightUnit.label
         case .maxReps, .totalReps: return "reps"
         case .bestTime: return "s"
         }
+    }
+
+    var isWeight: Bool { self == .maxWeight || self == .oneRepMax || self == .volume }
+
+    /// Valor en la unidad elegida (los pesos se guardan en kg).
+    func shown(_ session: ExerciseSession) -> Double {
+        isWeight ? WeightUnit.fromKg(value(session)) : value(session)
     }
 
     func value(_ session: ExerciseSession) -> Double {
@@ -166,7 +173,7 @@ struct ExerciseProgressView: View {
     }
 
     @ViewBuilder private func chart(_ sessions: [ExerciseSession], _ metric: ProgressMetric) -> some View {
-        let points = sessions.enumerated().map { ProgressPoint(id: $0.offset, date: $0.element.date, value: metric.value($0.element)) }
+        let points = sessions.enumerated().map { ProgressPoint(id: $0.offset, date: $0.element.date, value: metric.shown($0.element)) }
         if points.count < 2 {
             Text("Con dos sesiones o más verás la gráfica.").font(.footnote).foregroundStyle(Palette.muted)
         } else {
@@ -184,7 +191,7 @@ struct ExerciseProgressView: View {
     }
 
     private func summary(_ sessions: [ExerciseSession], _ metric: ProgressMetric) -> some View {
-        let values = sessions.map(metric.value)
+        let values = sessions.map(metric.shown)
         let bestValue = values.max() ?? 0
         let change = (values.last ?? 0) - (values.first ?? 0)
         return HStack {
@@ -203,11 +210,11 @@ struct ExerciseProgressView: View {
     }
 
     private func value(_ number: Double, _ metric: ProgressMetric) -> String {
-        "\(Format.kg(number)) \(metric.unit)"
+        "\(Format.number(number)) \(metric.unit)"
     }
 
     private func best(_ session: ExerciseSession) -> String {
         if isTime { return "\(session.maxReps) s" }
-        return session.bestWeightKg > 0 ? "\(Format.kg(session.bestWeightKg)) kg × \(session.bestReps)" : "\(session.maxReps) reps"
+        return session.bestWeightKg > 0 ? "\(Format.weight(session.bestWeightKg)) × \(session.bestReps)" : "\(session.maxReps) reps"
     }
 }

@@ -25,7 +25,12 @@ final class Goal {
         self.createdAt = createdAt
     }
 
-    var unit: String { type == "CUSTOM" ? (customUnit ?? "") : "kg" }
+    var unit: String { type == "CUSTOM" ? (customUnit ?? "") : WeightUnit.label }
+
+    /// Número para mostrar: los objetivos de peso se guardan en kg.
+    func shown(_ value: Double) -> String {
+        type == "CUSTOM" ? BodyStats.number(value) : Format.w(value)
+    }
 }
 
 enum GoalProgress {
@@ -73,7 +78,7 @@ struct GoalsView: View {
                             .foregroundStyle(fraction >= 1 ? Palette.green : .primary)
                     }
                     ProgressView(value: fraction).tint(Palette.green)
-                    Text("\(current.map { "\(BodyStats.number($0)) \(goal.unit)" } ?? "Sin datos") de \(BodyStats.number(goal.targetValue)) \(goal.unit) · inicio \(BodyStats.number(goal.startValue)) \(goal.unit)")
+                    Text("\(current.map { "\(goal.shown($0)) \(goal.unit)" } ?? "Sin datos") de \(goal.shown(goal.targetValue)) \(goal.unit) · inicio \(goal.shown(goal.startValue)) \(goal.unit)")
                         .font(.caption).foregroundStyle(Palette.muted)
                     if fraction >= 1 {
                         Label("Meta cumplida", systemImage: "checkmark.seal.fill").font(.caption.weight(.semibold)).foregroundStyle(Palette.green)
@@ -138,8 +143,8 @@ struct NewGoalView: View {
     private var canSave: Bool {
         guard let value = parseNumber(target), value > 0 else { return false }
         switch type {
-        case "BODY_WEIGHT": return latestWeight != nil && value <= 400
-        case "EXERCISE": return exercise != nil && value <= 1000
+        case "BODY_WEIGHT": return latestWeight != nil && WeightUnit.toKg(value) <= 400
+        case "EXERCISE": return exercise != nil && WeightUnit.toKg(value) <= 1000
         default: return !title.trimmingCharacters(in: .whitespaces).isEmpty && parseNumber(start) != nil
         }
     }
@@ -157,8 +162,8 @@ struct NewGoalView: View {
             case "BODY_WEIGHT":
                 Section {
                     if let latestWeight {
-                        LabeledContent("Peso actual", value: "\(BodyStats.number(latestWeight)) kg")
-                        numberField("Peso objetivo", $target, unit: "kg")
+                        LabeledContent("Peso actual", value: "\(Format.weight(latestWeight))")
+                        numberField("Peso objetivo", $target, unit: WeightUnit.label)
                     } else {
                         Text("Primero registra tu peso actual en Cuerpo.").foregroundStyle(Palette.red)
                     }
@@ -167,11 +172,11 @@ struct NewGoalView: View {
                 Section {
                     Button(exercise?.name ?? "Elegir ejercicio") { picking = true }
                     if let exercise {
-                        Text(bestByExercise[exercise.key].map { "Mejor marca actual: \(BodyStats.number($0)) kg" }
+                        Text(bestByExercise[exercise.key].map { "Mejor marca actual: \(Format.weight($0))" }
                              ?? "Aún no tienes registros de este ejercicio.")
                             .font(.footnote).foregroundStyle(Palette.muted)
                     }
-                    numberField("Peso objetivo", $target, unit: "kg")
+                    numberField("Peso objetivo", $target, unit: WeightUnit.label)
                 }
             default:
                 Section {
@@ -206,14 +211,16 @@ struct NewGoalView: View {
     }
 
     private func save() {
-        guard let value = parseNumber(target) else { return }
+        guard let typed = parseNumber(target) else { return }
+        // Los objetivos de peso se guardan en kg aunque se capturen en lb.
+        let value = type == "CUSTOM" ? typed : WeightUnit.toKg(typed)
         let goal: Goal
         switch type {
         case "BODY_WEIGHT":
-            goal = Goal(type: type, title: "Llegar a \(BodyStats.number(value)) kg", startValue: latestWeight ?? value, targetValue: value)
+            goal = Goal(type: type, title: "Llegar a \(Format.weight(value))", startValue: latestWeight ?? value, targetValue: value)
         case "EXERCISE":
             guard let exercise else { return }
-            goal = Goal(type: type, title: "\(exercise.name): \(BodyStats.number(value)) kg", exerciseKey: exercise.key,
+            goal = Goal(type: type, title: "\(exercise.name): \(Format.weight(value))", exerciseKey: exercise.key,
                         startValue: bestByExercise[exercise.key] ?? 0, targetValue: value)
         default:
             let unit = customUnit.trimmingCharacters(in: .whitespaces)
@@ -245,7 +252,7 @@ struct UpdateGoalView: View {
                     if !goal.unit.isEmpty { Text(goal.unit).foregroundStyle(Palette.muted) }
                 }
             } footer: {
-                Text("Meta: \(BodyStats.number(goal.targetValue)) \(goal.unit)")
+                Text("Meta: \(goal.shown(goal.targetValue)) \(goal.unit)")
             }
         }
         .navigationTitle(goal.title)

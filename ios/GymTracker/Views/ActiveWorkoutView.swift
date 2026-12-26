@@ -231,7 +231,7 @@ struct ActiveWorkoutView: View {
             .map(\.weightKg).max() ?? 0
         let before = max(history, today)
         guard set.weightKg > before else { return }
-        let message = "Récord en \(exercise.name): \(Format.kg(set.weightKg)) kg (antes \(Format.kg(before)) kg)"
+        let message = "Récord en \(exercise.name): \(Format.weight(set.weightKg)) (antes \(Format.weight(before)))"
         record = message
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
             if record == message { record = nil }
@@ -315,7 +315,7 @@ private struct SetRow: View {
             if isTime {
                 NumberField(placeholder: "Segundos", text: $amount)
             } else {
-                NumberField(placeholder: "kg", text: $weight, decimal: true)
+                NumberField(placeholder: WeightUnit.label, text: $weight, decimal: true)
                 if plate != nil {
                     Button {
                         Keyboard.hide()
@@ -361,7 +361,7 @@ private struct SetRow: View {
         .sheet(isPresented: $calculating) {
             if let plate {
                 PlateCalculatorView(exerciseKey: exerciseKey, load: plate, currentKg: set.weightKg) { total in
-                    weight = Format.kg(total)
+                    weight = Format.w(total)
                 }
                 .presentationDetents([.large])
             }
@@ -374,14 +374,14 @@ private struct SetRow: View {
         )
         .onAppear {
             guard !loaded else { return }
-            weight = set.weightKg > 0 ? Format.kg(set.weightKg) : ""
+            weight = set.weightKg > 0 ? Format.w(set.weightKg) : ""
             let value = isTime ? set.seconds : set.reps
             amount = value > 0 ? String(value) : ""
             loaded = true
         }
         .onChange(of: weight) { _, new in
             guard loaded else { return }
-            set.weightKg = Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0
+            set.weightKg = WeightUnit.toKg(Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0)
             WorkoutActions.save(context)
         }
         .onChange(of: amount) { _, new in
@@ -404,7 +404,7 @@ private struct SegmentRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "arrow.turn.down.right").foregroundStyle(Palette.muted).frame(width: 36)
-            NumberField(placeholder: "kg", text: $weight, decimal: true)
+            NumberField(placeholder: WeightUnit.label, text: $weight, decimal: true)
             Text("×").foregroundStyle(Palette.muted)
             NumberField(placeholder: "Reps", text: $reps)
             Button {
@@ -418,13 +418,13 @@ private struct SegmentRow: View {
         }
         .onAppear {
             guard !loaded else { return }
-            weight = segment.weightKg > 0 ? Format.kg(segment.weightKg) : ""
+            weight = segment.weightKg > 0 ? Format.w(segment.weightKg) : ""
             reps = segment.reps > 0 ? String(segment.reps) : ""
             loaded = true
         }
         .onChange(of: weight) { _, new in
             guard loaded else { return }
-            segment.weightKg = Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0
+            segment.weightKg = WeightUnit.toKg(Double(new.replacingOccurrences(of: ",", with: ".")) ?? 0)
             WorkoutActions.save(context)
         }
         .onChange(of: reps) { _, new in

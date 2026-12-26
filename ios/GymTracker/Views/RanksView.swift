@@ -84,10 +84,10 @@ struct RanksView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(MuscleGroups.displayName(group)).font(.subheadline.weight(.semibold))
                 if let rank {
-                    Text("\(rank.exerciseName): \(rank.weightKg > 0 ? "\(Format.kg(rank.weightKg)) kg × " : "")\(rank.reps)")
+                    Text("\(rank.exerciseName): \(rank.weightKg > 0 ? "\(Format.weight(rank.weightKg)) × " : "")\(rank.reps)")
                         .font(.caption).foregroundStyle(Palette.muted)
                     if let next = rank.rank.next, let weight = rank.nextWeightKg {
-                        Text("\(next.label) con \(Format.kg(weight)) kg × \(rank.reps)")
+                        Text("\(next.label) con \(Format.weight(weight)) × \(rank.reps)")
                             .font(.caption).foregroundStyle(Palette.muted)
                     }
                 } else {

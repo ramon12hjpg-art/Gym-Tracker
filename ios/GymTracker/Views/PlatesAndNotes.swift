@@ -21,10 +21,10 @@ struct PlateCalculatorView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("\(Format.kg(total)) kg")
+                    Text("\(Format.weight(total))")
                         .font(.statNumber)
                         .frame(maxWidth: .infinity)
-                        .accessibilityLabel("Total \(Format.kg(total)) kilos")
+                        .accessibilityLabel("Total \(Format.weight(total))")
                 } footer: {
                     Text(load.basePerSide
                          ? "Total = (peso de la máquina por lado + discos de un lado) × 2."

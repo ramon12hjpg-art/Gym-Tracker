@@ -85,7 +85,7 @@ struct RecordsView: View {
 
     private func main(_ record: ExerciseRecord) -> String {
         if record.isTime { return "\(record.bestReps) s" }
-        if record.bestKg > 0 { return "\(Format.kg(record.bestKg)) kg × \(record.repsAtBest)" }
+        if record.bestKg > 0 { return "\(Format.weight(record.bestKg)) × \(record.repsAtBest)" }
         return "\(record.bestReps) reps"
     }
 

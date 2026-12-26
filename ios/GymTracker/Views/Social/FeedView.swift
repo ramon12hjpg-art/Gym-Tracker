@@ -25,6 +25,11 @@ struct FeedView: View {
             } label: {
                 Label("Rutinas de la comunidad", systemImage: "list.bullet.rectangle")
             }
+            NavigationLink {
+                ChallengesView()
+            } label: {
+                Label("Retos", systemImage: "flag.checkered")
+            }
             if loaded && posts.isEmpty && error == nil {
                 emptyState
                     .listRowBackground(Color.clear)

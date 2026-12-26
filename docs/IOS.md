@@ -99,11 +99,16 @@ comunidad" en el Feed (más copiadas, filtro por objetivo y nivel) y el detalle 
 en el servidor. Los ejercicios se enlazan por `key` del catálogo o por nombre; los propios de quien la
 publicó que no están en el catálogo no se copian y se avisa cuántos.
 
+En 0.6.0 se agregaron los retos ("Retos" en el Feed): crear uno (días entrenados o volumen; este
+mes, el próximo o 4 semanas; meta opcional), unirse con el código de 6 caracteres, compartir el
+código, tabla con avance y salir o eliminar. Igual que Android, el avance lo calcula el iPhone con sus
+entrenamientos terminados dentro de las fechas y solo sube el número; se actualiza al abrir Retos.
+
 Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud y una dependencia.
 
 ## Pendiente (por fases)
 
-1. Comunidad, parte 4: retos y comparar rangos (necesita los rangos en iPhone).
+1. Rangos por músculo y comparar rangos (necesita registros corporales en iPhone).
 2. Importar fotos y registros corporales del respaldo de Android.
 3. Tipos de serie, superseries y notas.
 4. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.

@@ -6,6 +6,10 @@ import androidx.compose.runtime.collectAsState
 import com.ramon.gymtracker.ui.appContainer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.navigation.NavBackStackEntry
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -99,8 +103,24 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
             NavHost(
                 navController = navController,
                 startDestination = DashboardRoute,
-                enterTransition = { fadeIn() },
-                exitTransition = { fadeOut() },
+                // Entre pestañas principales, fundido; al entrar a un detalle se desliza desde la derecha
+                // y al volver regresa (1.19.0).
+                enterTransition = {
+                    if (initialState.isTopLevel() && targetState.isTopLevel()) fadeIn(tween(180))
+                    else slideInHorizontally(tween(260)) { it / 5 } + fadeIn(tween(260))
+                },
+                exitTransition = {
+                    if (initialState.isTopLevel() && targetState.isTopLevel()) fadeOut(tween(140))
+                    else slideOutHorizontally(tween(260)) { -it / 10 } + fadeOut(tween(200))
+                },
+                popEnterTransition = {
+                    if (initialState.isTopLevel() && targetState.isTopLevel()) fadeIn(tween(180))
+                    else slideInHorizontally(tween(260)) { -it / 10 } + fadeIn(tween(260))
+                },
+                popExitTransition = {
+                    if (initialState.isTopLevel() && targetState.isTopLevel()) fadeOut(tween(140))
+                    else slideOutHorizontally(tween(220)) { it / 5 } + fadeOut(tween(180))
+                },
             ) {
                 composable<DashboardRoute> {
                     DashboardScreen(
@@ -363,3 +383,7 @@ private fun NavHostController.navigateToTopLevel(route: Any) {
         restoreState = true
     }
 }
+
+/** Pantallas que tienen pestaña propia (inferior o de Entreno): entre ellas no hay deslizamiento. */
+private fun NavBackStackEntry.isTopLevel(): Boolean =
+    topLevelDestinations.any { t -> t.routes.any { destination.hasRoute(it) } }

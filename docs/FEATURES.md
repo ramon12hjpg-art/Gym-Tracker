@@ -79,6 +79,10 @@ que se agregue o cambie una funcionalidad.
 - **No se pueden crear ejercicios con un nombre que ya existe**; el diálogo dice cuál y en qué grupo.
 - Búsqueda con filtros por grupo muscular y por equipo.
 
+## Navegación (1.19.0)
+- Entre pestañas principales hay fundido; al abrir un detalle se desliza desde la derecha y al volver
+  regresa. En Feed y Perfil se puede deslizar hacia abajo para recargar.
+
 ## Entrenamiento
 - **Barra de acción inferior (1.16.0)** en cada ejercicio: marcar la siguiente serie, pasar al
   siguiente ejercicio y flechas de anterior/siguiente. Vibra al marcar. Barra de avance y "Finalizar

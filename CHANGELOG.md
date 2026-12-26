@@ -6,6 +6,22 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.19.0] — 2026-12-26
+
+Fase 3 de la auditoría de diseño: navegación y jerarquía. Sin cambios en la base de datos, el
+servidor ni las funciones.
+
+### Cambiado
+- Historial y Progreso ya no repiten su título debajo de la pestaña; "Récords" se queda arriba a la
+  derecha en Historial.
+- Progreso: las 5 secciones (Cuerpo, Objetivos, Fotos, Ejercicios, Rangos) se ven a la vez, sin
+  desplazar. Probado a 360 dp de ancho.
+- Transiciones con dirección: entrar a un detalle se desliza desde la derecha y volver regresa;
+  entre pestañas principales, fundido.
+
+### Agregado
+- Deslizar hacia abajo para recargar el Feed y el Perfil. El botón de actualizar del Feed se queda.
+
 ## [1.18.0] — 2026-12-26
 
 Fase 2 de la auditoría de diseño: sistema visual. Sin cambios en la base de datos, el servidor ni las

@@ -184,13 +184,17 @@ fun HistoryScreen(onOpenWorkout: (Long) -> Unit, onOpenRecords: () -> Unit) {
 
     Scaffold(
         topBar = {
-            GymTopBar("Historial", actions = {
+            // La pestaña de arriba ya dice "Historial" (1.19.0): solo queda la acción, sin título repetido.
+            Row(
+                Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
                 TextButton(onClick = onOpenRecords) {
                     Icon(Icons.Rounded.EmojiEvents, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Récords")
                 }
-            })
+            }
         },
     ) { padding ->
         val list = workouts ?: return@Scaffold

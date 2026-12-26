@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.ramon.gymtracker.ui.social
 
 import androidx.compose.foundation.layout.Arrangement
@@ -269,8 +271,10 @@ fun ProfileScreen(
             }
             return@Scaffold
         }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+        // Deslizar hacia abajo para recargar (1.19.0).
+androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = state.loading && profile != null, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize().padding(padding)) {
+LazyColumn(
+            modifier = Modifier.fillMaxSize(),
             contentPadding = ScreenPadding,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -382,6 +386,7 @@ fun ProfileScreen(
                 }
             }
         }
+}
     }
 
     if (avatarMenu && profile != null) {

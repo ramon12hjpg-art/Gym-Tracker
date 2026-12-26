@@ -146,4 +146,6 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 - [x] Nueva identidad: verde único acento, grafito cálido, letra condensada (1.17.0).
 - [x] Fase 2, sistema visual (1.18.0). Sin hacer: variantes de `GymCard` (se verá pantalla por pantalla
   en las fases 3 y 4) y archivo de fuente propio (se usa la condensada del sistema).
-- [ ] Fases 3 a 6: navegación, Inicio, momentos de logro, accesibilidad y rendimiento.
+- [x] Fase 3, navegación y jerarquía (1.19.0). El punto "acciones en un lugar predecible" queda para
+  revisarse pantalla por pantalla.
+- [ ] Fases 4 a 6: Inicio, momentos de logro, accesibilidad y rendimiento.

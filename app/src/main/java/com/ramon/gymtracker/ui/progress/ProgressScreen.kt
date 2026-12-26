@@ -43,7 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarHost
@@ -64,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ramon.gymtracker.data.db.BodyEntryEntity
 import com.ramon.gymtracker.domain.BodyComposition
@@ -80,7 +81,6 @@ import com.ramon.gymtracker.ui.components.DecimalField
 import com.ramon.gymtracker.ui.components.ValueWithUnit
 import com.ramon.gymtracker.ui.components.EmptyState
 import com.ramon.gymtracker.ui.components.GymCard
-import com.ramon.gymtracker.ui.components.GymTopBar
 import com.ramon.gymtracker.ui.components.LineChart
 import com.ramon.gymtracker.ui.components.ScreenPadding
 import com.ramon.gymtracker.ui.components.SectionTitle
@@ -121,7 +121,7 @@ fun ProgressScreen(
     }
 
     Scaffold(
-        topBar = { GymTopBar("Progreso") },
+        // Sin título: la pestaña de arriba ya dice "Progreso" (1.19.0).
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             // Las pestañas Ejercicios y Rangos solo muestran datos: no tienen botón de agregar.
@@ -151,15 +151,24 @@ fun ProgressScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            PrimaryScrollableTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background, edgePadding = 8.dp) {
+            // Las 5 secciones visibles a la vez, sin desplazar (1.19.0).
+            PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background) {
                 tabs.forEachIndexed { index, title ->
                     Tab(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index },
-                        text = { Text(title) },
+                        modifier = Modifier.height(48.dp),
                         selectedContentColor = MaterialTheme.colorScheme.primary,
                         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    ) {
+                        // Sin el relleno lateral de la pestaña estándar, para que las 5 palabras quepan completas.
+                        Text(
+                            title,
+                            maxLines = 1,
+                            softWrap = false,
+                            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 0.sp),
+                        )
+                    }
                 }
             }
             if (!state.loaded) return@Column

@@ -123,3 +123,33 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
+
+/// Aviso de fin de descanso con la app en segundo plano o el iPhone bloqueado (con la app abierta
+/// lo muestra la barra de descanso). Se reprograma al sumar o quitar 15 s y se cancela al saltarlo.
+enum RestAlert {
+    static let enabledKey = "restAlert.enabled"
+    private static let id = "gymtracker.rest"
+
+    static var enabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+
+    static func schedule(_ end: Date?) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        guard let end, enabled else { return }
+        let seconds = end.timeIntervalSinceNow
+        guard seconds > 1 else { return }
+        Task {
+            let settings = await center.notificationSettings()
+            if settings.authorizationStatus == .notDetermined {
+                _ = try? await center.requestAuthorization(options: [.alert, .sound])
+            }
+            let content = UNMutableNotificationContent()
+            content.title = "Descanso terminado"
+            content.body = "Sigue con la siguiente serie."
+            content.sound = .default
+            let request = UNNotificationRequest(identifier: id, content: content,
+                                                trigger: UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false))
+            try? await center.add(request)
+        }
+    }
+}

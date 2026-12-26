@@ -37,6 +37,7 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   aviso de subida de rango.
 - App de iPhone 0.16.0: libras, exportar respaldo compatible con Android, recordatorio de
   entrenamiento y bloqueo con Face ID.
+- App de iPhone 0.17.0: pantalla "Tus datos" al empezar y aviso de descanso en segundo plano.
 
 ## [1.20.0] — 2026-12-26
 

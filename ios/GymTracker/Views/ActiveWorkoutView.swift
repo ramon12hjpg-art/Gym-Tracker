@@ -169,6 +169,7 @@ struct ActiveWorkoutView: View {
                 }
             }
             .onAppear { UIApplication.shared.isIdleTimerDisabled = keepScreenOn }
+            .onChange(of: restEnd) { _, end in RestAlert.schedule(end) }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
             .sheet(isPresented: $linking) {
                 SupersetPicker(candidates: displayed.filter { $0.supersetGroup == nil }) { chosen in
@@ -181,6 +182,7 @@ struct ActiveWorkoutView: View {
             .alert("Finalizar entrenamiento", isPresented: $confirmFinish) {
                 Button("Cancelar", role: .cancel) {}
                 Button("Finalizar") {
+                    RestAlert.schedule(nil)
                     WorkoutActions.finish(workout, context: context)
                     dismiss()
                 }
@@ -192,6 +194,7 @@ struct ActiveWorkoutView: View {
                 Button("Descartar", role: .destructive) {
                     // Se borra después de cerrar la pantalla, para que nada lea el entrenamiento ya eliminado.
                     let target = workout
+                    RestAlert.schedule(nil)
                     dismiss()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                         WorkoutActions.delete(target, context: context)

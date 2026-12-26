@@ -18,6 +18,8 @@ struct RootView: View {
     @Query private var customExercises: [CustomExercise]
     @Environment(\.scenePhase) private var scenePhase
     @State private var lock = AppLock.shared
+    @Query private var bodyEntries: [BodyEntry]
+    @State private var askProfile = false
 
     var body: some View {
         TabView {
@@ -34,6 +36,11 @@ struct RootView: View {
         }
         // Mantiene al día la búsqueda por clave de los ejercicios propios.
         .task(id: customExercises.count) { Catalog.refreshCustom(context) }
+        // "Tus datos" es obligatoria al empezar (o una vez al abrir la app si falta algo).
+        .task { askProfile = !ProfileRules.isComplete(entries: bodyEntries) }
+        .fullScreenCover(isPresented: Binding(get: { askProfile && !(lock.locked && lock.enabled) }, set: { askProfile = $0 })) {
+            NavigationStack { ProfileDataView(required: true) }
+        }
         .overlay {
             if lock.locked && lock.enabled { LockScreen(lock: lock) }
         }

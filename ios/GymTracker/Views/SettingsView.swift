@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var message: String?
     @AppStorage("restSeconds") private var restSeconds = 90
     @AppStorage("keepScreenOn") private var keepScreenOn = true
+    @AppStorage(RestAlert.enabledKey) private var restAlertOn = true
     @AppStorage(WeightUnit.key) private var weightUnit = "kg"
     @AppStorage(WorkoutReminder.enabledKey) private var reminderOn = false
     @AppStorage(WorkoutReminder.minutesKey) private var reminderMinutes = WorkoutReminder.defaultMinutes
@@ -77,17 +78,21 @@ struct SettingsView: View {
                 }
             }
             Section {
+                NavigationLink { ProfileDataView() } label: { Label("Mis datos", systemImage: "person.text.rectangle") }
+            }
+            Section {
                 Picker("Unidad de peso", selection: $weightUnit) {
                     Text("Kilos (kg)").tag("kg")
                     Text("Libras (lb)").tag("lb")
                 }
                 Stepper(restSeconds == 0 ? "Sin descanso" : "Descanso: \(restSeconds / 60):\(String(format: "%02d", restSeconds % 60))",
                         value: $restSeconds, in: 0...600, step: 15)
+                Toggle("Aviso de descanso en segundo plano", isOn: $restAlertOn)
                 Toggle("Pantalla encendida al entrenar", isOn: $keepScreenOn)
             } header: {
                 Text("Entrenamiento")
             } footer: {
-                Text("Al marcar una serie empieza la cuenta del descanso. Con la pantalla encendida el iPhone no se bloquea mientras tienes abierto el entrenamiento.")
+                Text("Al marcar una serie empieza la cuenta del descanso. Con el aviso, si sales de la app o bloqueas el iPhone te llega una notificación al terminar el descanso. Con la pantalla encendida el iPhone no se bloquea mientras tienes abierto el entrenamiento.")
             }
             Section("Acerca de") {
                 LabeledContent("Versión", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")

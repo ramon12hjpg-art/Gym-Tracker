@@ -66,6 +66,17 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Tus datos y aviso de descanso (0.17.0)
+
+- "Tus datos" (`ProfileDataView`): nombre opcional, sexo, año de nacimiento (10 a 100 años),
+  estatura (100–250 cm) y peso (25–350 kg, en la unidad elegida), con las reglas de Android. Es
+  obligatoria al abrir la app si falta algo; se cambia en Ajustes › Mis datos. Peso y estatura se
+  guardan como registro corporal de hoy solo si cambiaron; sexo y año en el iPhone (los mismos que
+  usa Rangos).
+- Aviso de fin de descanso con la app en segundo plano o el iPhone bloqueado: notificación local que
+  se reprograma con −15/+15 s y se cancela al saltar, finalizar o descartar. Se puede apagar en
+  Ajustes.
+
 ## Ajustes: libras, respaldo, recordatorio y Face ID (0.16.0)
 
 - Unidad de peso kg o lb (`weightUnit`). Todo se guarda en kg y se convierte solo al mostrar y al
@@ -223,8 +234,8 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 ## Pendiente (por fases)
 
-1. Pantalla "Tus datos" al empezar (hoy sexo y año se piden en Rangos).
-2. Aviso de descanso con la app en segundo plano y cámara propia para fotos.
+1. Cámara propia para fotos (guía, temporizador) y elegir varias con su fecha.
+2. "Igual que la vez pasada", "Guardar en récords" y masas corporales en kg.
 3. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen

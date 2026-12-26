@@ -6,6 +6,13 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.7.1] — 2026-12-25
+
+### Cambiado
+- Ajustes › Cuenta ya no muestra la dirección del servidor ni deja cambiarla: la app usa siempre el
+  servidor propio. Las pruebas se hacen contra el servidor real con cuentas de prueba.
+- La app ya no permite conexiones sin cifrar a ninguna dirección (antes, solo al emulador).
+
 ## [1.7.0] — 2026-12-26
 
 ### Agregado

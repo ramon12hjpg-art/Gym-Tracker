@@ -142,8 +142,8 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 |---|---|
 | Datos | Room, archivo `gym_tracker.db` (ver `DATABASE.md`) |
 | Nombre y unidad | DataStore `settings` (`user_name`, `weight_unit`) |
-| Sesión de la cuenta | DataStore `account` (token, id, usuario, correo, nombre, servidor). Excluido del respaldo automático y del ZIP |
-| Red | Permiso `INTERNET`; solo HTTPS salvo `10.0.2.2`/`localhost` para pruebas (`res/xml/network_security_config.xml`) |
+| Sesión de la cuenta | DataStore `account` (token, id, usuario, correo, nombre). La dirección del servidor es la constante `AccountRules.DEFAULT_SERVER_URL`. Excluido del respaldo automático y del ZIP |
+| Red | Permiso `INTERNET`; solo HTTPS, sin excepciones (`res/xml/network_security_config.xml`) |
 | Fotos | `filesDir/photos/<uuid>.jpg`, máx. 2048 px, JPEG calidad 88 |
 | Respaldo | ZIP elegido por el usuario mediante Storage Access Framework |
 

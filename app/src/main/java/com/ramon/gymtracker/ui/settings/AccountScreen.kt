@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AlternateEmail
 import androidx.compose.material.icons.rounded.Badge
-import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.PersonOff
 import androidx.compose.material3.AlertDialog
@@ -93,8 +92,6 @@ class AccountViewModel(private val repository: AccountRepository) : ViewModel() 
     fun updateProfile(username: String, name: String, onDone: () -> Unit) =
         run("Datos actualizados", onDone) { repository.updateProfile(username, name) }
 
-    fun setServerUrl(url: String, onDone: () -> Unit) = run("Servidor guardado", onDone) { repository.setServerUrl(url) }
-
     fun logout() = run("Sesión cerrada", {}) { repository.logout() }
 
     fun deleteAccount() = run("Cuenta eliminada del servidor", {}) { repository.deleteAccount() }
@@ -122,7 +119,6 @@ fun AccountScreen(onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.messageShown() } }
 
-    var showServer by rememberSaveable { mutableStateOf(false) }
     var showEdit by rememberSaveable { mutableStateOf(false) }
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -190,17 +186,6 @@ fun AccountScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            item { SectionTitle("Servidor") }
-            item {
-                GymCard {
-                    ListRow(
-                        title = s.serverUrl.removePrefix("https://"),
-                        subtitle = if (session == null) "Toca para cambiarlo" else "Cierra sesión para cambiarlo",
-                        leading = { Icon(Icons.Rounded.Dns, contentDescription = null, tint = Blue) },
-                        onClick = if (session == null) ({ showServer = true }) else null,
-                    )
-                }
-            }
             if (busy) item { CircularProgressIndicator(Modifier.padding(8.dp)) }
         }
     }
@@ -213,13 +198,6 @@ fun AccountScreen(onBack: () -> Unit) {
             busy = busy,
             onDismiss = { showEdit = false },
             onSave = { username, name -> viewModel.updateProfile(username, name) { showEdit = false } },
-        )
-    }
-    if (showServer) {
-        ServerDialog(
-            initial = state?.serverUrl ?: AccountRules.DEFAULT_SERVER_URL,
-            onDismiss = { showServer = false },
-            onSave = { url -> viewModel.setServerUrl(url) { showServer = false } },
         )
     }
     if (confirmLogout) {
@@ -405,31 +383,6 @@ private fun ProfileEditDialog(
         confirmButton = {
             TextButton(onClick = { onSave(normalized, name) }, enabled = !busy && error == null) { Text("Guardar") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
-    )
-}
-
-@Composable
-private fun ServerDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    var url by rememberSaveable { mutableStateOf(initial) }
-    val valid = AccountRules.normalizeServerUrl(url) != null
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Dirección del servidor") },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = url,
-                    onValueChange = { url = it.take(200) },
-                    singleLine = true,
-                    isError = !valid,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                )
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { url = AccountRules.DEFAULT_SERVER_URL }) { Text("Usar la dirección original") }
-            }
-        },
-        confirmButton = { TextButton(onClick = { onSave(url) }, enabled = valid) { Text("Guardar") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
     )
 }

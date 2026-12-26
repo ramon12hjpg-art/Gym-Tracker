@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.7.0 (versionCode 12, base de datos versión 4). Actualiza este archivo cada vez
+Estado de la versión 1.7.1 (versionCode 13, base de datos versión 4). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 ## General
@@ -184,7 +184,7 @@ que se agregue o cambie una funcionalidad.
     servidor (los datos del teléfono no se tocan).
   - Mensajes de error en español (nombre ocupado, correo repetido, contraseña corta, sin conexión,
     demasiados intentos). La sesión se renueva al abrir la pantalla.
-  - Dirección del servidor editable (por defecto `https://gymserver.tailff5fa0.ts.net`).
+  - El servidor (`https://gymserver.tailff5fa0.ts.net`) es fijo y no se muestra al usuario (1.7.1).
   - La sesión no entra en el respaldo automático ni en el ZIP. Aún no hay recuperación de contraseña
     por correo (el servidor no tiene correo configurado).
 - Nombre y unidad de peso (kg o lb; todo se guarda en kg).

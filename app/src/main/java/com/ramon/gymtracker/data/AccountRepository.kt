@@ -53,7 +53,6 @@ class AccountException(message: String, val sessionExpired: Boolean = false) : E
  */
 class AccountRepository(private val context: Context) {
 
-    private val serverUrlKey = stringPreferencesKey("server_url")
     private val tokenKey = stringPreferencesKey("token")
     private val userIdKey = stringPreferencesKey("user_id")
     private val usernameKey = stringPreferencesKey("username")
@@ -63,10 +62,9 @@ class AccountRepository(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
 
     val state: Flow<AccountState> = context.accountStore.data.map { prefs ->
-        AccountState(
-            serverUrl = prefs[serverUrlKey] ?: AccountRules.DEFAULT_SERVER_URL,
-            session = sessionFrom(prefs),
-        )
+        // La dirección del servidor es fija y no se muestra al usuario. Si una versión de prueba
+        // guardó otra (`server_url`), se ignora.
+        AccountState(session = sessionFrom(prefs))
     }
 
     private fun sessionFrom(prefs: Preferences): AccountSession? {
@@ -77,11 +75,6 @@ class AccountRepository(private val context: Context) {
             email = prefs[emailKey].orEmpty(),
             name = prefs[nameKey].orEmpty(),
         )
-    }
-
-    suspend fun setServerUrl(url: String) {
-        val normalized = AccountRules.normalizeServerUrl(url) ?: throw AccountException("Dirección no válida")
-        context.accountStore.edit { it[serverUrlKey] = normalized }
     }
 
     suspend fun register(email: String, password: String, username: String, name: String) {

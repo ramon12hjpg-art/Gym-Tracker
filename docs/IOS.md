@@ -247,7 +247,7 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 ## Pendiente (por fases)
 
 1. "Igual que la vez pasada", "Guardar en récords" y masas corporales en kg.
-3. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
+2. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido; los propios viven en SwiftData.

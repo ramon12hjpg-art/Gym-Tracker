@@ -18,6 +18,7 @@ Documentación (mantenla al día):
 | `docs/ROADMAP.md` | Pendientes, riesgos conocidos e ideas |
 | `CHANGELOG.md` | Historial de cambios |
 | `SPEC.md` | Especificación original y reglas de dominio |
+| `docs/IOS.md` | App de iPhone (Swift en `ios/`): compilación en GitHub Actions e instalación con xtool |
 
 ## Reglas de trabajo (obligatorias)
 

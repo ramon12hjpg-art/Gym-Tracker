@@ -1,0 +1,63 @@
+# App de iPhone (iOS)
+
+La app de Android (APK) sigue igual. La de iPhone es una app nativa aparte, en Swift con SwiftUI, en
+la carpeta `ios/` de este mismo repositorio. No comparte código Kotlin; sí usa los mismos archivos de
+catálogo e imágenes (`app/src/main/assets/catalog` y `exercises`), así que hay una sola fuente de
+verdad para los ejercicios.
+
+## Cómo se construye (sin Mac)
+
+1. Cada `push` a `main` que toque `ios/`, el catálogo o el flujo, ejecuta `.github/workflows/ios.yml`
+   en una Mac de GitHub Actions (gratis porque el repositorio es público).
+2. El flujo genera el proyecto de Xcode con XcodeGen (`ios/project.yml`), compila sin firmar y empaqueta
+   `GymTracker.ipa`.
+3. La IPA se publica en *Releases › ios-latest*:
+   `https://github.com/ramon12hjpg-art/Gym-Tracker/releases/download/ios-latest/GymTracker.ipa`
+4. Si falla la compilación, los errores salen como anotaciones del trabajo (se leen sin sesión).
+
+## Cómo se instala por cable (Windows)
+
+Preparado en la PC: WSL con Ubuntu, `usbipd-win` (pasa el USB a WSL), `usbmuxd`/`libimobiledevice`
+y `xtool` 1.26 en `/usr/local/bin/xtool` dentro de WSL.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\ios\instalar-iphone.ps1
+```
+
+El script descarga la última IPA, pasa el iPhone a WSL y ejecuta `xtool install`, que **firma la IPA
+con tu Apple ID** y la instala.
+
+Lo que solo puede hacer el usuario:
+- Conectar el iPhone, desbloquearlo y tocar **Confiar en esta computadora**.
+- La primera vez, escribir su Apple ID en `xtool auth login` (modo *Password* si no paga el programa
+  de desarrollador; xtool recomienda una cuenta secundaria porque usa accesos no oficiales).
+- Activar **Ajustes › Privacidad y seguridad › Modo de desarrollador** (iOS 16+) y, tras instalar,
+  confiar en su cuenta en **Ajustes › General › VPN y gestión de dispositivos**.
+
+Con Apple ID gratuito la app caduca a los **7 días**: se vuelve a correr el script (los datos se
+conservan si no se desinstala). Con el programa de pago (99 USD/año) dura un año.
+
+Si xtool marca `AFCClient.Error.muxError`, la alternativa es usar iTunes de Windows como puente (ver
+la nota en la guía de instalación de xtool).
+
+## Qué tiene la versión 0.1.0
+
+- Inicio: lo que toca hoy, iniciar o continuar entrenamiento, la semana y el último entrenamiento.
+- Rutina semanal por día: agregar del catálogo, series objetivo, reordenar y quitar.
+- Entrenamiento: series con peso, repeticiones o segundos (se rellenan con la última vez), marcar
+  serie con vibración, agregar o quitar series y ejercicios, finalizar o descartar. Todo se guarda al
+  instante (SwiftData).
+- Historial con detalle y volumen; eliminar con confirmación.
+- Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
+
+## Pendiente (por fases)
+
+1. Importar el respaldo ZIP de Android para pasar los datos al iPhone.
+2. Temporizador de descanso, tipos de serie, superseries, notas.
+3. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.
+4. Récords, racha y calendario de actividad.
+5. Red social (cuenta y servidor PocketBase).
+6. Ícono propio de la app.
+
+Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
+del JSON incluido (aún sin ejercicios propios ni archivados).

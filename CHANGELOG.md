@@ -6,6 +6,11 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+### Agregado
+- App de iPhone 0.1.0 en `ios/` (Swift/SwiftUI, aparte de Android): catálogo, rutina, entrenamiento
+  e historial. GitHub Actions compila la IPA y `tools/ios/instalar-iphone.ps1` la instala por cable
+  con xtool. Ver `docs/IOS.md`. La app de Android no cambia.
+
 ## [1.20.0] — 2026-12-26
 
 Fases 4, 5 y 6 de la auditoría de diseño: Inicio, momentos de logro y accesibilidad. Sin cambios en

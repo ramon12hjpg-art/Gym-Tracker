@@ -14,6 +14,8 @@ struct ProfileView: View {
     @State private var pickingAvatar = false
     @State private var showAccount = false
     @State private var openPost: FeedPost?
+    @State private var routines: [PublishedRoutine] = []
+    @State private var publishing = false
 
     var body: some View {
         List {
@@ -26,6 +28,29 @@ struct ProfileView: View {
             if let profile {
                 Section { header(profile) }
                     .listRowSeparator(.hidden)
+                Section {
+                    if routines.isEmpty {
+                        Text(profile.isMe ? "Publica tu rutina para que otros la copien." : "Aún no ha publicado rutinas.")
+                            .foregroundStyle(Palette.muted)
+                    }
+                    ForEach(routines) { routine in
+                        NavigationLink {
+                            PublishedRoutineDetailView(routineId: routine.id) { Task { await load() } }
+                        } label: {
+                            PublishedRoutineRow(routine: routine, showAuthor: false)
+                        }
+                    }
+                } header: {
+                    HStack {
+                        SectionLabel("Rutinas")
+                        Spacer()
+                        if profile.isMe {
+                            Button("Publicar") { publishing = true }
+                                .font(.subheadline)
+                                .textCase(nil)
+                        }
+                    }
+                }
                 Section {
                     if posts.isEmpty {
                         Text(profile.isMe ? "Aún no has publicado nada." : "Aún no ha publicado nada.")
@@ -50,6 +75,9 @@ struct ProfileView: View {
             PostDetailView(post: selected) { count in
                 if let index = posts.firstIndex(where: { $0.id == selected.id }) { posts[index].comments = count }
             }
+        }
+        .sheet(isPresented: $publishing) {
+            NavigationStack { PublishRoutineView { Task { await load() } } }
         }
         .sheet(isPresented: $editingBio) {
             NavigationStack {
@@ -140,6 +168,7 @@ struct ProfileView: View {
         do {
             profile = try await SocialService.profile(userId)
             posts = try await SocialService.postsBy(userId)
+            routines = try await SocialService.routinesBy(userId)
             error = nil
         } catch {
             AccountStore.shared.handle(error)

@@ -20,6 +20,11 @@ struct FeedView: View {
                     Button("Reintentar") { Task { await load() } }
                 }
             }
+            NavigationLink {
+                PopularRoutinesView()
+            } label: {
+                Label("Rutinas de la comunidad", systemImage: "list.bullet.rectangle")
+            }
             if loaded && posts.isEmpty && error == nil {
                 emptyState
                     .listRowBackground(Color.clear)

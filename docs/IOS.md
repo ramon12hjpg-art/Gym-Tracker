@@ -92,11 +92,18 @@ En 0.4.0 se agregaron:
   en los ajustes (`social.sharedWorkouts`, por cuenta) para no tocar el esquema de SwiftData. A
   diferencia de Android no hay cola sin conexión: si falla, se muestra el error y se reintenta a mano.
 
+En 0.5.0 se agregaron las rutinas publicadas: la sección Rutinas del perfil (publicar mi rutina
+semanal con nombre, descripción, objetivo y nivel; ver las de otra persona), "Rutinas de la
+comunidad" en el Feed (más copiadas, filtro por objetivo y nivel) y el detalle con días y ejercicios.
+"Copiar a mi rutina" reemplaza la rutina semanal con confirmación (como en Android) y suma una copia
+en el servidor. Los ejercicios se enlazan por `key` del catálogo o por nombre; los propios de quien la
+publicó que no están en el catálogo no se copian y se avisa cuántos.
+
 Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud y una dependencia.
 
 ## Pendiente (por fases)
 
-1. Comunidad, parte 3: rutinas publicadas y copiar rutinas, retos, comparar rangos.
+1. Comunidad, parte 4: retos y comparar rangos (necesita los rangos en iPhone).
 2. Importar fotos y registros corporales del respaldo de Android.
 3. Tipos de serie, superseries y notas.
 4. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.

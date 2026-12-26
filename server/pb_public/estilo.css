@@ -1,0 +1,11 @@
+/* Misma paleta oscura que la app. */
+:root { --fondo: #0b0b0f; --superficie: #16161c; --texto: #f2f2f5; --tenue: #a0a0ab; --verde: #4ade80; --linea: #2a2a33; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 16px 48px; }
+h1 { font-size: 28px; margin: 8px 0 4px; }
+h2 { font-size: 13px; letter-spacing: .08em; color: var(--tenue); margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.sub { color: var(--tenue); margin-top: 0; }
+a { color: var(--verde); }
+ul { padding-left: 20px; }
+footer { margin-top: 40px; color: var(--tenue); font-size: 14px; }

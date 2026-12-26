@@ -76,8 +76,9 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
 - [x] Cuenta opcional con correo y contraseña (1.7.0, etapa 3a de la red social).
 - [ ] Recuperar contraseña por correo: requiere configurar SMTP en PocketBase.
 - [x] Iniciar sesión con Google (1.8.0, etapa 3b).
-- [ ] Página de inicio y política de privacidad en el servidor, para publicar la app de Google
-  (hoy en "Prueba": solo entran los usuarios de prueba agregados en Google Cloud).
+- [x] Página de inicio y política de privacidad en el servidor; app de Google publicada (2026-12-25).
+  Si cambian los datos que guarda la cuenta (etapa 4: publicaciones, amigos), actualizar
+  `server/pb_public/privacidad.html`.
 - [ ] Amigos y muro (etapa 4): tabla nueva en Room para la cola de envíos, con migración.
 
 ## Mejoras propuestas en la 1.1.0 (pendientes de aprobación)

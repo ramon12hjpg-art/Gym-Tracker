@@ -55,6 +55,13 @@ if ls "$HERE"/pb_hooks/*.pb.js &>/dev/null; then
   fi
 fi
 
+echo "== Páginas públicas (inicio y política de privacidad, requeridas por Google)"
+if [[ -d "$HERE/pb_public" ]]; then
+  mkdir -p "$PB_DIR/pb_public"
+  install -m 644 "$HERE"/pb_public/* "$PB_DIR/pb_public/"
+  chown -R pocketbase:pocketbase "$PB_DIR/pb_public"
+fi
+
 echo "== Servicio (arranca solo al prender la laptop; escucha solo en esta máquina)"
 install -m 644 "$HERE/systemd/pocketbase.service" /etc/systemd/system/pocketbase.service
 install -m 755 "$HERE/backup.sh" /usr/local/bin/gymtracker-backup

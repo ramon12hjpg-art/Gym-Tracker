@@ -91,3 +91,6 @@ en una dirección pública y responden 404.
 **Google (app 1.8.0, aplicado el 2026-12-25):** `pb_hooks/google.pb.js` en `/opt/pocketbase/pb_hooks`
 (respaldo previo `2026-12-25_2052`). Lleva el ID de cliente web de Google Cloud; si se cambia, hay
 que cambiarlo también en la app (`AccountRules.GOOGLE_WEB_CLIENT_ID`).
+
+**Páginas públicas (2026-12-25):** `pb_public/` (inicio, privacidad y estilo) en `/opt/pocketbase/pb_public`.
+Google Cloud las usa como página principal y política de privacidad de la app publicada.

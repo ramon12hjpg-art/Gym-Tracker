@@ -6,6 +6,11 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+### Agregado
+- Servidor: página de inicio y política de privacidad (`server/pb_public/`), servidas en
+  `https://gymserver.tailff5fa0.ts.net` (antes respondía 404). Con ellas se publicó el inicio de sesión
+  con Google: ya no hace falta agregar a cada amigo como usuario de prueba. `setup.sh` las instala.
+
 ## [1.8.0] — 2026-12-25
 
 ### Agregado

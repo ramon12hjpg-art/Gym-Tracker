@@ -81,12 +81,22 @@ Pestaña Comunidad, con el mismo servidor PocketBase y las mismas cuentas que An
 - Código: `Data/Account.swift` (cuenta y HTTP), `Data/Social.swift` (consultas, igual que
   `SocialRepository` de Android), `Views/Social/`.
 
+En 0.4.0 se agregaron:
+
+- Comentarios: tocar el globo de una publicación abre el detalle con sus comentarios; se puede
+  comentar (hasta 500) y borrar los propios o cualquiera de una publicación propia.
+- Avisos (campana del Feed, con marca de nuevos): quién me siguió, me dio me gusta o comentó. Lo
+  visto se guarda en `social.noticesSeenAt`.
+- Compartir un entrenamiento terminado desde su detalle, con nota opcional (hasta 280), y quitarlo
+  del Feed. Mismo JSON que `WorkoutPostSummary` de Android. Qué entrenamiento se compartió se guarda
+  en los ajustes (`social.sharedWorkouts`, por cuenta) para no tocar el esquema de SwiftData. A
+  diferencia de Android no hay cola sin conexión: si falla, se muestra el error y se reintenta a mano.
+
 Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud y una dependencia.
 
 ## Pendiente (por fases)
 
-1. Comunidad, parte 2: comentarios, avisos, compartir un entrenamiento terminado, rutinas
-   publicadas y copiar rutinas, retos, comparar rangos.
+1. Comunidad, parte 3: rutinas publicadas y copiar rutinas, retos, comparar rangos.
 2. Importar fotos y registros corporales del respaldo de Android.
 3. Tipos de serie, superseries y notas.
 4. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.

@@ -13,6 +13,7 @@ struct ProfileView: View {
     @State private var avatarMenu = false
     @State private var pickingAvatar = false
     @State private var showAccount = false
+    @State private var openPost: FeedPost?
 
     var body: some View {
         List {
@@ -31,7 +32,7 @@ struct ProfileView: View {
                             .foregroundStyle(Palette.muted)
                     }
                     ForEach($posts) { $post in
-                        PostRow(post: $post, onDeleted: { posts.removeAll { $0.id == post.id } })
+                        PostRow(post: $post, onDeleted: { posts.removeAll { $0.id == post.id } }, onOpenComments: { openPost = post })
                     }
                 } header: {
                     SectionLabel("Publicaciones")
@@ -45,6 +46,11 @@ struct ProfileView: View {
         .navigationTitle(profile.map { "@\($0.user.username)" } ?? "Perfil")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showAccount) { AccountView() }
+        .navigationDestination(item: $openPost) { selected in
+            PostDetailView(post: selected) { count in
+                if let index = posts.firstIndex(where: { $0.id == selected.id }) { posts[index].comments = count }
+            }
+        }
         .sheet(isPresented: $editingBio) {
             NavigationStack {
                 EditBioView(initial: profile?.user.bio ?? "") { Task { await load() } }

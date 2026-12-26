@@ -9,6 +9,8 @@ struct FeedView: View {
     @State private var composing = false
     @State private var searching = false
     @State private var openUser: SocialUser?
+    @State private var openPost: FeedPost?
+    @State private var unread = 0
 
     var body: some View {
         List {
@@ -23,7 +25,7 @@ struct FeedView: View {
                     .listRowBackground(Color.clear)
             }
             ForEach($posts) { $post in
-                PostRow(post: $post, onDeleted: { posts.removeAll { $0.id == post.id } }, onOpenAuthor: { openUser = $0 })
+                PostRow(post: $post, onDeleted: { posts.removeAll { $0.id == post.id } }, onOpenAuthor: { openUser = $0 }, onOpenComments: { openPost = post })
             }
         }
         .listStyle(.plain)
@@ -41,6 +43,12 @@ struct FeedView: View {
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
+                NavigationLink {
+                    NoticesView().onDisappear { unread = 0 }
+                } label: {
+                    Image(systemName: unread > 0 ? "bell.badge.fill" : "bell")
+                }
+                .accessibilityLabel(unread > 0 ? "Avisos, \(unread) nuevos" : "Avisos")
                 Button { searching = true } label: { Image(systemName: "magnifyingglass") }
                     .accessibilityLabel("Buscar personas")
                 Button { composing = true } label: { Image(systemName: "square.and.pencil") }
@@ -49,6 +57,12 @@ struct FeedView: View {
         }
         .navigationDestination(isPresented: $searching) { SearchUsersView() }
         .navigationDestination(item: $openUser) { ProfileView(userId: $0.id) }
+        .navigationDestination(item: $openPost) { selected in
+            PostDetailView(post: selected) { count in
+                if let index = posts.firstIndex(where: { $0.id == selected.id }) { posts[index].comments = count }
+            }
+            .onDisappear { Task { await countUnread() } }
+        }
         .sheet(isPresented: $composing) {
             NavigationStack { NewPostView { Task { await load() } } }
         }
@@ -76,11 +90,19 @@ struct FeedView: View {
         .padding(.vertical, 40)
     }
 
+    /// Avisos más nuevos que el último visto. Si falla, no se muestra nada (el Feed ya cargó).
+    private func countUnread() async {
+        guard let notices = try? await SocialService.notices() else { return }
+        let seen = NoticesSeen.value
+        unread = notices.filter { $0.created > seen }.count
+    }
+
     private func load() async {
         do {
             let following = try await SocialService.followingUsers()
             posts = try await SocialService.feedPosts(following: following)
             error = nil
+            await countUnread()
         } catch {
             AccountStore.shared.handle(error)
             self.error = error.localizedDescription
@@ -128,6 +150,8 @@ struct PostRow: View {
     var onDeleted: () -> Void
     /// nil cuando ya estoy en el perfil del autor.
     var onOpenAuthor: ((SocialUser) -> Void)? = nil
+    /// nil cuando ya estoy en el detalle de la publicación.
+    var onOpenComments: (() -> Void)? = nil
     @State private var busy = false
     @State private var confirmDelete = false
     @State private var error: String?
@@ -165,9 +189,15 @@ struct PostRow: View {
                 .buttonStyle(.borderless)
                 .disabled(busy)
                 .accessibilityLabel(post.myLikeId == nil ? "Me gusta, \(post.likes)" : "Quitar me gusta, \(post.likes)")
-                Label("\(post.comments)", systemImage: "bubble.right")
-                    .foregroundStyle(Palette.muted)
-                    .accessibilityLabel("\(post.comments) comentarios")
+                Button {
+                    onOpenComments?()
+                } label: {
+                    Label("\(post.comments)", systemImage: "bubble.right")
+                        .foregroundStyle(Palette.muted)
+                }
+                .buttonStyle(.borderless)
+                .disabled(onOpenComments == nil)
+                .accessibilityLabel("\(post.comments) comentarios")
                 Spacer()
             }
             .font(.subheadline)

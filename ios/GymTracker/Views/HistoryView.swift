@@ -70,6 +70,7 @@ struct WorkoutRow: View {
 
 struct WorkoutDetailView: View {
     let workout: Workout
+    @State private var account = AccountStore.shared
 
     var body: some View {
         List {
@@ -79,6 +80,9 @@ struct WorkoutDetailView: View {
                     stat("\(workout.exercises.flatMap(\.sets).filter(\.completed).count)", "Series")
                     stat("\(Format.kg(workout.volumeKg)) kg", "Volumen")
                 }
+            }
+            if account.session != nil && workout.finishedAt != nil {
+                ShareWorkoutSection(workout: workout)
             }
             ForEach(workout.orderedExercises) { exercise in
                 Section {
@@ -108,5 +112,101 @@ struct WorkoutDetailView: View {
             Text(value).font(.headline.monospacedDigit())
             Text(label).font(.caption).foregroundStyle(Palette.muted)
         }
+    }
+}
+
+/// Compartir el entrenamiento en el Feed de la comunidad (o quitarlo).
+struct ShareWorkoutSection: View {
+    let workout: Workout
+    @State private var postId: String?
+    @State private var note = ""
+    @State private var composing = false
+    @State private var busy = false
+    @State private var message: String?
+    @State private var confirmRemove = false
+
+    var body: some View {
+        Section {
+            if postId == nil {
+                Button {
+                    composing = true
+                } label: {
+                    Label("Compartir en el Feed", systemImage: "square.and.arrow.up")
+                }
+            } else {
+                Label("Compartido en el Feed", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(Palette.green)
+                Button("Quitar del Feed", role: .destructive) { confirmRemove = true }
+                    .disabled(busy)
+            }
+            if let message { Text(message).font(.footnote).foregroundStyle(Palette.muted) }
+        } footer: {
+            Text("Se comparten los grupos, la duración, las series, el volumen y la mejor serie de cada ejercicio.")
+        }
+        .onAppear { postId = SharedWorkouts.postId(for: workout) }
+        .sheet(isPresented: $composing) {
+            NavigationStack {
+                Form {
+                    Section {
+                        TextField("Nota (opcional)", text: $note, axis: .vertical)
+                            .lineLimit(2...5)
+                            .onChange(of: note) { _, new in
+                                if new.count > SocialRules.noteMax { note = String(new.prefix(SocialRules.noteMax)) }
+                            }
+                    } footer: {
+                        Text("\(note.count)/\(SocialRules.noteMax)")
+                    }
+                    if let message {
+                        Section { Text(message).foregroundStyle(Palette.red) }
+                    }
+                }
+                .navigationTitle("Compartir entrenamiento")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { composing = false } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        if busy { ProgressView() } else { Button("Compartir") { Task { await share() } } }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+        }
+        .alert("¿Quitar del Feed?", isPresented: $confirmRemove) {
+            Button("Quitar", role: .destructive) { Task { await remove() } }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Se borra la publicación del servidor. El entrenamiento sigue en tu historial.")
+        }
+    }
+
+    private func share() async {
+        busy = true
+        message = nil
+        do {
+            let id = try await SocialService.shareWorkout(SharedWorkouts.summary(for: workout), note: note)
+            SharedWorkouts.set(id, for: workout)
+            postId = id
+            composing = false
+            message = nil
+        } catch {
+            AccountStore.shared.handle(error)
+            message = error.localizedDescription
+        }
+        busy = false
+    }
+
+    private func remove() async {
+        guard let postId else { return }
+        busy = true
+        do {
+            try await SocialService.deletePost(postId)
+            SharedWorkouts.set(nil, for: workout)
+            self.postId = nil
+            message = nil
+        } catch {
+            AccountStore.shared.handle(error)
+            message = error.localizedDescription
+        }
+        busy = false
     }
 }

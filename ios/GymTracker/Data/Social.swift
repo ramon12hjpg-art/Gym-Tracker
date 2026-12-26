@@ -242,7 +242,7 @@ enum SocialService {
         } catch let error as AccountError where error.status == 404 {}
     }
 
-    private static func listPosts(_ filter: String, perPage: Int) async throws -> [FeedPost] {
+    static func listPosts(_ filter: String, perPage: Int) async throws -> [FeedPost] {
         let me = try myId()
         var posts = try await get("/api/collections/posts/records", [
             ("filter", filter), ("sort", "-created"), ("perPage", "\(perPage)"), ("expand", "author"), ("fields", postFields),

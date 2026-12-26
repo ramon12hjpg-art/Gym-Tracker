@@ -16,6 +16,7 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.3.0: pestaña Comunidad con cuenta (iniciar sesión, crear, editar, cerrar y borrar),
   Feed (me gusta, publicar con foto, borrar) y perfil (foto, bio, seguir, buscar personas), con el
   mismo servidor y las mismas cuentas que Android. Guía PDF de instalación en `docs/`.
+- App de iPhone 0.4.0: comentarios, avisos y compartir un entrenamiento terminado en el Feed.
 
 ## [1.20.0] — 2026-12-26
 

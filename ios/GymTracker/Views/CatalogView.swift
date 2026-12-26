@@ -104,6 +104,13 @@ struct ExerciseDetailView: View {
                         .foregroundStyle(Palette.muted)
                 }
 
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionLabel("Nota")
+                    ExerciseNoteField(exerciseKey: exercise.key)
+                        .padding(12)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
+                }
+
                 NavigationLink {
                     ExerciseProgressView(key: exercise.key, name: custom?.name ?? exercise.name, isTime: exercise.isTime)
                 } label: {

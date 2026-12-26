@@ -63,9 +63,12 @@ struct ActiveWorkoutView: View {
                     let sets = exercise.orderedSets
                     let labels = SetKind.labels(sets.map(\.setKind))
                     let group = members(of: exercise)
+                    let plate = exercise.isTime ? nil : PlateLoad.forEquipment(Catalog.find(exercise.exerciseKey)?.equipment)
                     Section {
+                        ExerciseNoteField(exerciseKey: exercise.exerciseKey)
                         ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
-                            SetRow(set: set, label: labels[index], isTime: exercise.isTime, inSuperset: !group.isEmpty) { completed in
+                            SetRow(set: set, label: labels[index], isTime: exercise.isTime, inSuperset: !group.isEmpty,
+                                   exerciseKey: exercise.exerciseKey, plate: plate) { completed in
                                 completedSet(set, in: exercise, completed: completed, group: group, proxy: proxy)
                             }
                         }
@@ -257,6 +260,9 @@ private struct SetRow: View {
     let label: String
     let isTime: Bool
     let inSuperset: Bool
+    let exerciseKey: String
+    let plate: PlateLoad?
+    @State private var calculating = false
     let onToggle: (Bool) -> Void
     @State private var weight = ""
     @State private var amount = ""
@@ -284,6 +290,16 @@ private struct SetRow: View {
                 NumberField(placeholder: "Segundos", text: $amount)
             } else {
                 NumberField(placeholder: "kg", text: $weight, decimal: true)
+                if plate != nil {
+                    Button {
+                        Keyboard.hide()
+                        calculating = true
+                    } label: {
+                        Image(systemName: "circle.circle").foregroundStyle(Palette.muted).frame(width: 32, height: 44)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Calcular con discos")
+                }
                 Text("×").foregroundStyle(Palette.muted)
                 NumberField(placeholder: "Reps", text: $amount)
             }
@@ -316,6 +332,14 @@ private struct SetRow: View {
             .padding(.leading, 46)
         }
       }
+        .sheet(isPresented: $calculating) {
+            if let plate {
+                PlateCalculatorView(exerciseKey: exerciseKey, load: plate, currentKg: set.weightKg) { total in
+                    weight = Format.kg(total)
+                }
+                .presentationDetents([.large])
+            }
+        }
         .listRowBackground(
             ZStack(alignment: .leading) {
                 set.completed ? Palette.green.opacity(0.12) : Palette.surface

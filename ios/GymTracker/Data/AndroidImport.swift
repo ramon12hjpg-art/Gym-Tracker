@@ -63,6 +63,8 @@ enum AndroidImport {
         let isArchived: Bool?
         let equipment: String?
         let photoFileName: String?
+        let note: String?
+        let baseWeightKg: Double?
     }
     private struct RoutineDTO: Decodable {
         let dayOfWeek: Int
@@ -143,6 +145,15 @@ enum AndroidImport {
             context.insert(custom)
             existingCustom.insert(exerciseKey)
             customCount += 1
+        }
+
+        // Nota fija y peso vacío para los discos: los del respaldo reemplazan a los del mismo ejercicio.
+        for dto in backup.exercises {
+            let note = (dto.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !note.isEmpty || dto.baseWeightKg != nil else { continue }
+            let prefs = ExercisePrefs.findOrCreate(key(for: dto.id, fallbackName: dto.name), context: context)
+            if !note.isEmpty { prefs.note = String(note.prefix(ExercisePrefs.noteMax)) }
+            if let base = dto.baseWeightKg { prefs.baseWeightKg = base }
         }
 
         try context.delete(model: SetSegment.self)

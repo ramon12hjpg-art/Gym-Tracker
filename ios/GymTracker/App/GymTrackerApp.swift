@@ -9,7 +9,7 @@ struct GymTrackerApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Palette.green)
         }
-        .modelContainer(for: [RoutineItem.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, SetSegment.self, BodyEntry.self, Goal.self, ProgressPhoto.self, CustomExercise.self])
+        .modelContainer(for: [RoutineItem.self, Workout.self, WorkoutExercise.self, WorkoutSet.self, SetSegment.self, BodyEntry.self, Goal.self, ProgressPhoto.self, CustomExercise.self, ExercisePrefs.self])
     }
 }
 

@@ -66,6 +66,16 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Nota del ejercicio y discos (0.14.0)
+
+- Nota fija de cada ejercicio (máx. 300 caracteres), del catálogo o propio: se escribe en el
+  entrenamiento o en el detalle del ejercicio y se ve cada vez que se hace. Modelo `ExercisePrefs`
+  por clave.
+- Calcular con discos en ejercicios con barra, barra Z, Smith o máquina: discos de 20, 15, 10, 5 y
+  2.5 kg por lado más el peso vacío (barra 20 kg, Z 10 kg, máquina por lado), que se recuerda por
+  ejercicio. Al abrirlo con un peso ya puesto propone los discos. La serie guarda solo el total.
+- El respaldo de Android trae la nota y el peso vacío de cada ejercicio.
+
 ## Progreso por ejercicio y ejercicios propios (0.13.0)
 
 - Gráfica por ejercicio (`ExerciseProgressView`), con las métricas de Android según el tipo: peso
@@ -191,8 +201,8 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 ## Pendiente (por fases)
 
 1. Aviso de subida de rango.
-2. Nota fija del ejercicio, calcular discos y reordenar en el entrenamiento.
-4. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
+2. Reordenar ejercicios en el entrenamiento y pantalla encendida.
+3. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido; los propios viven en SwiftData.

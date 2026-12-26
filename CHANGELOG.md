@@ -32,6 +32,7 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   PR) con etapas y superseries; se importan del respaldo de Android.
 - App de iPhone 0.13.0: gráfica de progreso por ejercicio y ejercicios propios (crear, editar,
   archivar, foto); se importan del respaldo de Android.
+- App de iPhone 0.14.0: nota fija del ejercicio y calculadora de discos; se importan del respaldo.
 
 ## [1.20.0] — 2026-12-26
 

@@ -21,6 +21,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.6.0: retos con código (días entrenados o volumen) y tabla de avance.
 - App de iPhone 0.7.0: racha en Inicio, récords por ejercicio, calendario anual de actividad y
   aviso de récord durante el entrenamiento.
+- App de iPhone 0.8.0: registros corporales (peso, composición y medidas) con gráfica e IMC; se
+  importan también del respaldo de Android.
 
 ## [1.20.0] — 2026-12-26
 

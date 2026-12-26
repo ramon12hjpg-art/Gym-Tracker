@@ -41,6 +41,8 @@ struct HomeView: View {
                     WeekStrip(workouts: finished)
                     Divider()
                     StreakSection(finished: finished, routine: routine)
+                    Divider()
+                    BodySummarySection()
                     if let last = finished.first {
                         Divider()
                         VStack(alignment: .leading, spacing: 10) {

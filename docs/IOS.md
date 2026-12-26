@@ -66,6 +66,17 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Cuerpo (0.8.0)
+
+- Modelo SwiftData nuevo `BodyEntry` (un registro por día, "yyyy-MM-dd"; peso, grasa, masa
+  muscular, estatura y medidas de pecho, cintura, cadera, brazo y pierna, todos opcionales). Agregar
+  una entidad es una migración ligera automática de SwiftData: los datos existentes se conservan.
+- Inicio muestra el último peso; "Cuerpo" tiene el resumen (peso, cambio desde el inicio, grasa e
+  IMC), una gráfica por medida (Swift Charts, incluido en iOS) y la lista para editar o eliminar.
+  Guardar en un día que ya tiene registro lo completa en lugar de duplicarlo.
+- Importar el respaldo de Android también trae `bodyEntries` (si el respaldo trae alguno, reemplaza
+  los del iPhone; los del mismo día se juntan).
+
 ## Constancia y récords (0.7.0)
 
 - Inicio muestra la racha actual y la mejor (mismas reglas que Android: los días sin rutina no la
@@ -120,9 +131,9 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 ## Pendiente (por fases)
 
 1. Rangos por músculo y comparar rangos (necesita registros corporales en iPhone).
-2. Importar fotos y registros corporales del respaldo de Android.
+2. Importar fotos y objetivos del respaldo de Android.
 3. Tipos de serie, superseries y notas.
-4. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.
+4. Progreso: objetivos, fotos, rangos y mapa anatómico.
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido (aún sin ejercicios propios ni archivados).

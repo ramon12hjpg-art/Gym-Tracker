@@ -1,13 +1,14 @@
 import Foundation
 import SwiftData
 
-/// Importa el respaldo ZIP de la app de Android (data.json). Por ahora: rutina e historial.
+/// Importa el respaldo ZIP de la app de Android (data.json): rutina, historial y registros corporales.
 enum AndroidImport {
     struct Summary {
         let workouts: Int
         let sets: Int
         let routineItems: Int
         let skippedRoutine: Int
+        let bodyEntries: Int
     }
 
     private struct Backup: Decodable {
@@ -17,6 +18,20 @@ enum AndroidImport {
         let workouts: [WorkoutDTO]
         let workoutExercises: [WorkoutExerciseDTO]
         let workoutSets: [SetDTO]
+        let bodyEntries: [BodyDTO]?
+    }
+    /// `date` es el día de calendario como `LocalDate.toEpochDay()`.
+    private struct BodyDTO: Decodable {
+        let date: Int64
+        let weightKg: Double?
+        let bodyFatPercent: Double?
+        let muscleMassPercent: Double?
+        let heightCm: Double?
+        let chestCm: Double?
+        let waistCm: Double?
+        let hipCm: Double?
+        let armCm: Double?
+        let legCm: Double?
     }
     private struct ExerciseDTO: Decodable {
         let id: Int64
@@ -125,7 +140,40 @@ enum AndroidImport {
             setCount += 1
         }
 
+        // Registros corporales: se reemplazan solo si el respaldo trae alguno. Si hay dos del mismo día se juntan.
+        var bodyCount = 0
+        if let body = backup.bodyEntries, !body.isEmpty {
+            try context.delete(model: BodyEntry.self)
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(identifier: "UTC")
+            formatter.dateFormat = "yyyy-MM-dd"
+            var byDay: [String: BodyEntry] = [:]
+            for dto in body.sorted(by: { $0.date < $1.date }) {
+                let day = formatter.string(from: Date(timeIntervalSince1970: Double(dto.date) * 86_400))
+                let entry: BodyEntry
+                if let existing = byDay[day] {
+                    entry = existing
+                } else {
+                    entry = BodyEntry(day: day)
+                    context.insert(entry)
+                    byDay[day] = entry
+                    bodyCount += 1
+                }
+                entry.weightKg = dto.weightKg ?? entry.weightKg
+                entry.bodyFatPercent = dto.bodyFatPercent ?? entry.bodyFatPercent
+                entry.muscleMassPercent = dto.muscleMassPercent ?? entry.muscleMassPercent
+                entry.heightCm = dto.heightCm ?? entry.heightCm
+                entry.chestCm = dto.chestCm ?? entry.chestCm
+                entry.waistCm = dto.waistCm ?? entry.waistCm
+                entry.hipCm = dto.hipCm ?? entry.hipCm
+                entry.armCm = dto.armCm ?? entry.armCm
+                entry.legCm = dto.legCm ?? entry.legCm
+            }
+        }
+
         try context.save()
-        return Summary(workouts: workouts.count, sets: setCount, routineItems: routineCount, skippedRoutine: skipped)
+        return Summary(workouts: workouts.count, sets: setCount, routineItems: routineCount, skippedRoutine: skipped, bodyEntries: bodyCount)
     }
 }

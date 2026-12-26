@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var confirmImport = false
     @State private var choosingFile = false
     @State private var message: String?
+    @AppStorage("restSeconds") private var restSeconds = 90
 
     var body: some View {
         List {
@@ -18,6 +19,14 @@ struct SettingsView: View {
                 Text("Tus datos")
             } footer: {
                 Text("En la app de Android ve a Ajustes y exporta un respaldo ZIP; pásalo al iPhone (Archivos, iCloud o correo) y elígelo aquí. Por ahora se importan la rutina y el historial de entrenamientos.")
+            }
+            Section {
+                Stepper(restSeconds == 0 ? "Sin descanso" : "Descanso: \(restSeconds / 60):\(String(format: "%02d", restSeconds % 60))",
+                        value: $restSeconds, in: 0...600, step: 15)
+            } header: {
+                Text("Entrenamiento")
+            } footer: {
+                Text("Al marcar una serie empieza la cuenta del descanso.")
             }
             Section("Acerca de") {
                 LabeledContent("Versión", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")

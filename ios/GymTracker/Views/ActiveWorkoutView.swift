@@ -9,6 +9,8 @@ struct ActiveWorkoutView: View {
     @State private var picking = false
     @State private var confirmFinish = false
     @State private var confirmDiscard = false
+    @State private var restEnd: Date?
+    @AppStorage("restSeconds") private var restSeconds = 90
 
     private var completedExercises: Int {
         workout.exercises.filter { !$0.sets.isEmpty && $0.sets.allSatisfy(\.completed) }.count
@@ -33,7 +35,9 @@ struct ActiveWorkoutView: View {
                 ForEach(workout.orderedExercises) { exercise in
                     Section {
                         ForEach(Array(exercise.orderedSets.enumerated()), id: \.element.id) { index, set in
-                            SetRow(set: set, number: index + 1, isTime: exercise.isTime)
+                            SetRow(set: set, number: index + 1, isTime: exercise.isTime) { completed in
+                                restEnd = completed && restSeconds > 0 ? Date.now.addingTimeInterval(Double(restSeconds)) : nil
+                            }
                         }
                         .onDelete { offsets in
                             let sets = exercise.orderedSets
@@ -61,6 +65,11 @@ struct ActiveWorkoutView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) {
+                if let end = restEnd {
+                    RestBar(end: end, onChange: { restEnd = $0 })
+                }
+            }
             .navigationTitle("Entrenamiento")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -139,6 +148,7 @@ private struct SetRow: View {
     @Bindable var set: WorkoutSet
     let number: Int
     let isTime: Bool
+    let onToggle: (Bool) -> Void
     @State private var weight = ""
     @State private var amount = ""
     @State private var loaded = false
@@ -157,6 +167,7 @@ private struct SetRow: View {
                 Keyboard.hide()
                 set.completed.toggle()
                 WorkoutActions.save(context)
+                onToggle(set.completed)
             } label: {
                 Image(systemName: set.completed ? "checkmark.circle.fill" : "circle")
                     .font(.title)
@@ -186,5 +197,37 @@ private struct SetRow: View {
             if isTime { set.seconds = value } else { set.reps = value }
             WorkoutActions.save(context)
         }
+    }
+}
+
+/// Descanso entre series: cuenta regresiva con -15 s, +15 s y Saltar. Vibra al terminar.
+private struct RestBar: View {
+    let end: Date
+    let onChange: (Date?) -> Void
+    @State private var finished = false
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            let remaining = max(0, Int(end.timeIntervalSince(timeline.date).rounded(.up)))
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Descanso").font(.caption).foregroundStyle(Palette.muted)
+                    Text(String(format: "%d:%02d", remaining / 60, remaining % 60))
+                        .font(.statNumber)
+                        .foregroundStyle(remaining == 0 ? Palette.green : Color.primary)
+                }
+                Spacer()
+                Button("−15 s") { onChange(end.addingTimeInterval(-15)) }
+                Button("+15 s") { onChange(end.addingTimeInterval(15)) }
+                Button(remaining == 0 ? "Cerrar" : "Saltar") { onChange(nil) }.bold()
+            }
+            .buttonStyle(.borderless)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(Palette.surfaceHigh)
+            .onChange(of: remaining == 0) { _, done in if done { finished = true } }
+        }
+        .sensoryFeedback(.warning, trigger: finished) { _, new in new }
+        .accessibilityElement(children: .contain)
     }
 }

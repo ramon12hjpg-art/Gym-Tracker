@@ -1,7 +1,7 @@
 # Base de datos
 
-Room, archivo `gym_tracker.db`, **versión 2**. Los esquemas se exportan en
-`app/schemas/com.ramon.gymtracker.data.db.GymDatabase/` (`1.json`, `2.json`; están en git y son
+Room, archivo `gym_tracker.db`, **versión 5** (desde la 1.10.0). Los esquemas se exportan en
+`app/schemas/com.ramon.gymtracker.data.db.GymDatabase/` (`1.json` a `5.json`; están en git y son
 necesarios para las migraciones y sus pruebas). Definiciones: `data/db/Entities.kt`, `data/db/Daos.kt`, `data/db/GymDatabase.kt`.
 
 Los enums (`MuscleGroup`, `ExerciseType`, `GoalType`, `SetType`) se guardan como **texto con su nombre**
@@ -128,6 +128,14 @@ series completadas.
 `fileName` (archivo en `filesDir/photos`), `date` (epoch ms), `note`. Índice en `date`. Al borrar
 una foto se borra la fila y luego el archivo.
 
+### `workout_posts` — entrenamientos compartidos en el Feed (v5)
+Una fila por entrenamiento compartido (`workoutId` es la llave, sin llave foránea para no tocar
+`workouts`). `accountId` es la cuenta del servidor con la que se compartió; `note` el comentario;
+`summaryJson` la copia del resumen (`domain/WorkoutPosts.kt`, pesos en kg) tomada al compartir;
+`createdAt` en epoch millis. `remoteId` es null mientras está **pendiente de enviar** (cola sin señal)
+y luego guarda el id de `posts` en el servidor. Quitar del Feed borra la fila. Borrar el
+entrenamiento no la borra: lo ya publicado se quita desde el Feed o el perfil.
+
 ## Reglas importantes
 
 - **Entrenamiento en curso**: se crea en Room al iniciar, así sobrevive al cierre de la app.
@@ -175,6 +183,7 @@ Importar sigue este orden seguro:
 |---|---|---|
 | 1 → 2 | `AutoMigration` | `ALTER TABLE ADD COLUMN` (`exercises.catalogKey`, `exercises.equipment`, `workout_exercises.supersetGroup`, `workout_sets.type DEFAULT 'NORMAL'`) y `CREATE TABLE` (`set_segments`, `personal_records`). No reconstruye ni borra tablas. Probada con `MigrationTest` y con una copia real de los datos del usuario (v1.0 → v1.1.0 en el emulador: todos los conteos se conservaron). |
 | 2 → 3 | `AutoMigration` | `ALTER TABLE body_entries ADD COLUMN` `heightCm`, `leanMassPercent`, `muscleMassPercent` (REAL, null). Probada con `MigrationTest` y con una copia real de los datos (v1.1.0 → v1.2.0 en el emulador). |
+| 4 → 5 | `AutoMigration` | `CREATE TABLE workout_posts` (único SQL generado; no toca tablas existentes). Probada con `MigrationTest.migra4a5AgregaPublicacionesSinTocarDatos` y con una copia real de los datos del teléfono (v1.9.0 → v1.10.0 en el emulador: todos los conteos se conservaron, `integrity_check` = ok). |
 | 3 → 4 | `AutoMigration` | `ALTER TABLE exercises ADD COLUMN` `baseWeightKg` (REAL, null), `note` (TEXT NOT NULL DEFAULT ''), `photoFileName` (TEXT, null). Probada con `MigrationTest` y con una copia real de los datos del teléfono (v1.5.0 → v1.6.0 en el emulador). |
 
 **Cuidado:** agregar un índice a una tabla existente hace que Room la *reconstruya* (copia, borra la

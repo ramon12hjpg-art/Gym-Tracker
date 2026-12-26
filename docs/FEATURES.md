@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.9.0 (versionCode 15, base de datos versión 4). Actualiza este archivo cada vez
+Estado de la versión 1.10.0 (versionCode 16, base de datos versión 5). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 ## General
@@ -185,7 +185,15 @@ que se agregue o cambie una funcionalidad.
   (hasta 500), objetivo y nivel. No se publican pesos, historial ni fotos. Se quita desde su pantalla.
 - **Buscar personas** por @usuario o nombre (desde Perfil o Feed); perfil ajeno con botón
   Seguir/Siguiendo y sus rutinas.
-- **Feed**: "De quienes sigues" y "Más copiadas". Los entrenamientos compartidos llegan en la parte 2.
+- **Feed**: "Entrenamientos" (los míos y de quienes sigo, con me gusta), "Rutinas de quienes sigues"
+  y "Más copiadas".
+- **Compartir en el Feed (1.10.0)**: en el detalle de un entrenamiento terminado, con comentario
+  opcional (hasta 280). Se publican grupos, duración, ejercicios, series, volumen y la mejor serie de
+  cada ejercicio (pesos en kg; cada quien los ve en su unidad). Estados: "Compartido en el Feed"
+  (Quitar) o "Pendiente de enviar" (Reintentar, Quitar) si no había conexión; lo pendiente se envía al
+  abrir la app o el Feed. Sin sesión, el botón lleva a iniciar sesión.
+- **Me gusta**: uno por persona y entrenamiento; tocar otra vez lo quita. En el perfil de cada
+  persona salen sus entrenamientos compartidos y los propios se pueden quitar.
 - **Detalle de rutina**: autor, descripción, ejercicios por día y "Copiar a mi rutina", que abre la
   confirmación de importar y reemplaza la semana. Copiar una rutina ajena suma una copia.
 - **Rutinas recomendadas**: cuestionario de objetivo, experiencia, días (2 a 6) y sexo, guardado solo

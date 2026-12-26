@@ -400,6 +400,30 @@ interface BodyDao {
 }
 
 @Dao
+interface WorkoutPostDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(post: WorkoutPostEntity)
+
+    @Query("SELECT * FROM workout_posts WHERE workoutId = :workoutId")
+    fun observe(workoutId: Long): Flow<WorkoutPostEntity?>
+
+    @Query("SELECT * FROM workout_posts WHERE workoutId = :workoutId")
+    suspend fun get(workoutId: Long): WorkoutPostEntity?
+
+    @Query("SELECT * FROM workout_posts WHERE remoteId IS NULL AND accountId = :accountId ORDER BY createdAt")
+    suspend fun pending(accountId: String): List<WorkoutPostEntity>
+
+    @Query("UPDATE workout_posts SET remoteId = :remoteId WHERE workoutId = :workoutId")
+    suspend fun markSent(workoutId: Long, remoteId: String)
+
+    @Query("DELETE FROM workout_posts WHERE workoutId = :workoutId")
+    suspend fun delete(workoutId: Long)
+
+    @Query("DELETE FROM workout_posts WHERE remoteId = :remoteId")
+    suspend fun deleteByRemoteId(remoteId: String)
+}
+
+@Dao
 interface PersonalRecordDao {
     @Insert
     suspend fun insert(record: PersonalRecordEntity): Long
@@ -461,6 +485,7 @@ interface BackupDao {
     @Query("SELECT * FROM photos") suspend fun photos(): List<PhotoEntity>
     @Query("SELECT * FROM set_segments") suspend fun setSegments(): List<SetSegmentEntity>
     @Query("SELECT * FROM personal_records") suspend fun personalRecords(): List<PersonalRecordEntity>
+    @Query("SELECT * FROM workout_posts") suspend fun workoutPosts(): List<WorkoutPostEntity>
 
     @Insert suspend fun insertExercises(items: List<ExerciseEntity>)
     @Insert suspend fun insertRoutineDayMuscles(items: List<RoutineDayMuscleEntity>)
@@ -473,4 +498,5 @@ interface BackupDao {
     @Insert suspend fun insertPhotos(items: List<PhotoEntity>)
     @Insert suspend fun insertSetSegments(items: List<SetSegmentEntity>)
     @Insert suspend fun insertPersonalRecords(items: List<PersonalRecordEntity>)
+    @Insert suspend fun insertWorkoutPosts(items: List<WorkoutPostEntity>)
 }

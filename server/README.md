@@ -92,6 +92,10 @@ en una dirección pública y responden 404.
 `follows`, `routines`) y `pb_hooks/rutinas.pb.js` (contador de copias), con respaldo previo
 `2026-12-25_2144`. Probado con dos cuentas de prueba que después se borraron.
 
+**Etapa 4, parte 2 (app 1.10.0), aplicada el 2026-12-26:** `1766900000_entrenamientos_y_me_gusta.js`
+(`posts`, `likes`) y política de privacidad actualizada, con respaldo previo `2026-12-25_2215`.
+Probado con dos cuentas de prueba que después se borraron.
+
 **Google (app 1.8.0, aplicado el 2026-12-25):** `pb_hooks/google.pb.js` en `/opt/pocketbase/pb_hooks`
 (respaldo previo `2026-12-25_2052`). Lleva el ID de cliente web de Google Cloud; si se cambia, hay
 que cambiarlo también en la app (`AccountRules.GOOGLE_WEB_CLIENT_ID`).

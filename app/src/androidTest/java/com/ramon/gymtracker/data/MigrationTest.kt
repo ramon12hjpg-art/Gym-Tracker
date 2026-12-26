@@ -115,4 +115,26 @@ class MigrationTest {
             close()
         }
     }
+
+    @Test
+    fun migra4a5AgregaPublicacionesSinTocarDatos() {
+        helper.createDatabase(dbName, 4).apply {
+            execSQL("INSERT INTO exercises (id, name, muscleGroup, type, isCustom, isArchived, note) VALUES (7, 'Sentadilla', 'CUADRICEPS', 'REPS', 0, 0, 'Bajar lento')")
+            execSQL("INSERT INTO workouts (id, startedAt, finishedAt) VALUES (1, 1000, 2000)")
+            execSQL("INSERT INTO workout_exercises (id, workoutId, exerciseId, exerciseName, muscleGroup, exerciseType, position) VALUES (1, 1, 7, 'Sentadilla', 'CUADRICEPS', 'REPS', 0)")
+            execSQL("INSERT INTO workout_sets (id, workoutExerciseId, position, weightKg, reps, isCompleted, type) VALUES (1, 1, 0, 80.0, 5, 1, 'NORMAL')")
+            close()
+        }
+        helper.runMigrationsAndValidate(dbName, 5, true).apply {
+            query("SELECT COUNT(*) FROM workout_posts").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+            execSQL("INSERT INTO workout_posts (workoutId, accountId, note, summaryJson, createdAt, remoteId) VALUES (1, 'abc', '', '{}', 3000, NULL)")
+            query("SELECT note FROM exercises WHERE id = 7").use { it.moveToFirst(); assertEquals("Bajar lento", it.getString(0)) }
+            query("SELECT weightKg, reps FROM workout_sets").use {
+                it.moveToFirst()
+                assertEquals(80.0, it.getDouble(0), 0.001)
+                assertEquals(5, it.getInt(1))
+            }
+            close()
+        }
+    }
 }

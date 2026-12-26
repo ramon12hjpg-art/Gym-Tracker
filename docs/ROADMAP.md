@@ -81,8 +81,9 @@ Puntos 1 a 3 resueltos en la versión 1.0.1 (ver `CHANGELOG.md`):
   `server/pb_public/privacidad.html`.
 - [x] Etapa 4, parte 1 (1.9.0): 4 pestañas, perfil, buscar, seguir, publicar y copiar rutinas,
   rutinas recomendadas. Sin cambios en Room.
-- [ ] Etapa 4, parte 2: compartir entrenamientos en el Feed y "me gusta". Requiere una tabla nueva en
-  Room (cola de envíos) con migración y respaldo previo, y actualizar la política de privacidad.
+- [x] Etapa 4, parte 2 (1.10.0): compartir entrenamientos en el Feed con cola sin señal
+  (`workout_posts`, base v5) y me gusta. La cola se envía al abrir la app o el Feed (sin WorkManager,
+  para no agregar dependencias); si la app no se abre, no se envía en segundo plano.
 - [ ] Etapa 4, parte 3: comentarios, notificaciones y retos.
 - [ ] Foto de perfil (hoy es la inicial del nombre).
 - [ ] Moderación: reportar o bloquear usuarios y rutinas si la comunidad crece.

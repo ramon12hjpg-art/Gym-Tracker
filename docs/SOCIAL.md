@@ -21,8 +21,17 @@ en el teléfono; el sexo solo cambia el énfasis). Colecciones nuevas en
 | `follows` | `follower`, `following` (users, borrado en cascada), `created`; único por par | Leer: con sesión. Crear: solo como `follower` y no a uno mismo. Borrar: el `follower`. Sin editar |
 | `routines` | `author`, `title` (3–60), `description` (≤500), `goal`, `level`, `days` (1–7), `data` (JSON de rutina, ≤64 KB), `copies` | Leer: con sesión. Crear/editar/borrar: el autor; `copies` solo lo cambia `POST /api/gym/routines/{id}/copy` (`pb_hooks/rutinas.pb.js`), que no cuenta copias del propio autor |
 
-Pendiente: parte 2 (entrenamientos en el Feed y "me gusta", con cola en Room), parte 3 (comentarios,
-notificaciones, retos) y competir (5). La tabla de abajo es el borrador original; `friendships` se
+**Parte 2 hecha (1.10.0):** `server/pb_migrations/1766900000_entrenamientos_y_me_gusta.js`.
+
+| Colección | Campos | Reglas |
+|---|---|---|
+| `posts` | `author`, `summary` (JSON de `domain/WorkoutPosts.kt`, ≤16 KB), `note` (≤280), `created` | Leer: con sesión. Crear: solo como autor. Borrar: el autor. Sin editar |
+| `likes` | `post` (borrado en cascada), `user`, `created`; único por par | Leer: con sesión. Crear y borrar: solo el propio `user` |
+
+En la app, compartir guarda primero en Room (`workout_posts`) y luego envía; los conteos de me gusta
+se calculan en la app con una consulta a `likes` por página del Feed.
+
+Pendiente: parte 3 (comentarios, notificaciones, retos) y competir (5). La tabla de abajo es el borrador original; `friendships` se
 reemplazó por `follows`.
 
 ## Principios

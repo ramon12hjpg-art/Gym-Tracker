@@ -49,7 +49,8 @@ data class AccountState(
 data class PendingGoogleAccount(val idToken: String, val suggestedName: String)
 
 /** Error del servidor ya traducido al español. */
-class AccountException(message: String, val sessionExpired: Boolean = false) : Exception(message)
+/** [status]: código HTTP de la respuesta (0 si no hubo conexión). */
+class AccountException(message: String, val sessionExpired: Boolean = false, val status: Int = 0) : Exception(message)
 
 /**
  * Cuenta opcional en el servidor de PocketBase (etapa 3a). La app funciona igual sin cuenta.
@@ -227,6 +228,7 @@ class AccountRepository(private val context: Context) {
                 accountErrorMessage(status, codes, action),
                 // En la red social un 404 es "esa rutina o persona ya no existe", no una sesión vencida.
                 sessionExpired = auth && (status == 401 || status == 403 || (status == 404 && action != AccountAction.SOCIAL)),
+                status = status,
             )
         } catch (e: IOException) {
             throw AccountException(accountErrorMessage(0, emptyMap(), action))

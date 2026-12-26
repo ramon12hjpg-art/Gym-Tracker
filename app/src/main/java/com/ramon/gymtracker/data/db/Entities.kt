@@ -180,6 +180,24 @@ data class PersonalRecordEntity(
     val note: String = "",
 )
 
+/**
+ * Entrenamiento que el usuario decidió compartir en el Feed (versión 5 de la base). Sirve como cola de
+ * envío y para saber qué entrenamiento ya se compartió. [summaryJson] es una copia del resumen
+ * (`domain/WorkoutPosts.kt`) tal como se tomó al compartir. [remoteId] es null mientras no se haya
+ * enviado al servidor. [accountId] es la cuenta con la que se compartió: solo se envía con esa sesión.
+ * Sin llave foránea a `workouts` para no tocar esa tabla.
+ */
+@Serializable
+@Entity(tableName = "workout_posts")
+data class WorkoutPostEntity(
+    @PrimaryKey val workoutId: Long,
+    val accountId: String,
+    val note: String = "",
+    val summaryJson: String,
+    val createdAt: Long,
+    val remoteId: String? = null,
+)
+
 /** Registro corporal. Todos los campos de medida son opcionales. date = LocalDate.toEpochDay(). */
 @Serializable
 @Entity(tableName = "body_entries", indices = [Index("date")])

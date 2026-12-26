@@ -6,6 +6,24 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.10.0] — 2026-12-26
+
+Etapa 4, parte 2 de la red social. **La base de datos del teléfono pasa a la versión 5** (tabla nueva
+`workout_posts`, migración automática que solo crea esa tabla).
+
+### Agregado
+- **Compartir en el Feed** desde el detalle de un entrenamiento terminado, con un comentario opcional
+  (hasta 280). Se publica el mismo resumen que la tarjeta de compartir (grupos, duración, series,
+  volumen y la mejor serie de cada ejercicio); fotos, medidas y las demás series no. Se puede quitar.
+- **Cola sin señal**: lo compartido sin conexión queda "Pendiente de enviar" y se envía al abrir la
+  app, al abrir el Feed o con "Reintentar". Solo se envía con la cuenta que lo compartió.
+- **Feed**: sección "Entrenamientos" (míos y de quienes sigo) con **me gusta**. Los pesos se muestran
+  en la unidad de quien ve (kg o lb).
+- **Perfil**: entrenamientos compartidos de cada persona; los propios se pueden quitar.
+- Respaldo ZIP: incluye `workout_posts` (los respaldos anteriores se siguen importando).
+- Servidor: migración `1766900000_entrenamientos_y_me_gusta.js` (colecciones `posts` y `likes`),
+  aplicada con respaldo previo `2026-12-25_2215`. Política de privacidad actualizada.
+
 ## [1.9.0] — 2026-12-26
 
 Etapa 4, parte 1 de la red social. Sin cambios en la base de datos del teléfono (sigue en la versión 4).

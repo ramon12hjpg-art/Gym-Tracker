@@ -7,6 +7,8 @@ import com.ramon.gymtracker.domain.SharedRoutine
 import com.ramon.gymtracker.domain.SocialRules
 import com.ramon.gymtracker.domain.TrainingGoal
 import com.ramon.gymtracker.domain.TrainingLevel
+import com.ramon.gymtracker.domain.WorkoutPostSummary
+import com.ramon.gymtracker.domain.WorkoutPosts
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -32,6 +34,19 @@ data class SocialProfile(
     /** Id del registro "yo sigo a esta persona", o null si no la sigo. */
     val myFollowId: String?,
     val isMe: Boolean,
+)
+
+/** Entrenamiento compartido en el Feed, con sus "me gusta". */
+data class FeedPost(
+    val id: String,
+    val author: SocialUser?,
+    val summary: WorkoutPostSummary?,
+    val note: String,
+    val created: String,
+    val likes: Int = 0,
+    /** Id de mi "me gusta", o null si no le he dado. */
+    val myLikeId: String? = null,
+    val isMine: Boolean = false,
 )
 
 /** Rutina publicada. [routine] solo viene al abrir el detalle (en las listas es null). */
@@ -164,6 +179,90 @@ class SocialRepository(private val account: AccountRepository) {
         runCatching { account.request("POST", "/api/gym/routines/${enc(id)}/copy", null, AccountAction.SOCIAL, auth = true) }
     }
 
+    // ---- Entrenamientos compartidos (parte 2) ----
+
+    suspend fun createPost(summaryJson: String, note: String): String {
+        val body = buildJsonObject {
+            put("author", myId())
+            put("summary", json.parseToJsonElement(summaryJson))
+            put("note", WorkoutPosts.cleanNote(note))
+        }
+        return account.request("POST", "/api/collections/posts/records", body, AccountAction.SOCIAL, auth = true).str("id")
+    }
+
+    /** Si ya no existía en el servidor, se toma como borrado. */
+    suspend fun deletePost(id: String) {
+        try {
+            account.request("DELETE", "/api/collections/posts/records/${enc(id)}", null, AccountAction.SOCIAL, auth = true)
+        } catch (e: AccountException) {
+            if (e.status != 404) throw e
+        }
+    }
+
+    suspend fun postsBy(userId: String): List<FeedPost> =
+        listPosts("author = '${safeId(userId)}'", perPage = 20)
+
+    /** Entrenamientos recientes míos y de la gente que sigo. */
+    suspend fun feedPosts(following: List<SocialUser>): List<FeedPost> {
+        val ids = (following.take(50).map { it.id } + myId()).distinct()
+        return listPosts(ids.joinToString(" || ") { "author = '${safeId(it)}'" }, perPage = 30)
+    }
+
+    suspend fun like(postId: String): String {
+        val body = buildJsonObject {
+            put("post", postId)
+            put("user", myId())
+        }
+        return account.request("POST", "/api/collections/likes/records", body, AccountAction.SOCIAL, auth = true).str("id")
+    }
+
+    suspend fun unlike(likeId: String) {
+        try {
+            account.request("DELETE", "/api/collections/likes/records/${enc(likeId)}", null, AccountAction.SOCIAL, auth = true)
+        } catch (e: AccountException) {
+            if (e.status != 404) throw e
+        }
+    }
+
+    /** Da o quita "me gusta" y devuelve el entrenamiento con el conteo actualizado. */
+    suspend fun toggleLike(post: FeedPost): FeedPost =
+        if (post.myLikeId != null) {
+            unlike(post.myLikeId)
+            post.copy(myLikeId = null, likes = (post.likes - 1).coerceAtLeast(0))
+        } else {
+            post.copy(myLikeId = like(post.id), likes = post.likes + 1)
+        }
+
+    private suspend fun listPosts(filter: String, perPage: Int): List<FeedPost> {
+        val me = myId()
+        val posts = get(
+            "/api/collections/posts/records",
+            "filter" to filter, "sort" to "-created", "perPage" to "$perPage",
+            "expand" to "author", "fields" to POST_FIELDS,
+        ).items().map { item ->
+            val author = item["expand"]?.jsonObject?.get("author")?.jsonObject?.toUser()
+            FeedPost(
+                id = item.str("id"),
+                author = author,
+                summary = item["summary"]?.let { WorkoutPosts.decode(it.toString()) },
+                note = item.str("note"),
+                created = item.str("created"),
+                isMine = item.str("author") == me,
+            )
+        }
+        if (posts.isEmpty()) return posts
+        // "Me gusta" de esos entrenamientos en una sola consulta.
+        val likes = get(
+            "/api/collections/likes/records",
+            "filter" to posts.joinToString(" || ") { "post = '${safeId(it.id)}'" },
+            "perPage" to "500", "fields" to "id,post,user",
+        ).items()
+        return posts.map { post ->
+            val mine = likes.filter { it.str("post") == post.id }
+            post.copy(likes = mine.size, myLikeId = mine.firstOrNull { it.str("user") == me }?.str("id"))
+        }
+    }
+
     // ---- Ayudantes ----
 
     private suspend fun listRoutines(vararg params: Pair<String, String>): List<PublishedRoutine> =
@@ -206,6 +305,7 @@ class SocialRepository(private val account: AccountRepository) {
 
     private companion object {
         const val USER_FIELDS = "id,username,name,bio"
+        const val POST_FIELDS = "id,author,summary,note,created,expand.author.id,expand.author.username,expand.author.name"
         const val ROUTINE_LIST_FIELDS =
             "id,title,description,goal,level,days,copies,created,author,expand.author.id,expand.author.username,expand.author.name"
     }

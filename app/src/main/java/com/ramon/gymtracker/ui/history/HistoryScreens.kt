@@ -1,5 +1,17 @@
 package com.ramon.gymtracker.ui.history
 
+import androidx.compose.material.icons.rounded.DynamicFeed
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import com.ramon.gymtracker.data.db.WorkoutPostEntity
+import com.ramon.gymtracker.domain.PostExerciseInput
+import com.ramon.gymtracker.domain.PostSetInput
+import com.ramon.gymtracker.domain.WorkoutPosts
+import com.ramon.gymtracker.ui.theme.Green
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Share
 import com.ramon.gymtracker.data.observeWeekPlan
@@ -433,17 +445,149 @@ class WorkoutDetailViewModel(savedState: SavedStateHandle, private val container
             onDeleted()
         }
     }
+
+    // ---- Compartir en el Feed (etapa 4, parte 2) ----
+
+    val signedIn: StateFlow<Boolean?> = container.accountRepository.state.map { it.session != null }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val post: StateFlow<WorkoutPostEntity?> = container.workoutPostRepository.observe(workoutId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val _feedBusy = MutableStateFlow(false)
+    val feedBusy: StateFlow<Boolean> = _feedBusy.asStateFlow()
+    private val _feedMessage = MutableStateFlow<String?>(null)
+    val feedMessage: StateFlow<String?> = _feedMessage.asStateFlow()
+    fun feedMessageShown() { _feedMessage.value = null }
+
+    private fun feedAction(block: suspend () -> String?) {
+        if (_feedBusy.value) return
+        viewModelScope.launch {
+            _feedBusy.value = true
+            runCatching { block() }
+                .onSuccess { msg -> msg?.let { _feedMessage.value = it } }
+                .onFailure { _feedMessage.value = it.message ?: "No se pudo completar" }
+            _feedBusy.value = false
+        }
+    }
+
+    fun shareToFeed(note: String, onDone: () -> Unit) = feedAction {
+        val detail = uiState.value?.workout ?: return@feedAction null
+        val summary = WorkoutPosts.build(
+            startedAt = detail.workout.startedAt,
+            finishedAt = detail.workout.finishedAt,
+            exercises = detail.sortedExercises.map { item ->
+                PostExerciseInput(
+                    name = item.exercise.exerciseName,
+                    group = item.exercise.muscleGroup.displayName,
+                    isTime = item.exercise.exerciseType == ExerciseType.TIME,
+                    sets = item.sets.map { PostSetInput(it.weightKg, it.reps, it.type.isWorking) },
+                    segmentsVolumeKg = item.segments.sumOf { it.weightKg * it.reps },
+                )
+            },
+        )
+        val sent = container.workoutPostRepository.share(workoutId, summary, note)
+        onDone()
+        if (sent) "Compartido en el Feed" else "Sin conexión: se enviará cuando haya internet"
+    }
+
+    fun retrySend() = feedAction {
+        container.workoutPostRepository.sendPending()
+        if (post.value?.remoteId != null) "Compartido en el Feed" else "Todavía sin conexión con el servidor"
+    }
+
+    fun unshare() = feedAction {
+        container.workoutPostRepository.unshare(workoutId)
+        "Quitado del Feed"
+    }
+}
+
+/** Botón y estado de "Compartir en el Feed" debajo de los datos del entrenamiento. */
+@Composable
+private fun FeedShareRow(
+    signedIn: Boolean?,
+    post: WorkoutPostEntity?,
+    busy: Boolean,
+    onShare: () -> Unit,
+    onRetry: () -> Unit,
+    onUnshare: () -> Unit,
+    onLogin: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        when {
+            post?.remoteId != null -> {
+                Text("Compartido en el Feed", style = MaterialTheme.typography.bodyMedium, color = Green, modifier = Modifier.weight(1f))
+                TextButton(onClick = onUnshare, enabled = !busy) { Text("Quitar") }
+            }
+            post != null -> {
+                Text(
+                    "Pendiente de enviar al Feed",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onRetry, enabled = !busy) { Text("Reintentar") }
+                TextButton(onClick = onUnshare, enabled = !busy) { Text("Quitar") }
+            }
+            signedIn == true -> OutlinedButton(onClick = onShare, enabled = !busy) {
+                Icon(Icons.Rounded.DynamicFeed, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Compartir en el Feed")
+            }
+            signedIn == false -> TextButton(onClick = onLogin) { Text("Inicia sesión para compartir en el Feed") }
+        }
+    }
 }
 
 @Composable
-fun WorkoutDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit = {}, onOpenProgress: (Long) -> Unit = {}) {
+private fun FeedShareDialog(busy: Boolean, onDismiss: () -> Unit, onShare: (String) -> Unit) {
+    var note by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Compartir en el Feed") },
+        text = {
+            Column {
+                Text(
+                    "Lo verán las personas con cuenta en Gym Tracker: grupos, duración, series, volumen y la " +
+                        "mejor serie de cada ejercicio. Tus fotos, medidas y las demás series no se publican.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(WorkoutPosts.NOTE_MAX) },
+                    label = { Text("Comentario (opcional)") },
+                    supportingText = { Text("${note.length}/${WorkoutPosts.NOTE_MAX}") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onShare(note) }, enabled = !busy) { Text("Compartir") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
+}
+
+@Composable
+fun WorkoutDetailScreen(
+    onBack: () -> Unit,
+    onEdit: (Long) -> Unit = {},
+    onOpenProgress: (Long) -> Unit = {},
+    onLogin: () -> Unit = {},
+) {
     val viewModel = appViewModel { c, saved -> WorkoutDetailViewModel(saved, c) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
+    val feedPost by viewModel.post.collectAsStateWithLifecycle()
+    val feedBusy by viewModel.feedBusy.collectAsStateWithLifecycle()
+    val feedMessage by viewModel.feedMessage.collectAsStateWithLifecycle()
+    var showFeedShare by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(feedMessage) { feedMessage?.let { snackbar.showSnackbar(it); viewModel.feedMessageShown() } }
     val catalog = appContainer().catalog
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var showShare by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             GymTopBar("Entrenamiento", onBack = onBack, actions = {
                 val finished = state?.workout?.workout?.takeIf { it.finishedAt != null }
@@ -476,6 +620,18 @@ fun WorkoutDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit = {}, onOpenP
                         if (volumeKg > 0) DetailStat("Volumen", s.unit.format(volumeKg))
                     }
                     Spacer(Modifier.height(12.dp))
+                }
+                if (w.finishedAt != null) {
+                    FeedShareRow(
+                        signedIn = signedIn,
+                        post = feedPost,
+                        busy = feedBusy,
+                        onShare = { showFeedShare = true },
+                        onRetry = viewModel::retrySend,
+                        onUnshare = viewModel::unshare,
+                        onLogin = onLogin,
+                    )
+                    Spacer(Modifier.height(8.dp))
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
@@ -535,6 +691,11 @@ fun WorkoutDetailScreen(onBack: () -> Unit, onEdit: (Long) -> Unit = {}, onOpenP
     val shareState = state
     if (showShare && shareState?.workout != null) {
         ShareCardDialog(workoutShareCard(shareState), onDismiss = { showShare = false })
+    }
+    if (showFeedShare) {
+        FeedShareDialog(busy = feedBusy, onDismiss = { showFeedShare = false }) { note ->
+            viewModel.shareToFeed(note) { showFeedShare = false }
+        }
     }
     if (confirmDelete) {
         ConfirmDialog(

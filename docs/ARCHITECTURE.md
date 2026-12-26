@@ -142,6 +142,7 @@ Al finalizar un entrenamiento, `ActiveWorkoutRoute` navega a `WorkoutDetailRoute
 | `SettingsViewModel`, `CustomExercisesViewModel` | `ui/settings/SettingsScreens.kt` |
 | `AccountViewModel` (cuenta: entrar, crear, editar, cerrar, eliminar; reglas en `domain/Account.kt`) | `ui/settings/AccountScreen.kt` |
 | Red social: peticiones al servidor (`SocialRepository`, usa `AccountRepository.request`) | `data/SocialRepository.kt` |
+| Entrenamientos compartidos y cola de envío (`WorkoutPostRepository`, tabla `workout_posts`); resumen en `domain/WorkoutPosts.kt`; tarjeta `PostCard` | `data/WorkoutPostRepository.kt`, `ui/social/PostComponents.kt` |
 | `FeedViewModel`, `ProfileViewModel`, `SearchUsersViewModel`, `RoutineDetailViewModel`, `RecommendViewModel` | `ui/social/*.kt` |
 | Recomendaciones y reglas (`Recommendations`, `SocialRules`, `TrainingProfile`); rutinas base en `AppContainer.baseRoutines` | `domain/Social.kt`, `assets/social/rutinas_base.json` |
 

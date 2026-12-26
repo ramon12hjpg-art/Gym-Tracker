@@ -25,7 +25,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
 import com.ramon.gymtracker.data.AccountRepository
+import com.ramon.gymtracker.data.FeedPost
+import com.ramon.gymtracker.data.SettingsRepository
+import com.ramon.gymtracker.data.WorkoutPostRepository
+import com.ramon.gymtracker.domain.WeightUnit
 import com.ramon.gymtracker.data.PublishedRoutine
 import com.ramon.gymtracker.data.SocialRepository
 import com.ramon.gymtracker.data.SocialUser
@@ -52,10 +59,23 @@ data class FeedUiState(
     val following: List<SocialUser> = emptyList(),
     val fromFollowing: List<PublishedRoutine> = emptyList(),
     val popular: List<PublishedRoutine> = emptyList(),
+    /** Entrenamientos compartidos míos y de quienes sigo (parte 2). */
+    val posts: List<FeedPost> = emptyList(),
     val loaded: Boolean = false,
 )
 
-class FeedViewModel(account: AccountRepository, private val social: SocialRepository) : ViewModel() {
+class FeedViewModel(
+    account: AccountRepository,
+    private val social: SocialRepository,
+    private val posts: WorkoutPostRepository,
+    settings: SettingsRepository,
+) : ViewModel() {
+    val unit: StateFlow<WeightUnit> = settings.settings.map { it.weightUnit }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeightUnit.KG)
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+    fun clearMessage() { _message.value = null }
+
     /** null = todavía no se sabe; luego si hay sesión. */
     val signedIn: StateFlow<Boolean?> = account.state.map { it.session != null }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -68,15 +88,33 @@ class FeedViewModel(account: AccountRepository, private val social: SocialReposi
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
             runCatching {
+                posts.sendPending()
                 val following = social.followingUsers()
                 FeedUiState(
                     following = following,
                     fromFollowing = social.followingRoutines(following),
                     popular = social.popularRoutines(),
+                    posts = social.feedPosts(following),
                     loaded = true,
                 )
             }.onSuccess { _state.value = it }
                 .onFailure { _state.value = _state.value.copy(loading = false, error = it.message) }
+        }
+    }
+
+    fun toggleLike(post: FeedPost) {
+        viewModelScope.launch {
+            runCatching { social.toggleLike(post) }
+                .onSuccess { updated -> _state.value = _state.value.copy(posts = _state.value.posts.map { if (it.id == post.id) updated else it }) }
+                .onFailure { _message.value = it.message }
+        }
+    }
+
+    fun delete(post: FeedPost) {
+        viewModelScope.launch {
+            runCatching { posts.deleteRemote(post.id) }
+                .onSuccess { _state.value = _state.value.copy(posts = _state.value.posts.filterNot { it.id == post.id }) }
+                .onFailure { _message.value = it.message }
         }
     }
 }
@@ -89,12 +127,16 @@ fun FeedScreen(
     onLogin: () -> Unit,
     onRecommend: () -> Unit,
 ) {
-    val viewModel = appViewModel { c, _ -> FeedViewModel(c.accountRepository, c.socialRepository) }
+    val viewModel = appViewModel { c, _ -> FeedViewModel(c.accountRepository, c.socialRepository, c.workoutPostRepository, c.settingsRepository) }
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val unit by viewModel.unit.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.clearMessage() } }
     LaunchedEffect(signedIn) { if (signedIn == true) viewModel.refresh() }
 
-    Scaffold(topBar = {
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, topBar = {
         GymTopBar("Feed", actions = {
             if (signedIn == true) {
                 IconButton(onClick = viewModel::refresh) { Icon(Icons.Rounded.Refresh, contentDescription = "Actualizar") }
@@ -107,7 +149,7 @@ fun FeedScreen(
             false -> LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 item {
                     LoginPrompt(
-                        "Con una cuenta puedes seguir a otras personas, ver las rutinas que publican y copiarlas.",
+                        "Con una cuenta puedes seguir a otras personas, ver sus entrenamientos y las rutinas que publican, y copiarlas.",
                         onLogin = onLogin,
                         onRecommend = onRecommend,
                     )
@@ -138,7 +180,27 @@ fun FeedScreen(
                 }
                 if (state.loading && !state.loaded) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
                 if (state.loaded) {
-                    item { SectionTitle("De quienes sigues") }
+                    item { SectionTitle("Entrenamientos") }
+                    if (state.posts.isEmpty()) {
+                        item {
+                            GymCard {
+                                SmallNote(
+                                    "Aquí salen los entrenamientos que compartes tú y las personas que sigues. " +
+                                        "Para compartir uno, ábrelo en Historial y toca \"Compartir en el Feed\".",
+                                )
+                            }
+                        }
+                    }
+                    items(state.posts, key = { it.id }) { post ->
+                        PostCard(
+                            post = post,
+                            unit = unit,
+                            onOpenUser = { if (!post.isMine) onOpenUser(it) },
+                            onLike = { viewModel.toggleLike(post) },
+                            onDelete = if (post.isMine) ({ viewModel.delete(post) }) else null,
+                        )
+                    }
+                    item { SectionTitle("Rutinas de quienes sigues") }
                     item {
                         GymCard {
                             when {

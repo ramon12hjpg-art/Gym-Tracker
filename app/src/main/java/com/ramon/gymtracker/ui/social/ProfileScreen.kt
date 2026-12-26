@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -55,6 +56,10 @@ import com.ramon.gymtracker.domain.RoutineShare
 import com.ramon.gymtracker.domain.SocialRules
 import com.ramon.gymtracker.domain.TrainingGoal
 import com.ramon.gymtracker.domain.TrainingLevel
+import com.ramon.gymtracker.data.FeedPost
+import com.ramon.gymtracker.data.SettingsRepository
+import com.ramon.gymtracker.data.WorkoutPostRepository
+import com.ramon.gymtracker.domain.WeightUnit
 import com.ramon.gymtracker.ui.appViewModel
 import com.ramon.gymtracker.ui.components.GymCard
 import com.ramon.gymtracker.ui.components.GymTopBar
@@ -80,6 +85,8 @@ data class ProfileUiState(
     val routines: List<PublishedRoutine> = emptyList(),
     /** Solo en el perfil propio. */
     val followingUsers: List<SocialUser> = emptyList(),
+    /** Últimos entrenamientos compartidos (parte 2). */
+    val posts: List<FeedPost> = emptyList(),
 )
 
 /** [userId] null = mi perfil. */
@@ -88,7 +95,11 @@ class ProfileViewModel(
     private val account: AccountRepository,
     private val social: SocialRepository,
     private val database: GymDatabase,
+    private val postRepository: WorkoutPostRepository,
+    settings: SettingsRepository,
 ) : ViewModel() {
+    val unit: StateFlow<WeightUnit> = settings.settings.map { it.weightUnit }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeightUnit.KG)
     val signedIn: StateFlow<Boolean?> = account.state.map { it.session != null }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -109,6 +120,7 @@ class ProfileViewModel(
                     profile = social.profile(id),
                     routines = social.routinesBy(id),
                     followingUsers = if (userId == null) social.followingUsers() else emptyList(),
+                    posts = social.postsBy(id),
                 )
             }.onSuccess { _state.value = it }
                 .onFailure { _state.value = _state.value.copy(loading = false, error = it.message) }
@@ -126,6 +138,16 @@ class ProfileViewModel(
                 _state.value = _state.value.copy(profile = profile.copy(myFollowId = id, followers = profile.followers + 1))
             }
         }
+    }
+
+    fun toggleLike(post: FeedPost) = action {
+        val updated = social.toggleLike(post)
+        _state.value = _state.value.copy(posts = _state.value.posts.map { if (it.id == post.id) updated else it })
+    }
+
+    fun deletePost(post: FeedPost) = action("Entrenamiento quitado del Feed") {
+        postRepository.deleteRemote(post.id)
+        _state.value = _state.value.copy(posts = _state.value.posts.filterNot { it.id == post.id })
     }
 
     fun saveBio(bio: String, onDone: () -> Unit) = action("Perfil actualizado") {
@@ -168,7 +190,8 @@ fun ProfileScreen(
     onAccount: () -> Unit,
     onRecommend: () -> Unit,
 ) {
-    val viewModel = appViewModel { c, _ -> ProfileViewModel(userId, c.accountRepository, c.socialRepository, c.database) }
+    val viewModel = appViewModel { c, _ -> ProfileViewModel(userId, c.accountRepository, c.socialRepository, c.database, c.workoutPostRepository, c.settingsRepository) }
+    val unit by viewModel.unit.collectAsStateWithLifecycle()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
@@ -266,6 +289,26 @@ fun ProfileScreen(
                         RoutineList(state.routines, showAuthor = false, onOpenRoutine)
                     }
                 }
+            }
+            item { SectionTitle(if (mine) "Mis entrenamientos compartidos" else "Entrenamientos") }
+            if (state.posts.isEmpty()) {
+                item {
+                    GymCard {
+                        SmallNote(
+                            if (mine) "Comparte un entrenamiento desde Historial con \"Compartir en el Feed\"."
+                            else "Todavía no comparte entrenamientos.",
+                        )
+                    }
+                }
+            }
+            items(state.posts, key = { it.id }) { post ->
+                PostCard(
+                    post = post,
+                    unit = unit,
+                    onOpenUser = null,
+                    onLike = { viewModel.toggleLike(post) },
+                    onDelete = if (post.isMine) ({ viewModel.deletePost(post) }) else null,
+                )
             }
             if (mine && state.followingUsers.isNotEmpty()) {
                 item { SectionTitle("Siguiendo") }

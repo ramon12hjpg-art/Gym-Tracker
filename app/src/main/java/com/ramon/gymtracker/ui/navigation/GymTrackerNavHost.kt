@@ -262,6 +262,7 @@ fun GymTrackerNavHost(navController: NavHostController = rememberNavController()
                         onBack = navController::popBackStack,
                         onEdit = { navController.navigate(EditWorkoutRoute(it)) },
                         onOpenProgress = { navController.navigate(ExerciseProgressRoute(it)) },
+                        onLogin = { navController.navigate(AccountRoute()) },
                     )
                 }
                 composable<RecordsRoute> {

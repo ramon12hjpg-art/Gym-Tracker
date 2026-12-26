@@ -15,6 +15,7 @@ import com.ramon.gymtracker.data.db.SetSegmentEntity
 import com.ramon.gymtracker.data.catalog.ExerciseCatalog
 import com.ramon.gymtracker.data.db.WorkoutEntity
 import com.ramon.gymtracker.data.db.WorkoutExerciseEntity
+import com.ramon.gymtracker.data.db.WorkoutPostEntity
 import com.ramon.gymtracker.data.db.WorkoutSetEntity
 import com.ramon.gymtracker.domain.WeightUnit
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,8 @@ data class BackupData(
     // Desde formatVersion 2. Con valor por defecto para seguir importando respaldos de la 1.
     val setSegments: List<SetSegmentEntity> = emptyList(),
     val personalRecords: List<PersonalRecordEntity> = emptyList(),
+    // Desde la base versión 5 (1.10.0); vacío en respaldos anteriores.
+    val workoutPosts: List<WorkoutPostEntity> = emptyList(),
     val restSeconds: Int? = null,
 )
 
@@ -76,6 +79,7 @@ class BackupManager(
             photos = dao.photos(),
             setSegments = dao.setSegments(),
             personalRecords = dao.personalRecords(),
+            workoutPosts = dao.workoutPosts(),
             restSeconds = userSettings.restSeconds,
         )
         val output = context.contentResolver.openOutputStream(destination) ?: error("No se pudo abrir el archivo")
@@ -136,6 +140,7 @@ class BackupManager(
                 dao.insertPhotos(backup.photos)
                 dao.insertSetSegments(backup.setSegments)
                 dao.insertPersonalRecords(backup.personalRecords)
+                dao.insertWorkoutPosts(backup.workoutPosts)
             }
             photoStorage.replaceAllWith(tempDir)
             backup.userName?.let { settings.setUserName(it) }
@@ -155,7 +160,7 @@ class BackupManager(
         const val PHOTOS_PREFIX = "photos/"
         val TABLES_CHILD_FIRST = listOf(
             "set_segments", "workout_sets", "workout_exercises", "workouts", "routine_exercises",
-            "routine_day_muscles", "goals", "body_entries", "photos", "personal_records", "exercises",
+            "routine_day_muscles", "goals", "body_entries", "photos", "personal_records", "workout_posts", "exercises",
         )
     }
 }

@@ -478,3 +478,54 @@ class RecommendationsTest {
         assertEquals(2, Recommendations.trainingDays(routine))
     }
 }
+
+class WorkoutPostsTest {
+    private fun ex(name: String, group: String, vararg sets: PostSetInput, segments: Double = 0.0) =
+        PostExerciseInput(name, group, isTime = false, sets = sets.toList(), segmentsVolumeKg = segments)
+
+    @Test
+    fun buildUsesWorkingSetsAndBestSet() {
+        val s = WorkoutPosts.build(
+            startedAt = 0L,
+            finishedAt = 65 * 60_000L,
+            exercises = listOf(
+                ex("Press banca", "Pecho", PostSetInput(40.0, 10, false), PostSetInput(60.0, 8, true), PostSetInput(65.0, 5, true)),
+                ex("Fondos", "Pecho", PostSetInput(0.0, 12, true), segments = 50.0),
+                ex("Remo", "Espalda", PostSetInput(50.0, 10, true)),
+            ),
+        )
+        assertEquals(65, s.durationMinutes)
+        assertEquals(listOf("Pecho", "Espalda"), s.groups)
+        assertEquals(3, s.exerciseCount)
+        assertEquals(4, s.workingSets)
+        // 60×8 + 65×5 + 0×12 + 50 (etapas) + 50×10; el calentamiento no cuenta.
+        assertEquals(480.0 + 325.0 + 50.0 + 500.0, s.volumeKg, 0.001)
+        assertEquals(65.0, s.exercises[0].bestKg, 0.001)
+        assertEquals(5, s.exercises[0].bestReps)
+        assertEquals("Pecho · Espalda", WorkoutPosts.title(s))
+    }
+
+    @Test
+    fun buildTrimsLongWorkoutsButKeepsCount() {
+        val many = (1..20).map { ex("E$it", "Pecho", PostSetInput(10.0, 10, true)) }
+        val s = WorkoutPosts.build(0L, null, many)
+        assertEquals(WorkoutPosts.MAX_EXERCISES, s.exercises.size)
+        assertEquals(20, s.exerciseCount)
+        assertEquals(null, s.durationMinutes)
+    }
+
+    @Test
+    fun encodeDecodeRoundTripAndBadText() {
+        val s = WorkoutPosts.build(1000L, 2000L, listOf(ex("Sentadilla", "Cuádriceps", PostSetInput(80.0, 5, true))))
+        assertEquals(s, WorkoutPosts.decode(WorkoutPosts.encode(s)))
+        assertEquals(null, WorkoutPosts.decode("no es json"))
+        // Campos desconocidos de una versión futura no rompen la lectura.
+        assertEquals(5L, WorkoutPosts.decode("""{"startedAt":5,"nuevo":true}""")?.startedAt)
+    }
+
+    @Test
+    fun noteIsTrimmedAndLimited() {
+        assertEquals("hola", WorkoutPosts.cleanNote("  hola  "))
+        assertEquals(WorkoutPosts.NOTE_MAX, WorkoutPosts.cleanNote("x".repeat(400)).length)
+    }
+}

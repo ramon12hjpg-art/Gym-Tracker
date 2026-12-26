@@ -7,7 +7,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import coil3.compose.AsyncImage
+import com.ramon.gymtracker.GymTrackerApp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,15 +45,31 @@ import com.ramon.gymtracker.ui.theme.Purple
 /** Círculo con la inicial (no hay fotos de perfil en esta versión). */
 @Composable
 fun Avatar(user: SocialUser, size: Int = 40) {
+    val context = LocalContext.current
+    // La foto se descarga una vez a la caché; mientras tanto (o sin señal) se ve la inicial.
+    val photo by produceState<java.io.File?>(null, user.avatarUrl) {
+        value = if (user.avatarUrl.isEmpty()) null
+        else (context.applicationContext as GymTrackerApp).container.remoteImages.file(user.avatarUrl)
+    }
     Box(
-        modifier = Modifier.size(size.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+        modifier = Modifier.size(size.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            user.displayName.trimStart('@').take(1).uppercase(),
-            style = if (size >= 56) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
+        val file = photo
+        if (file != null) {
+            AsyncImage(
+                model = file,
+                contentDescription = "Foto de ${user.displayName}",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Text(
+                user.displayName.trimStart('@').take(1).uppercase(),
+                style = if (size >= 56) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
     }
 }
 

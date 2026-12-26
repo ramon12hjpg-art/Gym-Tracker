@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.11.0 (versionCode 17, base de datos versión 5). Actualiza este archivo cada vez
+Estado de la versión 1.12.0 (versionCode 18, base de datos versión 5). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 ## General
@@ -194,6 +194,9 @@ que se agregue o cambie una funcionalidad.
   abrir la app o el Feed. Sin sesión, el botón lleva a iniciar sesión.
 - **Me gusta**: uno por persona y entrenamiento; tocar otra vez lo quita. En el perfil de cada
   persona salen sus entrenamientos compartidos y los propios se pueden quitar.
+- **Foto de perfil (1.12.0)**: en mi Perfil, tocar el círculo con el icono de cámara: Elegir/Cambiar
+  foto (selector de fotos de Android) o Quitar foto. Se sube recortada a 512 × 512 (JPEG, < 300 KB) y
+  reemplaza la inicial en todos los lugares donde aparece una persona.
 - **Comentarios (1.11.0)**: "Comentar" / "N comentarios" en cada entrenamiento abre su pantalla con
   los comentarios y un campo para escribir (hasta 500). Borran el autor del comentario y el dueño del
   entrenamiento, con confirmación.

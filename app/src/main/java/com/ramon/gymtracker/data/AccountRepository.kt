@@ -190,6 +190,22 @@ class AccountRepository(private val context: Context) {
         body: JsonObject?,
         action: AccountAction,
         auth: Boolean,
+    ): JsonObject = execute(method, path, action, auth, body?.let { "application/json; charset=utf-8" to it.toString().toByteArray(Charsets.UTF_8) })
+
+    /** Sube un archivo (multipart) al campo [field] de un registro; lo usa la foto de perfil. */
+    internal suspend fun upload(path: String, field: String, fileName: String, mime: String, bytes: ByteArray, action: AccountAction): JsonObject {
+        val boundary = "----gymtracker" + java.util.UUID.randomUUID().toString().replace("-", "")
+        val head = "--$boundary\r\nContent-Disposition: form-data; name=\"$field\"; filename=\"$fileName\"\r\nContent-Type: $mime\r\n\r\n"
+        val payload = head.toByteArray(Charsets.UTF_8) + bytes + "\r\n--$boundary--\r\n".toByteArray(Charsets.UTF_8)
+        return execute("PATCH", path, action, auth = true, body = "multipart/form-data; boundary=$boundary" to payload)
+    }
+
+    private suspend fun execute(
+        method: String,
+        path: String,
+        action: AccountAction,
+        auth: Boolean,
+        body: Pair<String, ByteArray>?,
     ): JsonObject = withContext(Dispatchers.IO) {
         val base = state.first().serverUrl
         val token = if (auth) currentToken() ?: throw AccountException("No has iniciado sesión", sessionExpired = true) else null
@@ -202,8 +218,8 @@ class AccountRepository(private val context: Context) {
                 token?.let { setRequestProperty("Authorization", it) }
                 if (body != null) {
                     doOutput = true
-                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                    outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                    setRequestProperty("Content-Type", body.first)
+                    outputStream.use { it.write(body.second) }
                 }
             }
         } catch (e: IOException) {

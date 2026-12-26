@@ -16,6 +16,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -157,6 +166,16 @@ class ProfileViewModel(
         _state.value = _state.value.copy(posts = _state.value.posts.filterNot { it.id == post.id })
     }
 
+    fun setAvatar(context: android.content.Context, uri: android.net.Uri) = action("Foto de perfil actualizada") {
+        social.uploadAvatar(com.ramon.gymtracker.data.AvatarImage.fromUri(context, uri))
+        refresh()
+    }
+
+    fun removeAvatar() = action("Foto de perfil quitada") {
+        social.removeAvatar()
+        refresh()
+    }
+
     fun saveBio(bio: String, onDone: () -> Unit) = action("Perfil actualizado") {
         social.updateBio(bio)
         onDone()
@@ -208,6 +227,11 @@ fun ProfileScreen(
     LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.messageShown() } }
     LaunchedEffect(signedIn) { if (signedIn == true) viewModel.refresh() }
     var editBio by rememberSaveable { mutableStateOf(false) }
+    var avatarMenu by rememberSaveable { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.setAvatar(context, uri)
+    }
     var publish by rememberSaveable { mutableStateOf(false) }
     val mine = userId == null
     val profile = state.profile
@@ -256,7 +280,12 @@ fun ProfileScreen(
                 if (state.loading) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
                 return@LazyColumn
             }
-            item { ProfileHeader(profile) }
+            item {
+                ProfileHeader(
+                    profile,
+                    onAvatarClick = if (mine && !busy) ({ avatarMenu = true }) else null,
+                )
+            }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (mine) {
@@ -333,6 +362,26 @@ fun ProfileScreen(
         }
     }
 
+    if (avatarMenu && profile != null) {
+        AlertDialog(
+            onDismissRequest = { avatarMenu = false },
+            title = { Text("Foto de perfil") },
+            text = { Text("La ven las personas con cuenta en tu perfil, tus publicaciones, comentarios y retos.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    avatarMenu = false
+                    avatarPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text(if (profile.user.avatarUrl.isEmpty()) "Elegir foto" else "Cambiar foto") }
+            },
+            dismissButton = {
+                if (profile.user.avatarUrl.isNotEmpty()) {
+                    TextButton(onClick = { avatarMenu = false; viewModel.removeAvatar() }) { Text("Quitar foto") }
+                } else {
+                    TextButton(onClick = { avatarMenu = false }) { Text("Cancelar") }
+                }
+            },
+        )
+    }
     if (editBio && profile != null) {
         BioDialog(initial = profile.user.bio, busy = busy, onDismiss = { editBio = false }) { bio ->
             viewModel.saveBio(bio) { editBio = false }
@@ -346,10 +395,21 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileHeader(profile: SocialProfile) {
+private fun ProfileHeader(profile: SocialProfile, onAvatarClick: (() -> Unit)? = null) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(profile.user, size = 64)
+            Box(if (onAvatarClick != null) Modifier.clickable(onClickLabel = "Cambiar foto de perfil", onClick = onAvatarClick) else Modifier) {
+                Avatar(profile.user, size = 72)
+                if (onAvatarClick != null) {
+                    Icon(
+                        Icons.Rounded.PhotoCamera,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.align(Alignment.BottomEnd).size(22.dp)
+                            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape).padding(3.dp),
+                    )
+                }
+            }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(profile.user.displayName, style = MaterialTheme.typography.titleLarge)

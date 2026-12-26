@@ -20,6 +20,7 @@ import com.ramon.gymtracker.data.model.ExerciseLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import com.ramon.gymtracker.data.RemoteImageCache
 import com.ramon.gymtracker.data.SocialRepository
 import com.ramon.gymtracker.domain.BaseRoutine
 import com.ramon.gymtracker.domain.Recommendations
@@ -33,6 +34,8 @@ class AppContainer(context: Context) {
     val accountRepository = AccountRepository(context)
     /** Perfiles, seguir y rutinas publicadas (etapa 4). */
     val socialRepository = SocialRepository(accountRepository)
+    /** Fotos de perfil descargadas (cacheDir, no son datos del usuario). */
+    val remoteImages = RemoteImageCache(context)
     /** Rutinas recomendadas incluidas en la app; se leen la primera vez que se piden. */
     val baseRoutines: List<BaseRoutine> by lazy {
         runCatching {
@@ -72,6 +75,7 @@ class GymTrackerApp : Application() {
         }
         // Lo que se compartió sin señal se envía al abrir la app.
         appScope.launch {
+            runCatching { container.remoteImages.trim() }
             container.workoutPostRepository.sendPending()
             container.challengeRepository.syncMyProgress()
         }

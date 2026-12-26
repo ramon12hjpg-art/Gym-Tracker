@@ -1,6 +1,7 @@
 package com.ramon.gymtracker.data
 
 import com.ramon.gymtracker.domain.AccountAction
+import com.ramon.gymtracker.domain.AccountRules
 import com.ramon.gymtracker.domain.ChallengeMetric
 import com.ramon.gymtracker.domain.Challenges
 import com.ramon.gymtracker.domain.Recommendations
@@ -26,7 +27,14 @@ import kotlinx.serialization.json.put
 import java.net.URLEncoder
 
 /** Persona en la red social (nunca incluye el correo). */
-data class SocialUser(val id: String, val username: String, val name: String, val bio: String) {
+data class SocialUser(
+    val id: String,
+    val username: String,
+    val name: String,
+    val bio: String,
+    /** Dirección completa de la foto de perfil, o vacío si no tiene (se muestra la inicial). */
+    val avatarUrl: String = "",
+) {
     val displayName: String get() = name.ifBlank { "@$username" }
 }
 
@@ -127,6 +135,16 @@ class SocialRepository(private val account: AccountRepository) {
         return SocialProfile(user, followers, following, myFollow, isMe = userId == me)
     }
 
+    /** Sube mi foto de perfil (JPEG ya reducido con [com.ramon.gymtracker.data.AvatarImage]). */
+    suspend fun uploadAvatar(jpeg: ByteArray) {
+        account.upload("/api/collections/users/records/${enc(myId())}", "avatar", "perfil.jpg", "image/jpeg", jpeg, AccountAction.SOCIAL)
+    }
+
+    suspend fun removeAvatar() {
+        val body = buildJsonObject { put("avatar", kotlinx.serialization.json.JsonNull) }
+        account.request("PATCH", "/api/collections/users/records/${enc(myId())}", body, AccountAction.SOCIAL, auth = true)
+    }
+
     suspend fun updateBio(bio: String) {
         val body = buildJsonObject { put("bio", bio.trim().take(SocialRules.BIO_MAX)) }
         account.request("PATCH", "/api/collections/users/records/${enc(myId())}", body, AccountAction.SOCIAL, auth = true)
@@ -149,7 +167,7 @@ class SocialRepository(private val account: AccountRepository) {
         val res = get(
             "/api/collections/follows/records",
             "filter" to "follower = '${myId()}'", "perPage" to "200", "sort" to "-created",
-            "expand" to "following", "fields" to "expand.following.id,expand.following.username,expand.following.name,expand.following.bio",
+            "expand" to "following", "fields" to "expand.following.id,expand.following.username,expand.following.name,expand.following.avatar,expand.following.bio",
         )
         return res.items().mapNotNull { it["expand"]?.jsonObject?.get("following")?.jsonObject?.toUser() }
     }
@@ -269,7 +287,7 @@ class SocialRepository(private val account: AccountRepository) {
         return get(
             "/api/collections/comments/records",
             "filter" to "post = '${safeId(post.id)}'", "sort" to "created", "perPage" to "200",
-            "expand" to "user", "fields" to "id,user,text,created,expand.user.id,expand.user.username,expand.user.name",
+            "expand" to "user", "fields" to "id,user,text,created,expand.user.id,expand.user.username,expand.user.name,expand.user.avatar",
         ).items().map {
             val userId = it.str("user")
             PostComment(it.str("id"), it.expandedUser("user"), it.str("text"), it.str("created"), canDelete = userId == me || post.isMine)
@@ -301,17 +319,17 @@ class SocialRepository(private val account: AccountRepository) {
         val follows = get(
             "/api/collections/follows/records",
             "filter" to "following = '$me'", "sort" to "-created", "perPage" to "20",
-            "expand" to "follower", "fields" to "created,expand.follower.id,expand.follower.username,expand.follower.name",
+            "expand" to "follower", "fields" to "created,expand.follower.id,expand.follower.username,expand.follower.name,expand.follower.avatar",
         ).items().map { Notice(NoticeType.FOLLOW, it.expandedUser("follower"), null, "", it.str("created")) }
         val likes = get(
             "/api/collections/likes/records",
             "filter" to "post.author = '$me' && user != '$me'", "sort" to "-created", "perPage" to "20",
-            "expand" to "user", "fields" to "post,created,expand.user.id,expand.user.username,expand.user.name",
+            "expand" to "user", "fields" to "post,created,expand.user.id,expand.user.username,expand.user.name,expand.user.avatar",
         ).items().map { Notice(NoticeType.LIKE, it.expandedUser("user"), it.str("post"), "", it.str("created")) }
         val comments = get(
             "/api/collections/comments/records",
             "filter" to "post.author = '$me' && user != '$me'", "sort" to "-created", "perPage" to "20",
-            "expand" to "user", "fields" to "post,text,created,expand.user.id,expand.user.username,expand.user.name",
+            "expand" to "user", "fields" to "post,text,created,expand.user.id,expand.user.username,expand.user.name,expand.user.avatar",
         ).items().map { Notice(NoticeType.COMMENT, it.expandedUser("user"), it.str("post"), it.str("text"), it.str("created")) }
         return (follows + likes + comments).sortedByDescending { it.created }.take(40)
     }
@@ -372,7 +390,7 @@ class SocialRepository(private val account: AccountRepository) {
     suspend fun challengeMembers(challengeId: String): List<ChallengeMember> = get(
         "/api/collections/challenge_members/records",
         "filter" to "challenge = '${safeId(challengeId)}'", "sort" to "-value,created", "perPage" to "200",
-        "expand" to "user", "fields" to "id,value,expand.user.id,expand.user.username,expand.user.name",
+        "expand" to "user", "fields" to "id,value,expand.user.id,expand.user.username,expand.user.name,expand.user.avatar",
     ).items().map { ChallengeMember(it.str("id"), it.expandedUser("user"), it.num("value")) }
 
     private suspend fun listPosts(filter: String, perPage: Int): List<FeedPost> {
@@ -424,7 +442,11 @@ class SocialRepository(private val account: AccountRepository) {
         get("/api/collections/follows/records", "filter" to filter, "perPage" to "1", "fields" to "id")
             .get("totalItems")?.jsonPrimitive?.intOrNull ?: 0
 
+    /** Servidor actual, para armar la dirección de las fotos de perfil. */
+    @Volatile private var baseUrl: String = AccountRules.DEFAULT_SERVER_URL
+
     private suspend fun get(path: String, vararg params: Pair<String, String>): JsonObject {
+        baseUrl = account.state.first().serverUrl
         val query = params.joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" }
         return account.request("GET", if (query.isEmpty()) path else "$path?$query", null, AccountAction.SOCIAL, auth = true)
     }
@@ -450,7 +472,12 @@ class SocialRepository(private val account: AccountRepository) {
         code = str("code"),
     )
 
-    private fun JsonObject.toUser() = SocialUser(str("id"), str("username"), str("name"), str("bio"))
+    private fun JsonObject.toUser(): SocialUser {
+        val id = str("id")
+        val file = str("avatar")
+        val url = if (file.isEmpty() || id.isEmpty()) "" else "$baseUrl/api/files/users/${enc(id)}/${enc(file)}"
+        return SocialUser(id, str("username"), str("name"), str("bio"), url)
+    }
 
     private fun JsonObject.toRoutine(withData: Boolean) = PublishedRoutine(
         id = str("id"),
@@ -471,9 +498,9 @@ class SocialRepository(private val account: AccountRepository) {
     private fun safeId(id: String) = id.filter { it.isLetterOrDigit() }
 
     private companion object {
-        const val USER_FIELDS = "id,username,name,bio"
-        const val POST_FIELDS = "id,author,summary,note,created,expand.author.id,expand.author.username,expand.author.name"
+        const val USER_FIELDS = "id,username,name,bio,avatar"
+        const val POST_FIELDS = "id,author,summary,note,created,expand.author.id,expand.author.username,expand.author.name,expand.author.avatar"
         const val ROUTINE_LIST_FIELDS =
-            "id,title,description,goal,level,days,copies,created,author,expand.author.id,expand.author.username,expand.author.name"
+            "id,title,description,goal,level,days,copies,created,author,expand.author.id,expand.author.username,expand.author.name,expand.author.avatar"
     }
 }

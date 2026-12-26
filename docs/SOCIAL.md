@@ -43,6 +43,11 @@ Los avisos no tienen colección: la app consulta `follows`, `likes` y `comments`
 cuenta como nuevo lo posterior a `notices_seen_at`. El avance de los retos lo calcula la app
 (`domain/Challenges.kt`, `WorkoutDao.volumesBetween`) y lo sube con `ChallengeRepository.syncMyProgress`.
 
+**Foto de perfil (1.12.0):** `1767100000_foto_de_perfil.js` limita `users.avatar` (campo de archivo
+que ya trae PocketBase) a un JPEG de hasta 300 KB. Lo cambia solo el dueño y lo ve quien tiene sesión;
+el archivo se sirve en `/api/files/users/{id}/{archivo}` (no protegido). La app lo descarga a
+`cacheDir/remote_images` (`RemoteImageCache`) y lo muestra con Coil, sin módulos de red nuevos.
+
 Pendiente: competir (5). La tabla de abajo es el borrador original; `friendships` se
 reemplazó por `follows`.
 

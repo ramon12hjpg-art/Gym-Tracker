@@ -6,6 +6,20 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.12.0] — 2026-12-26
+
+Foto de perfil. Sin cambios en la base de datos del teléfono (sigue en la versión 5) ni dependencias nuevas.
+
+### Agregado
+- **Foto de perfil**: en Perfil, tocar el círculo (icono de cámara) permite elegir, cambiar o quitar la
+  foto. Se recorta cuadrada al centro, se reduce a 512 × 512 y se sube como JPEG de menos de 300 KB.
+- La foto se ve en Feed, comentarios, avisos, tablas de retos, búsqueda y perfiles; sin señal o mientras
+  carga se ve la inicial. Las fotos descargadas se guardan en la caché (`cacheDir/remote_images`, máx.
+  30 MB), fuera de los datos del usuario y del respaldo.
+- Servidor: migración `1767100000_foto_de_perfil.js`, que limita el campo `users.avatar` de PocketBase
+  a un JPEG de hasta 300 KB (antes aceptaba SVG, GIF y hasta 5 MB). Aplicada con respaldo previo
+  `2026-12-25_2302`. Política de privacidad actualizada.
+
 ## [1.11.0] — 2026-12-26
 
 Etapa 4, parte 3 de la red social. Sin cambios en la base de datos del teléfono (sigue en la versión 5).

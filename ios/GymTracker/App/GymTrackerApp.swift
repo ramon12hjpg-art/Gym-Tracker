@@ -24,6 +24,8 @@ struct RootView: View {
                 .tabItem { Label("Historial", systemImage: "clock.arrow.circlepath") }
             CatalogView()
                 .tabItem { Label("Ejercicios", systemImage: "dumbbell.fill") }
+            CommunityView()
+                .tabItem { Label("Comunidad", systemImage: "person.2.fill") }
         }
     }
 }

@@ -6,6 +6,22 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 
 ## [Sin publicar]
 
+## [1.14.0] — 2026-12-26
+
+Publicaciones normales. Sin cambios en la base de datos del teléfono (sigue en la versión 5).
+
+### Agregado
+- **Publicaciones con texto y foto**: botón + en el Feed y "Nueva" en mi Perfil. Hasta 500 caracteres y
+  una foto opcional, reducida a 1280 px (JPEG de menos de 400 KB). Usan los mismos me gusta, comentarios
+  y avisos que los entrenamientos compartidos y se pueden borrar. Requieren conexión.
+- Servidor: migración `1767200000_publicaciones.js` (en `posts`: `kind`, `text`, `image`; `summary` deja
+  de ser obligatorio y solo lo llevan los entrenamientos). Aplicada con respaldo previo
+  `2026-12-25_2330`. Política de privacidad actualizada.
+
+### Cambiado
+- Feed y Perfil: la sección "Entrenamientos" se llama "Publicaciones" e incluye ambos tipos. El aviso
+  de me gusta dice "a tu publicación".
+
 ## [1.13.0] — 2026-12-26
 
 Datos personales obligatorios. Sin cambios en la estructura de la base de datos (sigue en la versión 5).

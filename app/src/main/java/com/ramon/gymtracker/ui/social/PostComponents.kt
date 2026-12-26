@@ -22,6 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,7 +76,7 @@ fun PostCard(
             Column(Modifier.weight(1f)) {
                 Text(post.author?.displayName ?: "Usuario", style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    listOfNotNull(post.author?.let { "@${it.username}" }, post.summary?.startedAt?.toLocalDate()?.formatLong()).joinToString(" · "),
+                    listOfNotNull(post.author?.let { "@${it.username}" }, if (post.isWorkout) post.summary?.startedAt?.toLocalDate()?.formatLong() else pbDate(post.created)).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -86,7 +90,19 @@ fun PostCard(
             }
         }
         val summary = post.summary
-        if (summary == null) {
+        if (!post.isWorkout) {
+            if (post.text.isNotBlank()) {
+                Text(post.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+            if (post.imageUrl.isNotEmpty()) {
+                RemoteImage(
+                    post.imageUrl,
+                    contentDescription = "Foto de la publicación",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).aspectRatio(1f).clip(RoundedCornerShape(12.dp)),
+                )
+            }
+        } else if (summary == null) {
             SmallNote("Este entrenamiento no se pudo leer. Actualiza la app.")
         } else {
             PostSummaryBody(summary, unit)
@@ -123,7 +139,8 @@ fun PostCard(
     if (confirmDelete && onDelete != null) {
         ConfirmDialog(
             title = "Quitar del Feed",
-            message = "Se borrará este entrenamiento del Feed y sus me gusta. En tu historial no cambia nada.",
+            message = if (post.isWorkout) "Se borrará este entrenamiento del Feed con sus me gusta y comentarios. En tu historial no cambia nada."
+            else "Se borrará esta publicación con sus me gusta y comentarios.",
             confirmText = "Quitar",
             destructive = true,
             onConfirm = { confirmDelete = false; onDelete() },

@@ -48,6 +48,11 @@ que ya trae PocketBase) a un JPEG de hasta 300 KB. Lo cambia solo el dueño y lo
 el archivo se sirve en `/api/files/users/{id}/{archivo}` (no protegido). La app lo descarga a
 `cacheDir/remote_images` (`RemoteImageCache`) y lo muestra con Coil, sin módulos de red nuevos.
 
+**Publicaciones (1.14.0):** `1767200000_publicaciones.js` agrega a `posts` `kind`
+(`entrenamiento`/`publicacion`; vacío en los anteriores = entrenamiento), `text` (≤500) e `image` (JPEG
+≤400 KB). `summary` ya no es obligatorio; la regla de crear exige resumen en los entrenamientos y lo
+prohíbe en las publicaciones. La app envía la publicación con `AccountRepository.upload` (multipart).
+
 Pendiente: competir (5). La tabla de abajo es el borrador original; `friendships` se
 reemplazó por `follows`.
 

@@ -192,12 +192,31 @@ class AccountRepository(private val context: Context) {
         auth: Boolean,
     ): JsonObject = execute(method, path, action, auth, body?.let { "application/json; charset=utf-8" to it.toString().toByteArray(Charsets.UTF_8) })
 
-    /** Sube un archivo (multipart) al campo [field] de un registro; lo usa la foto de perfil. */
-    internal suspend fun upload(path: String, field: String, fileName: String, mime: String, bytes: ByteArray, action: AccountAction): JsonObject {
+    /**
+     * Petición multipart con campos de texto y, si viene, un archivo JPEG en [fileField]. La usan la
+     * foto de perfil (PATCH) y las publicaciones con foto (POST).
+     */
+    internal suspend fun upload(
+        method: String,
+        path: String,
+        fields: Map<String, String>,
+        fileField: String,
+        jpeg: ByteArray?,
+        action: AccountAction,
+    ): JsonObject {
         val boundary = "----gymtracker" + java.util.UUID.randomUUID().toString().replace("-", "")
-        val head = "--$boundary\r\nContent-Disposition: form-data; name=\"$field\"; filename=\"$fileName\"\r\nContent-Type: $mime\r\n\r\n"
-        val payload = head.toByteArray(Charsets.UTF_8) + bytes + "\r\n--$boundary--\r\n".toByteArray(Charsets.UTF_8)
-        return execute("PATCH", path, action, auth = true, body = "multipart/form-data; boundary=$boundary" to payload)
+        val out = java.io.ByteArrayOutputStream()
+        fun write(text: String) = out.write(text.toByteArray(Charsets.UTF_8))
+        fields.forEach { (name, value) ->
+            write("--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n")
+        }
+        if (jpeg != null) {
+            write("--$boundary\r\nContent-Disposition: form-data; name=\"$fileField\"; filename=\"foto.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n")
+            out.write(jpeg)
+            write("\r\n")
+        }
+        write("--$boundary--\r\n")
+        return execute(method, path, action, auth = true, body = "multipart/form-data; boundary=$boundary" to out.toByteArray())
     }
 
     private suspend fun execute(

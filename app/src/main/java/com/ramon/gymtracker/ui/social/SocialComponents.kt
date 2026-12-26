@@ -73,6 +73,24 @@ fun Avatar(user: SocialUser, size: Int = 40) {
     }
 }
 
+/** Imagen del servidor (se descarga una vez a la caché). Mientras carga ocupa su espacio vacío. */
+@Composable
+fun RemoteImage(url: String, contentDescription: String?, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Fit) {
+    val context = LocalContext.current
+    val file by produceState<java.io.File?>(null, url) {
+        value = (context.applicationContext as GymTrackerApp).container.remoteImages.file(url)
+    }
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+        file?.let { AsyncImage(model = it, contentDescription = contentDescription, contentScale = contentScale, modifier = Modifier.fillMaxSize()) }
+    }
+}
+
+/** "2026-12-26 04:21:00.123Z" (fecha de PocketBase) → "26 dic, 04:21" en hora local. */
+fun pbDate(created: String): String = runCatching {
+    val local = java.time.Instant.parse(created.replace(' ', 'T')).atZone(java.time.ZoneId.systemDefault())
+    local.format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm", com.ramon.gymtracker.domain.SpanishLocale)).replace(".", "")
+}.getOrDefault("")
+
 @Composable
 fun UserRow(user: SocialUser, onClick: () -> Unit) {
     Row(

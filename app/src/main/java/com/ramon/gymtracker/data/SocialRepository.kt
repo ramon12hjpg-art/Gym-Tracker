@@ -59,6 +59,11 @@ data class FeedPost(
     val myLikeId: String? = null,
     val isMine: Boolean = false,
     val comments: Int = 0,
+    /** false = publicación normal (texto y foto opcional, 1.14.0). */
+    val isWorkout: Boolean = true,
+    val text: String = "",
+    /** Dirección completa de la foto, o vacío. */
+    val imageUrl: String = "",
 )
 
 data class PostComment(val id: String, val user: SocialUser?, val text: String, val created: String, val canDelete: Boolean)
@@ -137,7 +142,7 @@ class SocialRepository(private val account: AccountRepository) {
 
     /** Sube mi foto de perfil (JPEG ya reducido con [com.ramon.gymtracker.data.AvatarImage]). */
     suspend fun uploadAvatar(jpeg: ByteArray) {
-        account.upload("/api/collections/users/records/${enc(myId())}", "avatar", "perfil.jpg", "image/jpeg", jpeg, AccountAction.SOCIAL)
+        account.upload("PATCH", "/api/collections/users/records/${enc(myId())}", emptyMap(), "avatar", jpeg, AccountAction.SOCIAL)
     }
 
     suspend fun removeAvatar() {
@@ -229,10 +234,17 @@ class SocialRepository(private val account: AccountRepository) {
     suspend fun createPost(summaryJson: String, note: String): String {
         val body = buildJsonObject {
             put("author", myId())
+            put("kind", "entrenamiento")
             put("summary", json.parseToJsonElement(summaryJson))
             put("note", WorkoutPosts.cleanNote(note))
         }
         return account.request("POST", "/api/collections/posts/records", body, AccountAction.SOCIAL, auth = true).str("id")
+    }
+
+    /** Publicación normal: texto (hasta 500) y una foto opcional ya reducida con [PostImage]. */
+    suspend fun createNormalPost(text: String, jpeg: ByteArray?): String {
+        val fields = mapOf("author" to myId(), "kind" to "publicacion", "text" to text.trim().take(SocialRules.POST_TEXT_MAX))
+        return account.upload("POST", "/api/collections/posts/records", fields, "image", jpeg, AccountAction.SOCIAL).str("id")
     }
 
     /** Si ya no existía en el servidor, se toma como borrado. */
@@ -401,13 +413,19 @@ class SocialRepository(private val account: AccountRepository) {
             "expand" to "author", "fields" to POST_FIELDS,
         ).items().map { item ->
             val author = item["expand"]?.jsonObject?.get("author")?.jsonObject?.toUser()
+            val id = item.str("id")
+            val isWorkout = item.str("kind") != "publicacion"
+            val image = item.str("image")
             FeedPost(
-                id = item.str("id"),
+                id = id,
                 author = author,
-                summary = item["summary"]?.let { WorkoutPosts.decode(it.toString()) },
+                summary = if (isWorkout) item["summary"]?.let { WorkoutPosts.decode(it.toString()) } else null,
                 note = item.str("note"),
                 created = item.str("created"),
                 isMine = item.str("author") == me,
+                isWorkout = isWorkout,
+                text = item.str("text"),
+                imageUrl = if (image.isEmpty()) "" else "$baseUrl/api/files/posts/${enc(id)}/${enc(image)}",
             )
         }
         if (posts.isEmpty()) return posts
@@ -499,7 +517,7 @@ class SocialRepository(private val account: AccountRepository) {
 
     private companion object {
         const val USER_FIELDS = "id,username,name,bio,avatar"
-        const val POST_FIELDS = "id,author,summary,note,created,expand.author.id,expand.author.username,expand.author.name,expand.author.avatar"
+        const val POST_FIELDS = "id,author,summary,note,created,kind,text,image,expand.author.id,expand.author.username,expand.author.name,expand.author.avatar"
         const val ROUTINE_LIST_FIELDS =
             "id,title,description,goal,level,days,copies,created,author,expand.author.id,expand.author.username,expand.author.name,expand.author.avatar"
     }

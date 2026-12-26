@@ -1,6 +1,6 @@
 # Funcionalidades implementadas
 
-Estado de la versión 1.13.0 (versionCode 19, base de datos versión 5). Actualiza este archivo cada vez
+Estado de la versión 1.14.0 (versionCode 20, base de datos versión 5). Actualiza este archivo cada vez
 que se agregue o cambie una funcionalidad.
 
 
@@ -203,6 +203,10 @@ que se agregue o cambie una funcionalidad.
   abrir la app o el Feed. Sin sesión, el botón lleva a iniciar sesión.
 - **Me gusta**: uno por persona y entrenamiento; tocar otra vez lo quita. En el perfil de cada
   persona salen sus entrenamientos compartidos y los propios se pueden quitar.
+- **Publicaciones (1.14.0)**: botón + del Feed o "Nueva" en mi Perfil abre "Nueva publicación": texto
+  (hasta 500) y una foto opcional del selector de fotos (vista previa, se puede quitar). Se sube
+  reducida a 1280 px. Sale en "Publicaciones" del Feed y del perfil, con me gusta, comentarios y
+  avisos; el autor la borra con el bote. Sin conexión muestra el error y conserva lo escrito.
 - **Foto de perfil (1.12.0)**: en mi Perfil, tocar el círculo con el icono de cámara: Elegir/Cambiar
   foto (selector de fotos de Android) o Quitar foto. Se sube recortada a 512 × 512 (JPEG, < 300 KB) y
   reemplaza la inicial en todos los lugares donde aparece una persona.

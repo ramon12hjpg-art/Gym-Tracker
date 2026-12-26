@@ -18,7 +18,9 @@ object AvatarImage {
     const val SIZE = 512
     private const val MAX_BYTES = 280 * 1024
 
-    suspend fun fromUri(context: Context, uri: Uri): ByteArray = withContext(Dispatchers.IO) {
+    suspend fun fromUri(context: Context, uri: Uri): ByteArray = squareJpeg(context, uri)
+
+    private suspend fun squareJpeg(context: Context, uri: Uri): ByteArray = withContext(Dispatchers.IO) {
         val source = ImageDecoder.createSource(context.contentResolver, uri)
         val decoded = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             // Se decodifica ya reducida (el lado corto queda en ~SIZE) para no gastar memoria.
@@ -39,6 +41,33 @@ object AvatarImage {
             quality -= 12
         } while (bytes.size > MAX_BYTES && quality > 30)
         listOf(decoded, square, scaled).distinct().forEach { it.recycle() }
+        bytes
+    }
+}
+
+/** Foto de una publicación: lado mayor de 1280 px, JPEG de menos de 400 KB (límite del servidor). */
+object PostImage {
+    const val MAX_SIDE = 1280
+    private const val MAX_BYTES = 380 * 1024
+
+    suspend fun fromUri(context: Context, uri: Uri): ByteArray = withContext(Dispatchers.IO) {
+        val source = ImageDecoder.createSource(context.contentResolver, uri)
+        val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            val longest = maxOf(info.size.width, info.size.height)
+            if (longest > MAX_SIDE) {
+                val scale = MAX_SIDE.toFloat() / longest
+                decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
+            }
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        var quality = 85
+        var bytes: ByteArray
+        do {
+            bytes = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, quality, it) }.toByteArray()
+            quality -= 10
+        } while (bytes.size > MAX_BYTES && quality > 25)
+        bitmap.recycle()
+        if (bytes.size > MAX_BYTES) throw IllegalStateException("La foto es demasiado pesada; prueba con otra")
         bytes
     }
 }

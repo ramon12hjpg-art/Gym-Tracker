@@ -81,7 +81,7 @@ fun NoticesScreen(onBack: () -> Unit, onOpenUser: (String) -> Unit, onOpenPost: 
             if (state.loading && state.notices.isEmpty()) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
             state.error?.let { item { GymCard { SmallNote(it) } } }
             if (!state.loading && state.error == null && state.notices.isEmpty()) {
-                item { GymCard { SmallNote("Aquí verás cuando alguien te siga, le dé me gusta o comente tus entrenamientos.") } }
+                item { GymCard { SmallNote("Aquí verás cuando alguien te siga, le dé me gusta o comente tus publicaciones.") } }
             }
             if (state.notices.isNotEmpty()) {
                 item {
@@ -107,7 +107,7 @@ private fun NoticeRow(notice: Notice, unread: Boolean, onClick: () -> Unit) {
     val who = notice.user?.displayName ?: "Alguien"
     val what = when (notice.type) {
         NoticeType.FOLLOW -> "empezó a seguirte"
-        NoticeType.LIKE -> "le dio me gusta a tu entrenamiento"
+        NoticeType.LIKE -> "le dio me gusta a tu publicación"
         NoticeType.COMMENT -> "comentó: ${notice.text}"
     }
     Row(
@@ -118,15 +118,8 @@ private fun NoticeRow(notice: Notice, unread: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("$who $what", style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text(noticeDate(notice.created), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(pbDate(notice.created), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (unread) Text("Nuevo", style = MaterialTheme.typography.labelMedium, color = Green)
     }
 }
-
-/** "2026-12-26 04:21:00.123Z" → fecha y hora locales cortas. */
-private fun noticeDate(created: String): String = runCatching {
-    val instant = java.time.Instant.parse(created.replace(' ', 'T'))
-    val local = instant.atZone(java.time.ZoneId.systemDefault())
-    local.format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm", com.ramon.gymtracker.domain.SpanishLocale)).replace(".", "")
-}.getOrDefault("")

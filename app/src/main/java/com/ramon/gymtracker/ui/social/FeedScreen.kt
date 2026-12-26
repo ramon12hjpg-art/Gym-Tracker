@@ -23,6 +23,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -155,8 +160,16 @@ fun FeedScreen(
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) { message?.let { snackbar.showSnackbar(it); viewModel.clearMessage() } }
     LaunchedEffect(signedIn) { if (signedIn == true) viewModel.refresh() }
+    var newPost by rememberSaveable { mutableStateOf(false) }
+    if (newPost) {
+        NewPostDialog(onDismiss = { newPost = false }, onPosted = { newPost = false; viewModel.refresh() })
+    }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, topBar = {
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, floatingActionButton = {
+        if (signedIn == true) {
+            FloatingActionButton(onClick = { newPost = true }) { Icon(Icons.Rounded.Add, contentDescription = "Nueva publicación") }
+        }
+    }, topBar = {
         GymTopBar("Feed", actions = {
             if (signedIn == true) {
                 IconButton(onClick = onNotices) {
@@ -212,13 +225,13 @@ fun FeedScreen(
                 }
                 if (state.loading && !state.loaded) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
                 if (state.loaded) {
-                    item { SectionTitle("Entrenamientos") }
+                    item { SectionTitle("Publicaciones") }
                     if (state.posts.isEmpty()) {
                         item {
                             GymCard {
                                 SmallNote(
-                                    "Aquí salen los entrenamientos que compartes tú y las personas que sigues. " +
-                                        "Para compartir uno, ábrelo en Historial y toca \"Compartir en el Feed\".",
+                                    "Aquí salen tus publicaciones y las de quienes sigues. Toca + para publicar algo, o " +
+                                        "comparte un entrenamiento desde Historial con \"Compartir en el Feed\".",
                                 )
                             }
                         }

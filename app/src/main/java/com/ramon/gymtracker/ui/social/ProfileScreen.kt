@@ -228,6 +228,10 @@ fun ProfileScreen(
     LaunchedEffect(signedIn) { if (signedIn == true) viewModel.refresh() }
     var editBio by rememberSaveable { mutableStateOf(false) }
     var avatarMenu by rememberSaveable { mutableStateOf(false) }
+    var newPost by rememberSaveable { mutableStateOf(false) }
+    if (newPost) {
+        NewPostDialog(onDismiss = { newPost = false }, onPosted = { newPost = false; viewModel.refresh() })
+    }
     val context = androidx.compose.ui.platform.LocalContext.current
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.setAvatar(context, uri)
@@ -327,13 +331,17 @@ fun ProfileScreen(
                     }
                 }
             }
-            item { SectionTitle(if (mine) "Mis entrenamientos compartidos" else "Entrenamientos") }
+            item {
+                SectionTitle(if (mine) "Mis publicaciones" else "Publicaciones") {
+                    if (mine) TextButton(onClick = { newPost = true }) { Text("Nueva") }
+                }
+            }
             if (state.posts.isEmpty()) {
                 item {
                     GymCard {
                         SmallNote(
-                            if (mine) "Comparte un entrenamiento desde Historial con \"Compartir en el Feed\"."
-                            else "Todavía no comparte entrenamientos.",
+                            if (mine) "Toca Nueva para publicar texto o una foto, o comparte un entrenamiento desde Historial."
+                            else "Todavía no tiene publicaciones.",
                         )
                     }
                 }

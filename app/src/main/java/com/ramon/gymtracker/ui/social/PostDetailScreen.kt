@@ -134,7 +134,7 @@ class PostDetailViewModel(
 
     fun deletePost(onDeleted: () -> Unit) {
         val post = _state.value.post ?: return
-        action("Entrenamiento quitado del Feed") {
+        action(if (post.isWorkout) "Entrenamiento quitado del Feed" else "Publicación borrada") {
             posts.deleteRemote(post.id)
             onDeleted()
         }
@@ -156,7 +156,7 @@ fun PostDetailScreen(postId: String, onBack: () -> Unit, onOpenUser: (String) ->
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = { GymTopBar("Entrenamiento", onBack = onBack) },
+        topBar = { GymTopBar(if (state.post?.isWorkout == false) "Publicación" else "Entrenamiento", onBack = onBack) },
         bottomBar = {
             if (state.post != null) {
                 Row(
@@ -184,7 +184,7 @@ fun PostDetailScreen(postId: String, onBack: () -> Unit, onOpenUser: (String) ->
         ) {
             if (state.loading && state.post == null) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
             state.error?.let { item { GymCard { SmallNote(it) } } }
-            if (state.missing) item { GymCard { SmallNote("Este entrenamiento ya no está en el Feed.") } }
+            if (state.missing) item { GymCard { SmallNote("Esta publicación ya no está en el Feed.") } }
             state.post?.let { post ->
                 item {
                     PostCard(

@@ -74,6 +74,7 @@ enum BackupExport {
         let photos = try context.fetch(FetchDescriptor<ProgressPhoto>())
         let customs = try context.fetch(FetchDescriptor<CustomExercise>())
         let prefs = try context.fetch(FetchDescriptor<ExercisePrefs>())
+        let records = try context.fetch(FetchDescriptor<PersonalRecord>())
         let customByKey = Dictionary(customs.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         let prefsByKey = Dictionary(prefs.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
 
@@ -156,7 +157,8 @@ enum BackupExport {
             guard let day = epochDay(entry.day) else { return nil }
             var row: JSON = ["id": Int64(index + 1), "date": day]
             let values: [(String, Double?)] = [("weightKg", entry.weightKg), ("bodyFatPercent", entry.bodyFatPercent),
-                                               ("muscleMassPercent", entry.muscleMassPercent), ("heightCm", entry.heightCm),
+                                               ("muscleMassPercent", entry.muscleMassPercent),
+                                               ("leanMassPercent", entry.leanMassPercent), ("heightCm", entry.heightCm),
                                                ("chestCm", entry.chestCm), ("waistCm", entry.waistCm), ("hipCm", entry.hipCm),
                                                ("armCm", entry.armCm), ("legCm", entry.legCm)]
             for (name, value) in values { if let value { row[name] = value } }
@@ -181,6 +183,18 @@ enum BackupExport {
 
         let defaults = UserDefaults.standard
         let rest = defaults.object(forKey: "restSeconds") as? Int ?? 90
+        var recordRows: [JSON] = []
+        for (index, record) in records.enumerated() {
+            guard let day = epochDay(record.day) else { continue }
+            // Grupo válido en Android: del catálogo, del historial o, si no hay, Pecho.
+            let catalog = Catalog.find(record.exerciseKey)
+            let logged = workouts.lazy.flatMap(\.exercises).first { $0.exerciseKey == record.exerciseKey }
+            let id = exerciseId(record.exerciseKey, name: record.name, group: catalog?.group ?? logged?.group ?? "PECHO",
+                                type: catalog?.type ?? logged?.type ?? "REPS")
+            recordRows.append(["id": Int64(index + 1), "exerciseId": id, "exerciseName": record.name,
+                               "weightKg": record.weightKg, "reps": record.reps, "date": day, "note": record.note])
+        }
+
         let backup: JSON = [
             "formatVersion": 2,
             "createdAt": millis(.now),
@@ -195,7 +209,7 @@ enum BackupExport {
             "bodyEntries": bodyRows,
             "goals": goalRows,
             "photos": photoRows,
-            "personalRecords": [JSON](),
+            "personalRecords": recordRows,
             "workoutPosts": [JSON](),
             "restSeconds": rest,
         ]

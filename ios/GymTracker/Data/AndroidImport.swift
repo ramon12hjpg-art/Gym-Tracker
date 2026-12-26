@@ -12,6 +12,7 @@ enum AndroidImport {
         let goals: Int
         let photos: Int
         let customExercises: Int
+        let records: Int
     }
 
     private struct Backup: Decodable {
@@ -25,6 +26,15 @@ enum AndroidImport {
         let bodyEntries: [BodyDTO]?
         let goals: [GoalDTO]?
         let photos: [PhotoDTO]?
+        let personalRecords: [RecordDTO]?
+    }
+    private struct RecordDTO: Decodable {
+        let exerciseId: Int64
+        let exerciseName: String
+        let weightKg: Double
+        let reps: Int
+        let date: Int64
+        let note: String?
     }
     private struct PhotoDTO: Decodable {
         let fileName: String
@@ -46,6 +56,7 @@ enum AndroidImport {
         let date: Int64
         let weightKg: Double?
         let bodyFatPercent: Double?
+        let leanMassPercent: Double?
         let muscleMassPercent: Double?
         let heightCm: Double?
         let chestCm: Double?
@@ -241,6 +252,7 @@ enum AndroidImport {
                 entry.weightKg = dto.weightKg ?? entry.weightKg
                 entry.bodyFatPercent = dto.bodyFatPercent ?? entry.bodyFatPercent
                 entry.muscleMassPercent = dto.muscleMassPercent ?? entry.muscleMassPercent
+                entry.leanMassPercent = dto.leanMassPercent ?? entry.leanMassPercent
                 entry.heightCm = dto.heightCm ?? entry.heightCm
                 entry.chestCm = dto.chestCm ?? entry.chestCm
                 entry.waistCm = dto.waistCm ?? entry.waistCm
@@ -262,6 +274,24 @@ enum AndroidImport {
                 goal.manualCurrent = dto.manualCurrent
                 context.insert(goal)
                 goalCount += 1
+            }
+        }
+
+        // Récords guardados a mano: se reemplazan solo si el respaldo trae alguno.
+        var recordCount = 0
+        if let records = backup.personalRecords, !records.isEmpty {
+            try context.delete(model: PersonalRecord.self)
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(identifier: "UTC")
+            formatter.dateFormat = "yyyy-MM-dd"
+            for dto in records {
+                context.insert(PersonalRecord(exerciseKey: key(for: dto.exerciseId, fallbackName: dto.exerciseName), name: dto.exerciseName,
+                                              weightKg: dto.weightKg, reps: dto.reps,
+                                              day: formatter.string(from: Date(timeIntervalSince1970: Double(dto.date) * 86_400)),
+                                              note: dto.note ?? ""))
+                recordCount += 1
             }
         }
 
@@ -287,6 +317,6 @@ enum AndroidImport {
         try context.save()
         Catalog.refreshCustom(context)
         return Summary(workouts: workouts.count, sets: setCount, routineItems: routineCount, skippedRoutine: skipped,
-                       bodyEntries: bodyCount, goals: goalCount, photos: photoCount, customExercises: customCount)
+                       bodyEntries: bodyCount, goals: goalCount, photos: photoCount, customExercises: customCount, records: recordCount)
     }
 }

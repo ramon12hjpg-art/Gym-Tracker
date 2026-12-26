@@ -108,14 +108,14 @@ struct SettingsView: View {
             Button("Cancelar", role: .cancel) {}
             Button("Elegir archivo") { choosingFile = true }
         } message: {
-            Text("La rutina, el historial y, si el respaldo los trae, los registros corporales y los objetivos de este iPhone se reemplazarán por los del respaldo. Las fotos y los ejercicios propios se agregan sin borrar los que ya tienes. Si quieres conservar lo actual, exporta antes un respaldo.")
+            Text("La rutina, el historial y, si el respaldo los trae, los registros corporales y los objetivos de este iPhone se reemplazarán por los del respaldo. Los récords guardados a mano también se reemplazan si el respaldo trae alguno. Las fotos y los ejercicios propios se agregan sin borrar los que ya tienes. Si quieres conservar lo actual, exporta antes un respaldo.")
         }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip]) { result in
             switch result {
             case .success(let url):
                 do {
                     let summary = try AndroidImport.run(url: url, context: context)
-                    var text = "Se importaron \(summary.workouts) entrenamientos (\(summary.sets) series), \(summary.routineItems) ejercicios de rutina, \(summary.bodyEntries) registros corporales, \(summary.goals) objetivos, \(summary.photos) fotos y \(summary.customExercises) ejercicios propios."
+                    var text = "Se importaron \(summary.workouts) entrenamientos (\(summary.sets) series), \(summary.routineItems) ejercicios de rutina, \(summary.bodyEntries) registros corporales, \(summary.goals) objetivos, \(summary.photos) fotos, \(summary.customExercises) ejercicios propios y \(summary.records) récords guardados."
                     if summary.skippedRoutine > 0 {
                         text += " \(summary.skippedRoutine) ejercicios de la rutina no se encontraron en el respaldo y se omitieron."
                     }

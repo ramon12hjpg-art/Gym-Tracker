@@ -79,11 +79,14 @@ struct ActiveWorkoutView: View {
                     let labels = SetKind.labels(sets.map(\.setKind))
                     let group = members(of: exercise)
                     let plate = exercise.isTime ? nil : PlateLoad.forEquipment(Catalog.find(exercise.exerciseKey)?.equipment)
+                    let previous = WorkoutActions.lastSets(exerciseKey: exercise.exerciseKey, context: context)
                     Section {
                         ExerciseNoteField(exerciseKey: exercise.exerciseKey)
                         ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
                             SetRow(set: set, label: labels[index], isTime: exercise.isTime, inSuperset: !group.isEmpty,
-                                   exerciseKey: exercise.exerciseKey, plate: plate) { completed in
+                                   exerciseKey: exercise.exerciseKey, plate: plate,
+                                   previous: index < previous.count ? previous[index] : previous.last,
+                                   onSaveRecord: { saveRecord(set, in: exercise) }) { completed in
                                 completedSet(set, in: exercise, completed: completed, group: group, proxy: proxy)
                             }
                         }
@@ -225,6 +228,18 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    /// "Guardar en récords": copia la serie a los récords guardados a mano.
+    private func saveRecord(_ set: WorkoutSet, in exercise: WorkoutExercise) {
+        context.insert(PersonalRecord(exerciseKey: exercise.exerciseKey, name: exercise.name, weightKg: set.weightKg,
+                                      reps: set.reps, day: Challenges.text(.now)))
+        WorkoutActions.save(context)
+        let message = "Guardado en Récords: \(exercise.name), \(set.weightKg > 0 ? "\(Format.weight(set.weightKg)) × " : "")\(set.reps) reps"
+        record = message
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            if record == message { record = nil }
+        }
+    }
+
     /// Aviso de récord: la serie supera el mayor peso de entrenamientos anteriores y de las demás series de hoy.
     private func checkRecord(_ set: WorkoutSet, in exercise: WorkoutExercise) {
         guard !exercise.isTime, set.isWorking, set.weightKg > 0, set.reps > 0 else { return }
@@ -291,6 +306,8 @@ private struct SetRow: View {
     let inSuperset: Bool
     let exerciseKey: String
     let plate: PlateLoad?
+    let previous: WorkoutSet?
+    let onSaveRecord: () -> Void
     @State private var calculating = false
     let onToggle: (Bool) -> Void
     @State private var weight = ""
@@ -306,6 +323,21 @@ private struct SetRow: View {
                 })) {
                     ForEach(SetKind.allCases) { kind in
                         Text(kind.short.isEmpty ? kind.label : "\(kind.label) (\(kind.short))").tag(kind)
+                    }
+                }
+                Section {
+                    if let previous {
+                        Button {
+                            // Los campos guardan al cambiar, igual que si se escribiera.
+                            weight = previous.weightKg > 0 ? Format.w(previous.weightKg) : ""
+                            let value = isTime ? previous.seconds : previous.reps
+                            amount = value > 0 ? String(value) : ""
+                        } label: {
+                            Label("Igual que la vez pasada (\(Format.set(previous, isTime: isTime)))", systemImage: "arrow.uturn.backward")
+                        }
+                    }
+                    if !isTime && set.reps > 0 {
+                        Button(action: onSaveRecord) { Label("Guardar en récords", systemImage: "trophy") }
                     }
                 }
             } label: {

@@ -65,7 +65,9 @@ struct BodyView: View {
             }
             Section {
                 Picker("Medida", selection: $metric) {
-                    ForEach(BodyMetric.allCases) { Text($0.shortLabel).tag($0) }
+                    ForEach(BodyMetric.allCases.filter { m in m == .weight || m == metric || entries.contains { m.value($0) != nil } }) {
+                        Text($0.shortLabel).tag($0)
+                    }
                 }
                 .pickerStyle(.segmented)
                 chart
@@ -128,8 +130,54 @@ struct BodyView: View {
                 stat("\(BodyStats.number(fat)) %", "Grasa")
             }
         }
+        composition
         if let bmi = BodyStats.bmi(entries) {
             Text("IMC \(String(format: "%.1f", bmi)) · \(BodyStats.bmiLabel(bmi))").foregroundStyle(Palette.muted)
+        }
+    }
+
+    /// Composición más reciente en % y kg (con el peso de ese registro o el último). Sin dato de masa
+    /// libre de grasa, se calcula como 100 − % de grasa.
+    private struct CompositionLine: Identifiable {
+        let label: String
+        let percent: Double
+        let weightKg: Double?
+        var id: String { label }
+    }
+
+    private func compositionLines() -> [CompositionLine] {
+        let lastWeight = BodyStats.latest(entries, { $0.weightKg })
+        var lines: [CompositionLine] = []
+        if let e = entries.first(where: { $0.bodyFatPercent != nil }), let p = e.bodyFatPercent {
+            lines.append(CompositionLine(label: "Masa de grasa", percent: p, weightKg: e.weightKg ?? lastWeight))
+        }
+        if let e = entries.first(where: { $0.leanMassPercent != nil || $0.bodyFatPercent != nil }) {
+            let p: Double? = e.leanMassPercent ?? e.bodyFatPercent.map { 100 - $0 }
+            if let p { lines.append(CompositionLine(label: "Masa libre de grasa", percent: p, weightKg: e.weightKg ?? lastWeight)) }
+        }
+        if let e = entries.first(where: { $0.muscleMassPercent != nil }), let p = e.muscleMassPercent {
+            lines.append(CompositionLine(label: "Masa muscular", percent: p, weightKg: e.weightKg ?? lastWeight))
+        }
+        return lines
+    }
+
+    @ViewBuilder private var composition: some View {
+        let lines = compositionLines()
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(lines) { line in
+                    HStack {
+                        Text(line.label).font(.subheadline)
+                        Spacer()
+                        Text("\(BodyStats.number(line.percent)) %").font(.subheadline.monospacedDigit())
+                        if let weight = line.weightKg {
+                            Text(Format.weight(BodyStats.kg(percent: line.percent, of: weight)))
+                                .font(.subheadline.monospacedDigit()).foregroundStyle(Palette.muted)
+                                .frame(minWidth: 70, alignment: .trailing)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -181,13 +229,14 @@ struct BodyPoint: Identifiable {
 }
 
 enum BodyMetric: String, CaseIterable, Identifiable {
-    case weight, fat, muscle, height, chest, waist, hip, arm, leg
+    case weight, fat, lean, muscle, height, chest, waist, hip, arm, leg
     var id: String { rawValue }
 
     var label: String {
         switch self {
         case .weight: "Peso"
         case .fat: "Grasa corporal"
+        case .lean: "Masa libre de grasa"
         case .muscle: "Masa muscular"
         case .height: "Estatura"
         case .chest: "Pecho"
@@ -201,6 +250,7 @@ enum BodyMetric: String, CaseIterable, Identifiable {
     var shortLabel: String {
         switch self {
         case .fat: "Grasa"
+        case .lean: "Libre"
         case .muscle: "Músculo"
         default: label
         }
@@ -209,7 +259,7 @@ enum BodyMetric: String, CaseIterable, Identifiable {
     var unit: String {
         switch self {
         case .weight: WeightUnit.label
-        case .fat, .muscle: "%"
+        case .fat, .lean, .muscle: "%"
         default: "cm"
         }
     }
@@ -218,6 +268,7 @@ enum BodyMetric: String, CaseIterable, Identifiable {
         switch self {
         case .weight: \.weightKg
         case .fat: \.bodyFatPercent
+        case .lean: \.leanMassPercent
         case .muscle: \.muscleMassPercent
         case .height: \.heightCm
         case .chest: \.chestCm
@@ -238,6 +289,7 @@ enum BodyMetric: String, CaseIterable, Identifiable {
         switch self {
         case .weight: WeightUnit.fromKg(20)...WeightUnit.fromKg(400)
         case .fat, .muscle: 1...80
+        case .lean: 1...99
         case .height: 100...250
         default: 10...250
         }
@@ -253,17 +305,62 @@ struct BodyEntryForm: View {
     @Query private var all: [BodyEntry]
     @State private var date = Date.now
     @State private var texts: [BodyMetric: String] = [:]
+    /// Masas (grasa, libre de grasa, músculo) que se están capturando en kg en lugar de %.
+    @State private var inKg: Set<BodyMetric> = []
     @State private var loaded = false
+
+    private static let masses: [BodyMetric] = [.fat, .lean, .muscle]
 
     private func parse(_ metric: BodyMetric) -> Double? {
         guard let text = texts[metric]?.replacingOccurrences(of: ",", with: "."), !text.isEmpty else { return nil }
         return Double(text)
     }
 
+    /// Peso para convertir kg a %: el de este registro o, si no se escribió, el último registrado.
+    private var refWeightKg: Double? {
+        if let typed = parse(.weight), typed > 0 { return WeightUnit.toKg(typed) }
+        return BodyStats.latest(all, { $0.weightKg })
+    }
+
+    /// Valor como se guarda: kg para el peso, % para las masas (aunque se escriban en kg).
+    private func stored(_ metric: BodyMetric) -> Double? {
+        guard let value = parse(metric) else { return nil }
+        if inKg.contains(metric) {
+            guard let ref = refWeightKg else { return nil }
+            return BodyStats.percent(kg: WeightUnit.toKg(value), of: ref)
+        }
+        return metric.toStored(value)
+    }
+
     private func error(_ metric: BodyMetric) -> String? {
         guard let text = texts[metric], !text.isEmpty else { return nil }
-        guard let value = parse(metric) else { return "Número no válido" }
+        guard parse(metric) != nil else { return "Número no válido" }
+        if inKg.contains(metric) {
+            guard let percent = stored(metric) else { return "Escribe tu peso para calcularlo" }
+            return metric.range.contains(percent) ? nil
+                : "Entre \(BodyStats.number(metric.range.lowerBound)) y \(BodyStats.number(metric.range.upperBound)) % de tu peso"
+        }
+        let value = parse(metric) ?? 0
         return metric.range.contains(value) ? nil : "Entre \(BodyStats.number(metric.range.lowerBound)) y \(BodyStats.number(metric.range.upperBound)) \(metric.unit)"
+    }
+
+    private static func decimals(_ value: Double) -> String {
+        var text = String(format: "%.2f", value)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return text
+    }
+
+    /// Cambia la masa entre % y kg convirtiendo lo ya escrito.
+    private func toggleUnit(_ metric: BodyMetric) {
+        if let value = parse(metric), let ref = refWeightKg {
+            if inKg.contains(metric) {
+                if let percent = BodyStats.percent(kg: WeightUnit.toKg(value), of: ref) { texts[metric] = Self.decimals(percent) }
+            } else {
+                texts[metric] = Self.decimals(WeightUnit.fromKg(BodyStats.kg(percent: value, of: ref)))
+            }
+        }
+        if inKg.contains(metric) { inKg.remove(metric) } else { inKg.insert(metric) }
     }
 
     private var valid: Bool {
@@ -276,11 +373,18 @@ struct BodyEntryForm: View {
                 DatePicker("Fecha", selection: $date, in: ...Date.now, displayedComponents: .date)
                     .environment(\.locale, Locale(identifier: "es_MX"))
             }
-            Section("Peso y composición") {
+            Section("Peso y estatura") {
                 field(.weight)
-                field(.fat)
-                field(.muscle)
                 field(.height)
+            }
+            Section {
+                ForEach(Self.masses) { field($0) }
+            } header: {
+                Text("Datos corporales")
+            } footer: {
+                Text(refWeightKg == nil
+                     ? "Escribe tu peso para capturar las masas en \(WeightUnit.label)."
+                     : "Toca % o \(WeightUnit.label) para cambiar cómo capturas cada masa; se guarda en % de tu peso.")
             }
             Section("Medidas") {
                 field(.chest)
@@ -325,7 +429,15 @@ struct BodyEntryForm: View {
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 90)
-                Text(metric.unit).foregroundStyle(Palette.muted).frame(width: 28, alignment: .leading)
+                if Self.masses.contains(metric) {
+                    Button(inKg.contains(metric) ? WeightUnit.label : "%") { toggleUnit(metric) }
+                        .buttonStyle(.borderless)
+                        .disabled(refWeightKg == nil && !inKg.contains(metric))
+                        .frame(width: 28, alignment: .leading)
+                        .accessibilityLabel(inKg.contains(metric) ? "En \(WeightUnit.label). Cambiar a porcentaje" : "En porcentaje. Cambiar a \(WeightUnit.label)")
+                } else {
+                    Text(metric.unit).foregroundStyle(Palette.muted).frame(width: 28, alignment: .leading)
+                }
             }
             if let error = error(metric) { Text(error).font(.caption).foregroundStyle(Palette.red) }
         }
@@ -345,7 +457,7 @@ struct BodyEntryForm: View {
         }
         for metric in BodyMetric.allCases {
             if entry != nil || parse(metric) != nil {
-                target[keyPath: metric.keyPath] = parse(metric).map(metric.toStored)
+                target[keyPath: metric.keyPath] = stored(metric)
             }
         }
         try? context.save()

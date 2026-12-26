@@ -46,13 +46,20 @@ struct StreakSection: View {
 struct RecordsView: View {
     @Query(filter: #Predicate<Workout> { $0.finishedAt != nil }, sort: \Workout.startedAt, order: .reverse)
     private var workouts: [Workout]
+    @Query(sort: \PersonalRecord.day, order: .reverse) private var saved: [PersonalRecord]
     @State private var search = ""
+    @State private var creating = false
+    @State private var editing: PersonalRecord?
+
+    private func matches(_ name: String) -> Bool {
+        search.isEmpty || name.range(of: search, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+    }
 
     var body: some View {
-        let records = Records.all(workouts).filter {
-            search.isEmpty || $0.name.range(of: search, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-        }
+        let records = Records.all(workouts).filter { matches($0.name) }
         List {
+            SavedRecordsSection(records: saved.filter { matches($0.name) }) { editing = $0 }
+            Section {
             if workouts.isEmpty {
                 Text("Tus récords aparecerán cuando termines entrenamientos.").foregroundStyle(Palette.muted)
             }
@@ -76,11 +83,22 @@ struct RecordsView: View {
                 }
                 }
             }
+            } header: {
+                SectionLabel("Del historial")
+            }
         }
         .listStyle(.plain)
         .searchable(text: $search, prompt: "Buscar ejercicio")
         .navigationTitle("Récords")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button { creating = true } label: { Image(systemName: "plus") }
+                    .accessibilityLabel("Nuevo récord")
+            }
+        }
+        .sheet(isPresented: $creating) { NavigationStack { PersonalRecordForm(record: nil) } }
+        .sheet(item: $editing) { record in NavigationStack { PersonalRecordForm(record: record) } }
     }
 
     private func main(_ record: ExerciseRecord) -> String {

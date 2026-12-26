@@ -66,6 +66,20 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Vez pasada, récords a mano y masas en kg (0.19.0)
+
+- Menú de cada serie (tocar su número): además del tipo, "Igual que la vez pasada (80 kg × 8)"
+  copia peso y reps (o segundos) de la misma serie del último entrenamiento con ese ejercicio, y
+  "Guardar en récords" la guarda como récord.
+- Récords guardados a mano (`PersonalRecord`, como `personal_records` de Android): sección
+  "Guardados a mano" arriba de los récords del historial, con + para crear (ejercicio, peso, reps,
+  fecha y nota de hasta 200 caracteres), tocar para editar y eliminar con confirmación. Se
+  exportan e importan en el respaldo (se reemplazan solo si el respaldo trae alguno).
+- Cuerpo: nueva masa libre de grasa (`leanMassPercent`). Grasa, masa libre y músculo se capturan
+  en % o en kg/lb (botón junto a cada campo; convierte lo escrito con el peso del registro o el
+  último) y se guardan en %. El resumen muestra la composición en % y kg (la masa libre se calcula
+  como 100 − grasa si no hay dato). La gráfica solo ofrece las medidas con datos.
+
 ## Cámara de fotos de progreso y varias fotos a la vez (0.18.0)
 
 - Botón + de Fotos: "Tomar foto" o "Elegir de la galería".
@@ -246,8 +260,7 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 ## Pendiente (por fases)
 
-1. "Igual que la vez pasada", "Guardar en récords" y masas corporales en kg.
-2. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
+1. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido; los propios viven en SwiftData.

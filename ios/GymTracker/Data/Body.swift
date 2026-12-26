@@ -10,6 +10,8 @@ final class BodyEntry {
     var weightKg: Double?
     var bodyFatPercent: Double?
     var muscleMassPercent: Double?
+    /// Masa libre de grasa en % del peso (0.19.0; como `leanMassPercent` de Android).
+    var leanMassPercent: Double?
     var heightCm: Double?
     var chestCm: Double?
     var waistCm: Double?
@@ -24,7 +26,7 @@ final class BodyEntry {
     var date: Date { Challenges.day(day) ?? .now }
 
     var isEmpty: Bool {
-        [weightKg, bodyFatPercent, muscleMassPercent, heightCm, chestCm, waistCm, hipCm, armCm, legCm].allSatisfy { $0 == nil }
+        [weightKg, bodyFatPercent, leanMassPercent, muscleMassPercent, heightCm, chestCm, waistCm, hipCm, armCm, legCm].allSatisfy { $0 == nil }
     }
 }
 
@@ -52,6 +54,10 @@ enum BodyStats {
         default: "Obesidad"
         }
     }
+
+    /// Kilos que representa un % del peso, y al revés (para capturar las masas en kg).
+    static func kg(percent: Double, of weightKg: Double) -> Double { percent * weightKg / 100 }
+    static func percent(kg: Double, of weightKg: Double) -> Double? { weightKg > 0 ? kg / weightKg * 100 : nil }
 
     static func number(_ value: Double) -> String {
         value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)

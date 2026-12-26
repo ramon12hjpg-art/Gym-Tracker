@@ -54,6 +54,8 @@ Desde la terminal también puedes compilarla e instalarla:
 También hay una versión para iPhone (carpeta `ios/`, en Swift). No necesitas Mac: GitHub la compila
 y tu laptop la firma con **tu propio Apple ID** y la instala por cable.
 
+Guía en PDF para compartir: [docs/Guia-instalacion-iPhone.pdf](docs/Guia-instalacion-iPhone.pdf).
+
 **Necesitas:** un iPhone con iOS 17 o superior, su cable, un Apple ID (sirve uno gratuito) y una
 laptop con Windows 10/11, macOS o Linux.
 

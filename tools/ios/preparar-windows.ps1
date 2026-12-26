@@ -26,8 +26,10 @@ if (-not ($lista -match "^$distro")) {
     Write-Host "Instalando WSL con Ubuntu (Windows pedirá permiso de administrador)..."
     Start-Process wsl -ArgumentList "--install -d $distro --no-launch" -Verb RunAs -Wait
     Write-Host ""
-    Write-Host "Si Windows pide reiniciar, reinicia y vuelve a correr este script."
-    Write-Host "Si se abre Ubuntu pidiendo usuario y contraseña, créalos y luego vuelve a correr este script."
+    Write-Host "Siguiente:"
+    Write-Host "  1. Reinicia la laptop si Windows lo pide."
+    Write-Host "  2. Abre 'Ubuntu' desde el menú Inicio una vez, crea un usuario y una contraseña y cierra la ventana."
+    Write-Host "  3. Vuelve a correr este script."
     exit 0
 }
 

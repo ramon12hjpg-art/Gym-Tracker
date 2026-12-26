@@ -24,7 +24,12 @@ Ver la sección "Instalar en iPhone" del `README.md`. Scripts:
   archivo propio). Sin iPhone conectado se detiene con un aviso claro.
 - `tools/ios/instalar-iphone.sh`: macOS y Linux (requiere xtool; en Linux también usbmuxd).
 
-Cada persona firma con su propio Apple ID; no se comparte ningún certificado.
+Cada persona firma con su propio Apple ID; no se comparte ningún certificado. Guía para compartir:
+`docs/Guia-instalacion-iPhone.pdf` (se regenera con `python3 tools/ios/generar-guia-pdf.py docs/Guia-instalacion-iPhone.pdf`,
+requiere reportlab y las fuentes Arial/Consolas de Windows; se corrió desde WSL).
+
+Estado: la IPA 0.2.0 compiló en GitHub Actions el 2026-12-26 (9 MB, iOS 17+). Aún no se ha probado en
+un iPhone real.
 
 ## Cómo se instala por cable (Windows)
 

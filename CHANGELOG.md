@@ -38,6 +38,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.16.0: libras, exportar respaldo compatible con Android, recordatorio de
   entrenamiento y bloqueo con Face ID.
 - App de iPhone 0.17.0: pantalla "Tus datos" al empezar y aviso de descanso en segundo plano.
+- App de iPhone 0.18.0: cámara propia para fotos de progreso (guía, temporizador, frontal o
+  trasera) y elegir hasta 30 fotos de la galería con su fecha original.
 
 ## [1.20.0] — 2026-12-26
 

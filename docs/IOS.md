@@ -66,6 +66,18 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Cámara de fotos de progreso y varias fotos a la vez (0.18.0)
+
+- Botón + de Fotos: "Tomar foto" o "Elegir de la galería".
+- Cámara propia (`ProgressCamera.swift`, AVFoundation): foto anterior como guía semitransparente
+  (se oculta con el botón Guía), temporizador sin tiempo, 3 o 10 s (tocar el disparador durante la
+  cuenta la cancela), cámara frontal o trasera. La frontal se guarda en espejo, como se ve. La foto
+  pasa a "Nueva foto" para revisar fecha y nota antes de guardar. Permiso de cámara con explicación
+  (`NSCameraUsageDescription`); si se niega, la pantalla lleva a Ajustes del iPhone.
+- Galería: hasta 30 a la vez, sin permisos (selector del sistema). Una sola se revisa antes de
+  guardar; varias se guardan directo. Cada una toma la fecha en que se tomó (EXIF); sin ese dato,
+  la de hoy, y se avisa cuántas fueron.
+
 ## Tus datos y aviso de descanso (0.17.0)
 
 - "Tus datos" (`ProfileDataView`): nombre opcional, sexo, año de nacimiento (10 a 100 años),
@@ -234,8 +246,7 @@ Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud
 
 ## Pendiente (por fases)
 
-1. Cámara propia para fotos (guía, temporizador) y elegir varias con su fecha.
-2. "Igual que la vez pasada", "Guardar en récords" y masas corporales en kg.
+1. "Igual que la vez pasada", "Guardar en récords" y masas corporales en kg.
 3. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen

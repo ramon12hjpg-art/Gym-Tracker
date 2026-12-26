@@ -2,11 +2,17 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
-/// Fotos de progreso: cuadrícula por fecha, agregar desde la galería y comparar dos.
+/// Fotos de progreso: cuadrícula por fecha, tomar con la cámara de la app o elegir varias de la
+/// galería (con su fecha original) y comparar dos.
 struct PhotosView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ProgressPhoto.day, order: .reverse) private var photos: [ProgressPhoto]
-    @State private var item: PhotosPickerItem?
+    @State private var items: [PhotosPickerItem] = []
+    @State private var picking = false
+    @State private var showCamera = false
+    @State private var captured: UIImage?
+    @State private var importing = false
+    @State private var notice: String?
     @State private var newImage: IdentifiedImage?
     @State private var comparing = false
     @State private var selection: [ProgressPhoto] = []
@@ -31,6 +37,8 @@ struct PhotosView: View {
                     .font(.subheadline).foregroundStyle(Palette.muted).padding(.top, 8)
             }
             if let error { Text(error).foregroundStyle(Palette.red).padding() }
+            if importing { ProgressView("Agregando fotos…").padding() }
+            if let notice { Text(notice).font(.subheadline).foregroundStyle(Palette.muted).padding(.top, 8) }
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(photos) { photo in
                     if comparing {
@@ -57,23 +65,35 @@ struct PhotosView: View {
                         selection = []
                     }
                 }
-                PhotosPicker(selection: $item, matching: .images) { Image(systemName: "plus") }
-                    .accessibilityLabel("Agregar foto")
+                Menu {
+                    if CameraModel.available {
+                        Button { showCamera = true } label: { Label("Tomar foto", systemImage: "camera") }
+                    }
+                    Button { picking = true } label: { Label("Elegir de la galería", systemImage: "photo.on.rectangle") }
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel("Agregar foto")
+                .disabled(importing)
             }
         }
-        .onChange(of: item) { _, new in
-            guard let new else { return }
-            Task {
-                if let data = try? await new.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                    newImage = IdentifiedImage(image: image)
-                } else {
-                    error = "No se pudo leer la foto"
-                }
-                item = nil
+        .photosPicker(isPresented: $picking, selection: $items, maxSelectionCount: 30, matching: .images)
+        .onChange(of: items) { _, new in
+            guard !new.isEmpty else { return }
+            items = []
+            Task { await add(new) }
+        }
+        .fullScreenCover(isPresented: $showCamera, onDismiss: {
+            if let captured { newImage = IdentifiedImage(image: captured, date: .now) }
+            captured = nil
+        }) {
+            ProgressCameraView(guideFile: photos.first?.fileName) { image in
+                captured = image
+                showCamera = false
             }
         }
         .sheet(item: $newImage) { wrapped in
-            NavigationStack { NewPhotoView(image: wrapped.image) }
+            NavigationStack { NewPhotoView(image: wrapped.image, date: wrapped.date) }
         }
         .navigationDestination(isPresented: $showCompare) {
             if selection.count == 2 { PhotoCompareView(first: selection[0], second: selection[1]) }
@@ -84,6 +104,41 @@ struct PhotosView: View {
                 selection = []
             }
         }
+    }
+
+    /// Una foto se revisa antes de guardar; varias se guardan directo, cada una con la fecha en que se
+    /// tomó (EXIF) o la de hoy si no la trae.
+    private func add(_ picked: [PhotosPickerItem]) async {
+        error = nil
+        notice = nil
+        if picked.count == 1 {
+            if let data = try? await picked[0].loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                newImage = IdentifiedImage(image: image, date: PhotoMetadata.originalDate(data) ?? .now)
+            } else {
+                error = "No se pudo leer la foto"
+            }
+            return
+        }
+        importing = true
+        var added = 0, failed = 0, undated = 0
+        for item in picked {
+            guard let data = try? await item.loadTransferable(type: Data.self) else { failed += 1; continue }
+            let date = PhotoMetadata.originalDate(data)
+            let name: String? = await Task.detached {
+                guard let image = UIImage(data: data) else { return nil }
+                return try? PhotoStore.save(image)
+            }.value
+            guard let name else { failed += 1; continue }
+            if date == nil { undated += 1 }
+            context.insert(ProgressPhoto(fileName: name, day: Challenges.text(date ?? .now), note: ""))
+            added += 1
+        }
+        try? context.save()
+        importing = false
+        var text = added == 1 ? "Se agregó 1 foto." : "Se agregaron \(added) fotos."
+        if undated > 0 { text += " \(undated) sin fecha guardada quedaron con la de hoy." }
+        if failed > 0 { text += " \(failed) no se pudieron leer." }
+        notice = text
     }
 
     private func toggle(_ photo: ProgressPhoto) {
@@ -122,6 +177,7 @@ struct PhotosView: View {
 
 private struct IdentifiedImage: Identifiable {
     let image: UIImage
+    let date: Date
     let id = UUID()
 }
 
@@ -162,9 +218,14 @@ struct NewPhotoView: View {
     let image: UIImage
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var date = Date.now
+    @State private var date: Date
     @State private var note = ""
     @State private var error: String?
+
+    init(image: UIImage, date: Date = .now) {
+        self.image = image
+        _date = State(initialValue: min(date, .now))
+    }
 
     var body: some View {
         Form {

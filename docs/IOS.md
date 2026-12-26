@@ -66,14 +66,31 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Comunidad (0.3.0)
+
+Pestaña Comunidad, con el mismo servidor PocketBase y las mismas cuentas que Android
+(`AccountRules.serverURL` = `DEFAULT_SERVER_URL` de Android):
+
+- Cuenta: iniciar sesión con correo o @usuario, crear cuenta, cambiar @usuario y nombre, cerrar
+  sesión y borrar la cuenta (los datos del iPhone no se tocan). El token va en el llavero
+  (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`); se renueva al abrir la pestaña.
+- Feed: publicaciones propias y de la gente que sigo (entrenamientos compartidos desde Android y
+  publicaciones normales), me gusta, publicar texto con foto opcional y borrar las propias.
+- Perfil: foto (512 px, hasta 280 KB), bio, seguidores y seguidos, seguir y dejar de seguir, y sus
+  publicaciones. Buscar personas por @usuario o nombre.
+- Código: `Data/Account.swift` (cuenta y HTTP), `Data/Social.swift` (consultas, igual que
+  `SocialRepository` de Android), `Views/Social/`.
+
+Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud y una dependencia.
+
 ## Pendiente (por fases)
 
-1. Importar el respaldo ZIP de Android para pasar los datos al iPhone.
-2. Temporizador de descanso, tipos de serie, superseries, notas.
-3. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.
-4. Récords, racha y calendario de actividad.
-5. Red social (cuenta y servidor PocketBase).
-6. Ícono propio de la app.
+1. Comunidad, parte 2: comentarios, avisos, compartir un entrenamiento terminado, rutinas
+   publicadas y copiar rutinas, retos, comparar rangos.
+2. Importar fotos y registros corporales del respaldo de Android.
+3. Tipos de serie, superseries y notas.
+4. Progreso: registros corporales, objetivos, fotos, rangos y mapa anatómico.
+5. Récords, racha y calendario de actividad.
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido (aún sin ejercicios propios ni archivados).

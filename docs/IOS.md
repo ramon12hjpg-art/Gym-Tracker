@@ -24,6 +24,11 @@ Ver la sección "Instalar en iPhone" del `README.md`. Scripts:
   archivo propio). Sin iPhone conectado se detiene con un aviso claro.
 - `tools/ios/instalar-iphone.sh`: macOS y Linux (requiere xtool; en Linux también usbmuxd).
 
+- `tools/ios/abrir-en-xcode.sh`: en Mac, genera el proyecto con firma automática (`ios/local.yml`
+  incluye `project.yml` y pone el ID del paquete guardado en `ios/.bundle-id`, ambos fuera de git) y lo
+  abre en Xcode. `--bundle-id` cambia el ID si ya está ocupado. GitHub Actions lo prueba con `--sin-abrir`.
+  Con Xcode se usa el Apple ID normal (herramienta oficial); con xtool se recomienda uno secundario.
+
 Cada persona firma con su propio Apple ID; no se comparte ningún certificado. Guía para compartir:
 `docs/Guia-instalacion-iPhone.pdf` (se regenera con `python3 tools/ios/generar-guia-pdf.py docs/Guia-instalacion-iPhone.pdf`,
 requiere reportlab y las fuentes Arial/Consolas de Windows; se corrió desde WSL).

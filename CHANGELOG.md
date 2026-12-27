@@ -45,6 +45,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.20.0: "Continuar con Google" listo pero oculto hasta crear el ID de cliente de iOS;
   el hook del servidor acepta varios IDs de cliente.
 - App de iPhone 0.21.0: Google activado con el ID de cliente de iOS (también en el hook del servidor).
+- Manual de instalación en iPhone renovado: camino con Mac y Xcode (Apple ID normal, script
+  `tools/ios/abrir-en-xcode.sh`), Mac con xtool y sin Mac, y explicación del Apple ID secundario.
 
 ## [1.20.0] — 2026-12-26
 

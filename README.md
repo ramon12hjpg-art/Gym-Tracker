@@ -59,6 +59,22 @@ Guía en PDF para compartir: [docs/Guia-instalacion-iPhone.pdf](docs/Guia-instal
 **Necesitas:** un iPhone con iOS 17 o superior, su cable, un Apple ID (sirve uno gratuito) y una
 laptop con Windows 10/11, macOS o Linux.
 
+### Mac con Xcode (recomendado si tienes Mac)
+
+Xcode es la herramienta oficial de Apple, así que aquí usas tu Apple ID de siempre. Instala Xcode
+(App Store) y agrega tu Apple ID en *Xcode › Settings › Accounts*. Luego:
+
+```bash
+brew install xcodegen
+git clone https://github.com/ramon12hjpg-art/Gym-Tracker.git
+cd Gym-Tracker
+bash tools/ios/abrir-en-xcode.sh
+```
+
+En Xcode elige tu *Personal Team* en *Signing & Capabilities*, tu iPhone como destino y presiona
+Play. Si el ID del paquete ya está ocupado: `bash tools/ios/abrir-en-xcode.sh --bundle-id
+com.ramon.gymtracker.tunombre`. Pasos con detalle en `docs/Guia-instalacion-iPhone.pdf`.
+
 ### Windows
 
 ```powershell
@@ -75,7 +91,7 @@ y desbloqueado:
 powershell -ExecutionPolicy Bypass -File tools\ios\instalar-iphone.ps1
 ```
 
-### macOS o Linux
+### Mac sin Xcode o Linux (xtool)
 
 ```bash
 git clone https://github.com/ramon12hjpg-art/Gym-Tracker.git

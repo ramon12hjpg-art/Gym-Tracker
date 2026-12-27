@@ -55,6 +55,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -188,6 +190,7 @@ fun SetRow(
                 modifier = Modifier.weight(1f),
                 externalValue = set.weightKg,
                 format = { if (it > 0) unit.format(it, withUnit = false) else "" },
+                description = "Peso de la serie $label",
             )
             Spacer(Modifier.width(6.dp))
             NumberCell(
@@ -198,6 +201,7 @@ fun SetRow(
                 modifier = Modifier.weight(1f),
                 externalValue = set.reps.toDouble(),
                 format = { if (it > 0) it.toInt().toString() else "" },
+                description = (if (isTime) "Segundos de la serie " else "Repeticiones de la serie ") + label,
             )
             CheckButton(
                 checked = set.isCompleted,
@@ -333,6 +337,8 @@ fun NumberCell(
     modifier: Modifier = Modifier,
     externalValue: Double? = null,
     format: (Double) -> String = { "" },
+    /** Nombre para el lector de pantalla (y las pruebas), p. ej. "Peso de la serie 1". */
+    description: String? = null,
 ) {
     var text by remember(key) { mutableStateOf(initial) }
     // Sincroniza cambios externos sin pisar lo que el usuario está escribiendo.
@@ -353,7 +359,8 @@ fun NumberCell(
             keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number,
             imeAction = ImeAction.Next,
         ),
-        modifier = modifier.heightIn(min = 44.dp),
+        modifier = modifier.heightIn(min = 44.dp)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)),

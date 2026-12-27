@@ -13,6 +13,7 @@ routerAdd("POST", "/api/gym/google", (e) => {
     // y, cuando exista, el de "iOS" (la app de iPhone; mismo valor que GoogleAuth.iosClientID).
     const GOOGLE_CLIENT_IDS = [
         "956871391786-annu1ts5p72g8i03t1tj3vrap9ic0062.apps.googleusercontent.com",
+        "956871391786-o8ndutmogapjs1e9m09pno3qs7j9qln9.apps.googleusercontent.com",
     ]
 
     const body = e.requestInfo().body || {}

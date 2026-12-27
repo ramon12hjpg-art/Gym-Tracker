@@ -44,6 +44,7 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   guardados a mano y masas corporales (grasa, libre de grasa, músculo) en % o kg.
 - App de iPhone 0.20.0: "Continuar con Google" listo pero oculto hasta crear el ID de cliente de iOS;
   el hook del servidor acepta varios IDs de cliente.
+- App de iPhone 0.21.0: Google activado con el ID de cliente de iOS (también en el hook del servidor).
 
 ## [1.20.0] — 2026-12-26
 

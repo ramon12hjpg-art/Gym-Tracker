@@ -12,7 +12,7 @@ import UIKit
 /// `GOOGLE_CLIENT_IDS` en `server/pb_hooks/google.pb.js` y reiniciar el servidor (docs/IOS.md).
 @MainActor
 final class GoogleAuth: NSObject, ASWebAuthenticationPresentationContextProviding {
-    static let iosClientID = ""
+    static let iosClientID = "956871391786-o8ndutmogapjs1e9m09pno3qs7j9qln9.apps.googleusercontent.com"
 
     static var available: Bool { iosClientID.hasSuffix(".apps.googleusercontent.com") }
 

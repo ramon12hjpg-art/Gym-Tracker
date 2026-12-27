@@ -66,7 +66,13 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
-## Continuar con Google (0.20.0, falta el ID de cliente)
+## Google activado (0.21.0)
+
+- ID de cliente de iOS creado el 2026-12-26 en el proyecto `gym-tracker-518902` y puesto en
+  `GoogleAuth.iosClientID` y en `GOOGLE_CLIENT_IDS` del hook. El botón ya aparece. Falta copiar el
+  hook al servidor (si no, el servidor rechaza el token del iPhone con "Google no confirmó tu cuenta").
+
+## Continuar con Google (0.20.0)
 
 - `GoogleAuth.swift`: OAuth de Google con PKCE en la hoja segura del sistema
   (ASWebAuthenticationSession), sin dependencias. El ID token va a `/api/gym/google`, el mismo
@@ -275,7 +281,7 @@ Google en iPhone: ver "Continuar con Google (0.20.0)"; está hecho pero oculto h
 
 ## Pendiente (por fases)
 
-1. Activar Google: crear el ID de cliente de iOS en Google Cloud (pasos en 0.20.0) y actualizar el hook del servidor.
+1. Copiar `server/pb_hooks/google.pb.js` al servidor y reiniciarlo (Google en iPhone).
 2. Probar todo en un iPhone real.
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen

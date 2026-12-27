@@ -60,7 +60,7 @@ jobs:
           for path in glob.glob("app/build/**/TEST-*.xml", recursive=True):
               for case in ET.parse(path).getroot().iter("testcase"):
                   for bad in list(case.iter("failure")) + list(case.iter("error")):
-                      text = (bad.get("message") or bad.text or "").strip().replace("\n", " ")[:900]
+                      text = (bad.text or bad.get("message") or "").strip()[:12000].replace("%", "%25").replace("\r", "").replace("\n", "%0A")
                       print(f"::error title={case.get('classname')}.{case.get('name')}::{text}")
           PY
 
@@ -114,7 +114,7 @@ jobs:
           for path in glob.glob("app/build/**/TEST-*.xml", recursive=True):
               for case in ET.parse(path).getroot().iter("testcase"):
                   for bad in list(case.iter("failure")) + list(case.iter("error")):
-                      text = (bad.get("message") or bad.text or "").strip().replace("\n", " ")[:900]
+                      text = (bad.text or bad.get("message") or "").strip()[:12000].replace("%", "%25").replace("\r", "").replace("\n", "%0A")
                       print(f"::error title={case.get('classname')}.{case.get('name')}::{text}")
           PY
 

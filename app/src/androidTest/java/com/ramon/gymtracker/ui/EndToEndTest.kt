@@ -1,6 +1,7 @@
 package com.ramon.gymtracker.ui
 
 import android.Manifest
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -8,11 +9,13 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -84,17 +87,24 @@ class EndToEndTest {
         )
     }
 
-    private fun waitForText(text: String, timeoutMs: Long = 20_000) {
-        compose.waitUntil(timeoutMs) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    /** Espera la condición; si no se cumple, falla con el árbol de la pantalla para saber qué se veía. */
+    private fun waitOrDump(what: () -> String, timeoutMs: Long, condition: () -> Boolean) {
+        try {
+            compose.waitUntil(timeoutMs, condition)
+        } catch (e: ComposeTimeoutException) {
+            val tree = runCatching { compose.onAllNodes(isRoot()).printToString(maxDepth = 30) }.getOrElse { "(sin árbol: $it)" }
+            throw AssertionError("No se cumplió: ${what()}\n$tree", e)
+        }
     }
 
-    private fun waitForDescription(text: String, timeoutMs: Long = 20_000) {
-        compose.waitUntil(timeoutMs) { compose.onAllNodes(hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty() }
-    }
+    private fun waitForText(text: String, timeoutMs: Long = 20_000) =
+        waitOrDump({ "texto \"$text\"" }, timeoutMs) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun waitForQuery(query: String, expected: String, timeoutMs: Long = 10_000) {
-        compose.waitUntil(timeoutMs) { queryRows(query) == expected }
-    }
+    private fun waitForDescription(text: String, timeoutMs: Long = 20_000) =
+        waitOrDump({ "descripción \"$text\"" }, timeoutMs) { compose.onAllNodes(hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun waitForQuery(query: String, expected: String, timeoutMs: Long = 10_000) =
+        waitOrDump({ "$query = $expected (hay: ${queryRows(query)})" }, timeoutMs) { queryRows(query) == expected }
 
     /** Resultado de una consulta como texto: filas con "|" y columnas con ",". */
     private fun queryRows(query: String): String = sql.query(query).use { cursor ->

@@ -151,3 +151,10 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 - [x] Fases 4 a 6: Inicio, momentos de logro, accesibilidad (1.20.0). Pendiente: *baseline profile*
   (necesita una dependencia, se consultaría antes) y descripciones por día del calendario para el
   lector de pantalla (hoy anuncia solo el total del año).
+
+## Pruebas y CI/CD (propuesto el 2026-12-26)
+- [x] CI de Android: pruebas unitarias, APK debug y pruebas de Room en emulador (`android.yml`).
+- [ ] Pruebas E2E en Android (Compose UI Test): entrenar y finalizar, registrar cuerpo, respaldo.
+- [ ] Pruebas unitarias de la app de iPhone (XCTest) en el flujo `ios.yml`.
+- [ ] CD de Android (publicar el APK en Releases): requiere decidir si la llave de firma se guarda
+  como secreto de GitHub. Sin esa llave el APK no se instala encima de la app del teléfono.

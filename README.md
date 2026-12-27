@@ -120,6 +120,11 @@ respaldo ZIP en la app de Android e impórtalo en **Ajustes** de la app de iPhon
 ./gradlew connectedDebugAndroidTest    # base de datos (requiere dispositivo o emulador)
 ```
 
+**CI en GitHub** (`.github/workflows/android.yml`): en cada cambio de la app de Android, GitHub corre
+las pruebas unitarias, compila el APK debug y corre las pruebas de base de datos en un emulador
+propio (API 34). Los resultados se ven en la pestaña *Actions*; si algo falla, el reporte queda como
+artefacto 7 días. La app de iPhone tiene su propio flujo (`ios.yml`), que compila y publica la IPA.
+
 ## Estructura
 
 ```

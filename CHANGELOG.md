@@ -47,6 +47,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - App de iPhone 0.21.0: Google activado con el ID de cliente de iOS (también en el hook del servidor).
 - Manual de instalación en iPhone renovado: camino con Mac y Xcode (Apple ID normal, script
   `tools/ios/abrir-en-xcode.sh`), Mac con xtool y sin Mac, y explicación del Apple ID secundario.
+- CI de Android en GitHub Actions (`android.yml`): pruebas unitarias, compilación del APK debug y
+  pruebas de Room en un emulador de GitHub (API 34) en cada cambio. Primera corrida: todo pasó.
 
 ## [1.20.0] — 2026-12-26
 

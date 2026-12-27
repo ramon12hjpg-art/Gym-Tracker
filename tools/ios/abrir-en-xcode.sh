@@ -52,6 +52,11 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $BUNDLE_ID
         CODE_SIGN_STYLE: Automatic
+  GymTrackerTests:
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $BUNDLE_ID.tests
+        CODE_SIGN_STYLE: Automatic
 YAML
 
 xcodegen generate --spec local.yml

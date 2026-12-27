@@ -22,7 +22,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Pruebas de la lógica en un simulador de iPhone. Si fallan, no se publica la IPA.
+  pruebas:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Correr pruebas en el simulador
+        working-directory: ios
+        run: |
+          set -o pipefail
+          # El primer iPhone disponible en el simulador de esta Mac de GitHub.
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in sorted(d.items(), reverse=True) if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
+          echo "Simulador: $DEVICE"
+          xcodebuild test -project GymTracker.xcodeproj -scheme GymTracker \
+            -destination "id=$DEVICE" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO > test.log 2>&1 || {
+              # Los errores salen como anotaciones, que se pueden leer sin iniciar sesión en GitHub.
+              grep -E "error:|failed|XCTAssert" test.log | sort -u | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+              tail -80 test.log
+              exit 1
+            }
+          grep -E "Test Suite|Executed" test.log | tail -5
+
   build:
+    needs: pruebas
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5

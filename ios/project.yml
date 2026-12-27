@@ -36,4 +36,19 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: "Para tomar tus fotos de progreso con la foto anterior como guía."
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Para bloquear la app con Face ID si lo activas en Ajustes."
         TARGETED_DEVICE_FAMILY: "1"
-    scheme: {}
+    scheme:
+      testTargets:
+        - GymTrackerTests
+  # Pruebas de la lógica (XCTest). Corren en un simulador con la app como anfitriona.
+  GymTrackerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: GymTrackerTests
+    dependencies:
+      - target: GymTracker
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ramon.gymtracker.tests
+        TARGETED_DEVICE_FAMILY: "1"

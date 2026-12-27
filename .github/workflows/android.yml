@@ -51,6 +51,19 @@ jobs:
       - name: Compilar APK debug
         run: bash ./gradlew :app:assembleDebug
 
+      - name: Publicar fallas como anotaciones
+        if: failure()
+        run: |
+          # Las anotaciones se leen sin iniciar sesión en GitHub (los registros completos no).
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("app/build/**/TEST-*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for bad in list(case.iter("failure")) + list(case.iter("error")):
+                      text = (bad.get("message") or bad.text or "").strip().replace("\n", " ")[:900]
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{text}")
+          PY
+
       - name: Guardar resultados si fallan
         if: failure()
         uses: actions/upload-artifact@v4
@@ -91,6 +104,19 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash ./gradlew :app:connectedDebugAndroidTest
+
+      - name: Publicar fallas como anotaciones
+        if: failure()
+        run: |
+          # Las anotaciones se leen sin iniciar sesión en GitHub (los registros completos no).
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("app/build/**/TEST-*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for bad in list(case.iter("failure")) + list(case.iter("error")):
+                      text = (bad.get("message") or bad.text or "").strip().replace("\n", " ")[:900]
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{text}")
+          PY
 
       - name: Guardar resultados si fallan
         if: failure()

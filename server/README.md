@@ -118,7 +118,7 @@ que cambiarlo también en la app (`AccountRules.GOOGLE_WEB_CLIENT_ID`).
 Desde la app de iPhone 0.20.0 el hook acepta una lista (`GOOGLE_CLIENT_IDS`); cuando exista el ID de
 cliente de iOS se agrega ahí (y en `GoogleAuth.iosClientID`) y se vuelve a copiar el hook. Con solo el
 ID web se comporta igual que antes, así que no hace falta copiarlo todavía.
-**2026-12-26:** ya lleva el ID de cliente de iOS; hay que copiarlo a `/opt/pocketbase/pb_hooks` y reiniciar.
+**2026-12-26:** con el ID de cliente de iOS, copiado a `/opt/pocketbase/pb_hooks` y PocketBase reiniciado (el anterior quedó en `~/google.pb.js.anterior`). Probado: el endpoint responde y rechaza tokens falsos.
 
 **Páginas públicas (2026-12-25):** `pb_public/` (inicio, privacidad y estilo) en `/opt/pocketbase/pb_public`.
 Google Cloud las usa como página principal y política de privacidad de la app publicada.

@@ -69,8 +69,8 @@ la nota en la guía de instalación de xtool).
 ## Google activado (0.21.0)
 
 - ID de cliente de iOS creado el 2026-12-26 en el proyecto `gym-tracker-518902` y puesto en
-  `GoogleAuth.iosClientID` y en `GOOGLE_CLIENT_IDS` del hook. El botón ya aparece. Falta copiar el
-  hook al servidor (si no, el servidor rechaza el token del iPhone con "Google no confirmó tu cuenta").
+  `GoogleAuth.iosClientID` y en `GOOGLE_CLIENT_IDS` del hook. El botón ya aparece. Hook instalado
+  en el servidor el mismo día. Falta probar el inicio con Google en un iPhone real.
 
 ## Continuar con Google (0.20.0)
 
@@ -281,8 +281,7 @@ Google en iPhone: ver "Continuar con Google (0.20.0)"; está hecho pero oculto h
 
 ## Pendiente (por fases)
 
-1. Copiar `server/pb_hooks/google.pb.js` al servidor y reiniciarlo (Google en iPhone).
-2. Probar todo en un iPhone real.
+1. Probar todo en un iPhone real.
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido; los propios viven en SwiftData.

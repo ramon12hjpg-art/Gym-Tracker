@@ -52,6 +52,9 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
 - Pruebas E2E de Android (`EndToEndTest.kt`, Compose UI Test) en el mismo CI: primera vez con
   "Tus datos", entrenamiento libre hasta finalizar y registro de peso. Si fallan, la anotación de
   GitHub muestra la pantalla y lo que había en la base.
+- Pruebas de la app de iPhone (XCTest, 16 pruebas en `ios/GymTrackerTests/`): rachas, récords,
+  volumen, kg/lb, rangos, "Tus datos", ZIP y respaldo (exportar e importar). Corren en un simulador de
+  GitHub antes de compilar; si fallan, no se publica la IPA. Primera corrida: todo pasó.
 - Los campos de peso y repeticiones de cada serie tienen nombre para el lector de pantalla
   ("Peso de la serie 1", "Repeticiones de la serie 1").
 

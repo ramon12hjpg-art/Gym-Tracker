@@ -9,11 +9,14 @@ verdad para los ejercicios.
 
 1. Cada `push` a `main` que toque `ios/`, el catálogo o el flujo, ejecuta `.github/workflows/ios.yml`
    en una Mac de GitHub Actions (gratis porque el repositorio es público).
-2. El flujo genera el proyecto de Xcode con XcodeGen (`ios/project.yml`), compila sin firmar y empaqueta
-   `GymTracker.ipa`.
-3. La IPA se publica en *Releases › ios-latest*:
+2. El flujo genera el proyecto de Xcode con XcodeGen (`ios/project.yml`) y primero corre las pruebas
+   (`ios/GymTrackerTests/`, XCTest) en un simulador de iPhone. **Si alguna falla, no se publica la IPA.**
+   Prueban rachas, récords, volumen, kg/lb, rangos, "Tus datos", el ZIP y exportar e importar el
+   respaldo; usan una base en memoria. En Xcode se corren con ⌘U.
+3. Si pasan, compila sin firmar y empaqueta `GymTracker.ipa`.
+4. La IPA se publica en *Releases › ios-latest*:
    `https://github.com/ramon12hjpg-art/Gym-Tracker/releases/download/ios-latest/GymTracker.ipa`
-4. Si falla la compilación, los errores salen como anotaciones del trabajo (se leen sin sesión).
+5. Si fallan las pruebas o la compilación, los errores salen como anotaciones del trabajo (se leen sin sesión).
 
 ## Instalación para cualquier persona
 

@@ -129,7 +129,8 @@ dispositivo donde corren**: solo en un emulador, nunca en tu teléfono.
 las pruebas unitarias, compila el APK debug y corre las pruebas de base de datos y E2E en un
 emulador propio (API 34). Si una prueba falla, el error (con lo que se veía en pantalla) aparece como
 anotación en el resumen de la corrida. Los resultados se ven en la pestaña *Actions*; si algo falla, el reporte queda como
-artefacto 7 días. La app de iPhone tiene su propio flujo (`ios.yml`), que compila y publica la IPA.
+artefacto 7 días. La app de iPhone tiene su propio flujo (`ios.yml`): corre sus pruebas (XCTest) en un simulador y, si
+pasan, compila y publica la IPA.
 
 ## Estructura
 

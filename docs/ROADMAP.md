@@ -158,6 +158,7 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
   entrenamiento libre hasta finalizar y registro de peso. Corren en el emulador del CI.
 - [ ] Más recorridos E2E: exportar e importar respaldo (necesita el selector de archivos del sistema),
   rutina semanal, objetivos y fotos.
-- [ ] Pruebas unitarias de la app de iPhone (XCTest) en el flujo `ios.yml`.
+- [x] Pruebas unitarias de la app de iPhone (XCTest, `ios/GymTrackerTests/`) en el flujo `ios.yml`;
+  si fallan no se publica la IPA.
 - [ ] CD de Android (publicar el APK en Releases): requiere decidir si la llave de firma se guarda
   como secreto de GitHub. Sin esa llave el APK no se instala encima de la app del teléfono.

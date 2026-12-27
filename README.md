@@ -117,12 +117,18 @@ respaldo ZIP en la app de Android e impórtalo en **Ajustes** de la app de iPhon
 
 ```bash
 ./gradlew testDebugUnitTest            # lógica: rachas, récords, unidades y objetivos
-./gradlew connectedDebugAndroidTest    # base de datos (requiere dispositivo o emulador)
+./gradlew connectedDebugAndroidTest    # base de datos y E2E (requiere dispositivo o emulador)
 ```
 
+**Pruebas E2E** (`app/src/androidTest/.../ui/EndToEndTest.kt`): abren la app real y la usan tocando la
+pantalla: primera vez con "Tus datos", entrenamiento libre (agregar ejercicio, llenar y marcar una
+serie, finalizar) y nuevo registro de peso. **Borran los entrenamientos, la rutina y los registros del
+dispositivo donde corren**: solo en un emulador, nunca en tu teléfono.
+
 **CI en GitHub** (`.github/workflows/android.yml`): en cada cambio de la app de Android, GitHub corre
-las pruebas unitarias, compila el APK debug y corre las pruebas de base de datos en un emulador
-propio (API 34). Los resultados se ven en la pestaña *Actions*; si algo falla, el reporte queda como
+las pruebas unitarias, compila el APK debug y corre las pruebas de base de datos y E2E en un
+emulador propio (API 34). Si una prueba falla, el error (con lo que se veía en pantalla) aparece como
+anotación en el resumen de la corrida. Los resultados se ven en la pestaña *Actions*; si algo falla, el reporte queda como
 artefacto 7 días. La app de iPhone tiene su propio flujo (`ios.yml`), que compila y publica la IPA.
 
 ## Estructura

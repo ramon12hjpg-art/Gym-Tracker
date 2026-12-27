@@ -154,7 +154,10 @@ El usuario quiere que sus amigos usen la app y compartir entre ellos. Se propuso
 
 ## Pruebas y CI/CD (propuesto el 2026-12-26)
 - [x] CI de Android: pruebas unitarias, APK debug y pruebas de Room en emulador (`android.yml`).
-- [ ] Pruebas E2E en Android (Compose UI Test): entrenar y finalizar, registrar cuerpo, respaldo.
+- [x] Pruebas E2E en Android (Compose UI Test, `EndToEndTest.kt`): primera vez con "Tus datos",
+  entrenamiento libre hasta finalizar y registro de peso. Corren en el emulador del CI.
+- [ ] Más recorridos E2E: exportar e importar respaldo (necesita el selector de archivos del sistema),
+  rutina semanal, objetivos y fotos.
 - [ ] Pruebas unitarias de la app de iPhone (XCTest) en el flujo `ios.yml`.
 - [ ] CD de Android (publicar el APK en Releases): requiere decidir si la llave de firma se guarda
   como secreto de GitHub. Sin esa llave el APK no se instala encima de la app del teléfono.

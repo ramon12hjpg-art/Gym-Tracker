@@ -68,7 +68,8 @@ el respaldo del teléfono (`run-as ... cp` a `databases/`), instalar la nueva co
 revisar conteos con sqlite (con la app detenida).
 
 **Las pruebas instrumentadas borran datos de la app del dispositivo donde corren** (`BackupManagerTest`
-borra `filesDir/photos` y reemplaza ajustes). Si probaste una migración con datos reales en el
+borra `filesDir/photos` y reemplaza ajustes; `EndToEndTest` borra entrenamientos, rutina, registros
+corporales, objetivos y récords de la base real). Si probaste una migración con datos reales en el
 emulador, corre las pruebas instrumentadas después de revisar todo, o vuelve a copiar el respaldo.
 
 **Pruebas instrumentadas con el teléfono conectado:** `connectedDebugAndroidTest` corre en *todos*

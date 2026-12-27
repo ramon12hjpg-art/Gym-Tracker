@@ -49,6 +49,11 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   `tools/ios/abrir-en-xcode.sh`), Mac con xtool y sin Mac, y explicación del Apple ID secundario.
 - CI de Android en GitHub Actions (`android.yml`): pruebas unitarias, compilación del APK debug y
   pruebas de Room en un emulador de GitHub (API 34) en cada cambio. Primera corrida: todo pasó.
+- Pruebas E2E de Android (`EndToEndTest.kt`, Compose UI Test) en el mismo CI: primera vez con
+  "Tus datos", entrenamiento libre hasta finalizar y registro de peso. Si fallan, la anotación de
+  GitHub muestra la pantalla y lo que había en la base.
+- Los campos de peso y repeticiones de cada serie tienen nombre para el lector de pantalla
+  ("Peso de la serie 1", "Repeticiones de la serie 1").
 
 ## [1.20.0] — 2026-12-26
 

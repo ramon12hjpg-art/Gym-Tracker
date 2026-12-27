@@ -17,3 +17,9 @@ local.properties
 # Llave de firma de la app (NO subir a git; guardar copia de respaldo fuera de la PC)
 /keystore/
 .kotlin/
+
+# App de iPhone: proyecto generado en la Mac de cada quien
+/ios/GymTracker.xcodeproj/
+/ios/local.yml
+/ios/.bundle-id
+/ios/build/

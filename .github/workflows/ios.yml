@@ -10,6 +10,7 @@ on:
       - "app/src/main/assets/catalog/**"
       - "app/src/main/assets/exercises/**"
       - ".github/workflows/ios.yml"
+      - "tools/ios/**"
   workflow_dispatch:
 
 permissions:
@@ -48,6 +49,9 @@ jobs:
               exit 1
             }
           tail -20 build.log
+
+      - name: Comprobar el proyecto para Xcode en Mac
+        run: bash tools/ios/abrir-en-xcode.sh --sin-abrir && rm -f ios/local.yml ios/.bundle-id
 
       - name: Empaquetar IPA
         working-directory: ios

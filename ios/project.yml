@@ -1,4 +1,5 @@
-# Proyecto de Xcode generado con XcodeGen (solo en GitHub Actions; no se sube el .xcodeproj).
+# Proyecto de Xcode generado con XcodeGen (no se sube el .xcodeproj). GitHub Actions compila sin firmar
+# (lo indica en xcodebuild); en una Mac, tools/ios/abrir-en-xcode.sh lo genera con firma automática.
 name: GymTracker
 options:
   bundleIdPrefix: com.ramon
@@ -35,6 +36,4 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: "Para tomar tus fotos de progreso con la foto anterior como guía."
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Para bloquear la app con Face ID si lo activas en Ajustes."
         TARGETED_DEVICE_FAMILY: "1"
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO
     scheme: {}

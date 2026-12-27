@@ -1,6 +1,7 @@
 package com.ramon.gymtracker.ui
 
 import android.Manifest
+import android.database.Cursor
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
@@ -110,7 +111,13 @@ class EndToEndTest {
     private fun queryRows(query: String): String = sql.query(query).use { cursor ->
         buildList {
             while (cursor.moveToNext()) {
-                add((0 until cursor.columnCount).joinToString(",") { cursor.getString(it) ?: "null" })
+                add((0 until cursor.columnCount).joinToString(",") { i ->
+                    when (cursor.getType(i)) {
+                        Cursor.FIELD_TYPE_NULL -> "null"
+                        Cursor.FIELD_TYPE_FLOAT -> cursor.getDouble(i).toString()
+                        else -> cursor.getString(i)
+                    }
+                })
             }
         }.joinToString("|")
     }
@@ -141,12 +148,14 @@ class EndToEndTest {
         waitForText("Agregar ejercicio")
         clickText("Agregar ejercicio")
         compose.onNode(hasSetTextAction()).performTextInput("Press de banca")
-        waitForText("Press de banca")
-        compose.onAllNodes(hasText("Press de banca") and hasClickAction()).onFirst().performClick()
+        // El campo de búsqueda también dice "Press de banca": se elige la fila de la lista, no el campo.
+        val result = hasText("Press de banca") and hasClickAction() and !hasSetTextAction()
+        waitOrDump({ "resultado Press de banca" }, 20_000) { compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(result).onFirst().performClick()
 
-        // Abre el ejercicio y llena la primera serie.
-        waitForText("Press de banca")
-        compose.onAllNodes(hasText("Press de banca") and hasClickAction()).onFirst().performClick()
+        // Abre el ejercicio (ya en la lista del entrenamiento) y llena la primera serie.
+        waitForText("0 de 1 ejercicio completados")
+        compose.onAllNodes(result).onFirst().performClick()
         waitForDescription("Peso de la serie 1")
         compose.onNode(hasContentDescription("Peso de la serie 1")).performTextInput("60")
         compose.onNode(hasContentDescription("Repeticiones de la serie 1")).performTextInput("8")

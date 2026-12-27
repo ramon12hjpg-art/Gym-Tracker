@@ -9,8 +9,11 @@
 //
 // Nota: en PocketBase cada handler corre aislado; las constantes van DENTRO de la función.
 routerAdd("POST", "/api/gym/google", (e) => {
-    // ID de cliente "Aplicación web" del proyecto de Google Cloud (no es secreto).
-    const GOOGLE_CLIENT_ID = "956871391786-annu1ts5p72g8i03t1tj3vrap9ic0062.apps.googleusercontent.com"
+    // IDs de cliente del proyecto de Google Cloud (no son secretos): "Aplicación web" (lo usa Android)
+    // y, cuando exista, el de "iOS" (la app de iPhone; mismo valor que GoogleAuth.iosClientID).
+    const GOOGLE_CLIENT_IDS = [
+        "956871391786-annu1ts5p72g8i03t1tj3vrap9ic0062.apps.googleusercontent.com",
+    ]
 
     const body = e.requestInfo().body || {}
     const idToken = String(body.idToken || "")
@@ -33,7 +36,7 @@ routerAdd("POST", "/api/gym/google", (e) => {
 
     const issOk = info.iss === "accounts.google.com" || info.iss === "https://accounts.google.com"
     const notExpired = Number(info.exp) * 1000 > Date.now()
-    if (info.aud !== GOOGLE_CLIENT_ID || !issOk || !notExpired ||
+    if (GOOGLE_CLIENT_IDS.indexOf(info.aud) < 0 || !issOk || !notExpired ||
         String(info.email_verified) !== "true" || !info.email) {
         throw new UnauthorizedError("Google no confirmó la cuenta.")
     }

@@ -36,7 +36,7 @@ enum AccountRules {
     }
 }
 
-enum AccountAction { case register, login, update, delete, refresh, social }
+enum AccountAction { case register, login, update, delete, refresh, google, social }
 
 /// Error del servidor ya traducido al español. [status] = 0 si no hubo conexión.
 struct AccountError: LocalizedError {
@@ -60,6 +60,7 @@ func accountErrorMessage(status: Int, fieldCodes: [String: String], action: Acco
         return "La contraseña debe tener al menos \(AccountRules.passwordMin) caracteres"
     }
     if fieldCodes["name"] != nil { return "Nombre no válido" }
+    if action == .google && (status == 400 || status == 401) { return "Google no confirmó tu cuenta. Intenta de nuevo." }
     if action == .login && status == 400 { return "Usuario, correo o contraseña incorrectos" }
     if status == 401 || status == 403 { return "Tu sesión expiró. Vuelve a iniciar sesión." }
     if action == .social && status == 404 { return "Ya no existe en el servidor" }
@@ -148,6 +149,23 @@ final class AccountStore {
         let trimmed = identity.trimmingCharacters(in: .whitespaces)
         let body: JSON = ["identity": trimmed.contains("@") ? trimmed : AccountRules.normalizeUsername(trimmed), "password": password]
         try saveAuth(try await request("POST", "/api/collections/users/auth-with-password", body: body, action: .login, auth: false))
+    }
+
+    /// Entra con la cuenta de Google. Si es la primera vez devuelve la cuenta pendiente para pedir el
+    /// @usuario y luego llamar a `finishGoogleAccount` (igual que Android).
+    func loginWithGoogle(idToken: String) async throws -> PendingGoogleAccount? {
+        let response = try await request("POST", "/api/gym/google", body: ["idToken": idToken], action: .google, auth: false)
+        if response["needsUsername"] as? Bool == true {
+            return PendingGoogleAccount(idToken: idToken, suggestedName: response.str("name"))
+        }
+        try saveAuth(response)
+        return nil
+    }
+
+    func finishGoogleAccount(_ pending: PendingGoogleAccount, username: String, name: String) async throws {
+        let body: JSON = ["idToken": pending.idToken, "username": AccountRules.normalizeUsername(username),
+                          "name": name.trimmingCharacters(in: .whitespaces)]
+        try saveAuth(try await request("POST", "/api/gym/google", body: body, action: .google, auth: false))
     }
 
     /// Renueva el token. Si el servidor dice que la sesión ya no vale, la cierra; sin conexión no cambia nada.

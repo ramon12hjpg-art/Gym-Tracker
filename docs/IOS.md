@@ -66,6 +66,21 @@ la nota en la guía de instalación de xtool).
 - Historial con detalle y volumen; eliminar con confirmación.
 - Catálogo de 187 ejercicios con fotos, búsqueda sin acentos y pasos.
 
+## Continuar con Google (0.20.0, falta el ID de cliente)
+
+- `GoogleAuth.swift`: OAuth de Google con PKCE en la hoja segura del sistema
+  (ASWebAuthenticationSession), sin dependencias. El ID token va a `/api/gym/google`, el mismo
+  endpoint que Android: si la cuenta existe entra; si es nueva pide @usuario y nombre
+  (`GoogleUsernameView`). El botón sale en Comunidad y en Iniciar sesión.
+- **El botón no aparece mientras `GoogleAuth.iosClientID` esté vacío.** Para activarlo:
+  1. En Google Cloud Console, en el mismo proyecto del ID web de Android: APIs y servicios ›
+     Credenciales › Crear credenciales › ID de cliente de OAuth › tipo **iOS**. ID del paquete:
+     `com.ramon.gymtracker`. Crear y copiar el ID (termina en `.apps.googleusercontent.com`).
+  2. Ponerlo en `GoogleAuth.iosClientID` y agregarlo a `GOOGLE_CLIENT_IDS` en
+     `server/pb_hooks/google.pb.js`.
+  3. Copiar el hook a `/opt/pocketbase/pb_hooks` en el servidor y `sudo systemctl restart pocketbase`.
+  No hace falta registrar el esquema de URL en el Info.plist: la hoja del sistema recibe la respuesta.
+
 ## Vez pasada, récords a mano y masas en kg (0.19.0)
 
 - Menú de cada serie (tocar su número): además del tipo, "Igual que la vez pasada (80 kg × 8)"
@@ -256,11 +271,12 @@ mes, el próximo o 4 semanas; meta opcional), unirse con el código de 6 caracte
 código, tabla con avance y salir o eliminar. Igual que Android, el avance lo calcula el iPhone con sus
 entrenamientos terminados dentro de las fechas y solo sube el número; se actualiza al abrir Retos.
 
-Sin Google en iPhone por ahora: necesita un ID de cliente de iOS en Google Cloud y una dependencia.
+Google en iPhone: ver "Continuar con Google (0.20.0)"; está hecho pero oculto hasta tener el ID de cliente de iOS.
 
 ## Pendiente (por fases)
 
-1. Iniciar sesión con Google (requiere un ID de cliente de iOS en Google Cloud).
+1. Activar Google: crear el ID de cliente de iOS en Google Cloud (pasos en 0.20.0) y actualizar el hook del servidor.
+2. Probar todo en un iPhone real.
 
 Diferencias técnicas con Android: datos en SwiftData (no Room); los ejercicios del catálogo se leen
 del JSON incluido; los propios viven en SwiftData.

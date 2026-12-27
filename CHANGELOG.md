@@ -42,6 +42,8 @@ y muévelo a una versión cuando se genere un APK nuevo para el teléfono.
   trasera) y elegir hasta 30 fotos de la galería con su fecha original.
 - App de iPhone 0.19.0: "Igual que la vez pasada" y "Guardar en récords" en cada serie, récords
   guardados a mano y masas corporales (grasa, libre de grasa, músculo) en % o kg.
+- App de iPhone 0.20.0: "Continuar con Google" listo pero oculto hasta crear el ID de cliente de iOS;
+  el hook del servidor acepta varios IDs de cliente.
 
 ## [1.20.0] — 2026-12-26
 

@@ -4,6 +4,7 @@ import SwiftUI
 struct CommunityView: View {
     @State private var account = AccountStore.shared
     @State private var sheet: AuthSheet?
+    @State private var pendingGoogle: PendingGoogleAccount?
 
     enum AuthSheet: String, Identifiable {
         case login, register
@@ -25,10 +26,16 @@ struct CommunityView: View {
         .sheet(item: $sheet) { which in
             NavigationStack {
                 switch which {
-                case .login: SignInView { sheet = .register }
+                case .login: SignInView(onRegister: { sheet = .register }, onGooglePending: { pending in
+                    sheet = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { pendingGoogle = pending }
+                })
                 case .register: RegisterView()
                 }
             }
+        }
+        .sheet(item: $pendingGoogle) { pending in
+            NavigationStack { GoogleUsernameView(pending: pending) }
         }
     }
 
@@ -46,8 +53,12 @@ struct CommunityView: View {
                 Text("La cuenta es opcional: tu rutina y tu historial siguen guardados en este iPhone aunque no la uses.")
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
+                if GoogleAuth.available {
+                    GoogleSignInButton { pendingGoogle = $0 }
+                        .padding(.top, 8)
+                }
                 PrimaryButton(title: "Iniciar sesión", systemImage: "person.crop.circle") { sheet = .login }
-                    .padding(.top, 8)
+                    .padding(.top, GoogleAuth.available ? 0 : 8)
                 Button("Crear cuenta") { sheet = .register }
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -60,6 +71,7 @@ struct CommunityView: View {
 
 struct SignInView: View {
     var onRegister: () -> Void
+    var onGooglePending: (PendingGoogleAccount) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
     @State private var identity = ""
     @State private var password = ""
@@ -89,6 +101,13 @@ struct SignInView: View {
                     }
                 }
                 .disabled(busy || identity.trimmingCharacters(in: .whitespaces).isEmpty || password.isEmpty)
+            }
+            if GoogleAuth.available {
+                Section {
+                    GoogleSignInButton(onPending: onGooglePending, onSignedIn: { dismiss() })
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
             }
             Section {
                 Button("No tengo cuenta: crear una", action: onRegister)
@@ -284,6 +303,117 @@ struct AccountView: View {
         } catch {
             account.handle(error)
             message = error.localizedDescription
+        }
+        busy = false
+    }
+}
+
+/// "Continuar con Google": si la cuenta ya existe entra directo; si es nueva pide el @usuario.
+struct GoogleSignInButton: View {
+    var onPending: (PendingGoogleAccount) -> Void
+    var onSignedIn: () -> Void = {}
+    @State private var auth = GoogleAuth()
+    @State private var busy = false
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                Task { await signIn() }
+            } label: {
+                HStack {
+                    if busy { ProgressView() } else { Image(systemName: "g.circle.fill") }
+                    Text("Continuar con Google").fontWeight(.semibold)
+                }
+                .frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .buttonStyle(.bordered)
+            .disabled(busy)
+            if let error { Text(error).font(.footnote).foregroundStyle(Palette.red) }
+        }
+    }
+
+    private func signIn() async {
+        busy = true
+        error = nil
+        do {
+            if let token = try await auth.idToken() {
+                if let pending = try await AccountStore.shared.loginWithGoogle(idToken: token) {
+                    onPending(pending)
+                } else {
+                    onSignedIn()
+                }
+            }
+        } catch {
+            self.error = error.localizedDescription
+        }
+        busy = false
+    }
+}
+
+/// Primera vez con Google: elegir el @usuario (y el nombre, con el de Google sugerido).
+struct GoogleUsernameView: View {
+    let pending: PendingGoogleAccount
+    @Environment(\.dismiss) private var dismiss
+    @State private var username = ""
+    @State private var name = ""
+    @State private var busy = false
+    @State private var error: String?
+    @State private var loaded = false
+
+    private var usernameError: String? { AccountRules.usernameError(AccountRules.normalizeUsername(username)) }
+    private var nameError: String? { name.count > AccountRules.nameMax ? "Máximo \(AccountRules.nameMax) caracteres" : nil }
+
+    var body: some View {
+        Form {
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField("@usuario", text: $username)
+                        .keyboardType(.asciiCapable)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    if !username.isEmpty, let usernameError { Text(usernameError).font(.caption).foregroundStyle(Palette.red) }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField("Nombre (opcional)", text: $name)
+                    if let nameError { Text(nameError).font(.caption).foregroundStyle(Palette.red) }
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Tu cuenta de Google ya está confirmada. Elige cómo te verán: tu @usuario y tu nombre los ven las demás personas; tu correo no.")
+                    if let error { Text(error).foregroundStyle(Palette.red) }
+                }
+            }
+            Section {
+                Button {
+                    Task { await submit() }
+                } label: {
+                    HStack {
+                        Text("Crear cuenta")
+                        if busy { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(busy || usernameError != nil || nameError != nil)
+            }
+        }
+        .navigationTitle("Elige tu @usuario")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } } }
+        .onAppear {
+            guard !loaded else { return }
+            name = pending.suggestedName
+            loaded = true
+        }
+    }
+
+    private func submit() async {
+        busy = true
+        error = nil
+        do {
+            try await AccountStore.shared.finishGoogleAccount(pending, username: username, name: name)
+            dismiss()
+        } catch {
+            self.error = error.localizedDescription
         }
         busy = false
     }

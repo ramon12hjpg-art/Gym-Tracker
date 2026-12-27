@@ -115,6 +115,9 @@ previo `2026-12-25_2242`. Probado con dos cuentas de prueba que después se borr
 **Google (app 1.8.0, aplicado el 2026-12-25):** `pb_hooks/google.pb.js` en `/opt/pocketbase/pb_hooks`
 (respaldo previo `2026-12-25_2052`). Lleva el ID de cliente web de Google Cloud; si se cambia, hay
 que cambiarlo también en la app (`AccountRules.GOOGLE_WEB_CLIENT_ID`).
+Desde la app de iPhone 0.20.0 el hook acepta una lista (`GOOGLE_CLIENT_IDS`); cuando exista el ID de
+cliente de iOS se agrega ahí (y en `GoogleAuth.iosClientID`) y se vuelve a copiar el hook. Con solo el
+ID web se comporta igual que antes, así que no hace falta copiarlo todavía.
 
 **Páginas públicas (2026-12-25):** `pb_public/` (inicio, privacidad y estilo) en `/opt/pocketbase/pb_public`.
 Google Cloud las usa como página principal y política de privacidad de la app publicada.
